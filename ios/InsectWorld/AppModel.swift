@@ -69,6 +69,7 @@ final class AppModel {
     let learningProgress: InsectLearningProgressStore
     let favorites: InsectFavoritesStore
     let fieldPhotos: InsectFieldPhotoStore
+    let dailyObservations: InsectDailyObservationStore
     let purchases: PurchaseStore
     let onlineAIConsent: OnlineAIConsentStore
 
@@ -80,6 +81,7 @@ final class AppModel {
         learningProgress = InsectLearningProgressStore(defaults: defaults)
         favorites = InsectFavoritesStore(defaults: defaults)
         fieldPhotos = InsectFieldPhotoStore(defaults: defaults)
+        dailyObservations = InsectDailyObservationStore(defaults: defaults)
         onlineAIConsent = OnlineAIConsentStore(defaults: defaults)
         appearance = AppAppearance(rawValue: defaults.string(forKey: appearanceKey) ?? "") ?? .paper
         language = AppLanguage(rawValue: defaults.string(forKey: languageKey) ?? "") ?? .system
@@ -114,6 +116,12 @@ final class AppModel {
         speciesID = id
         speciesName = name
         defaults.set(id, forKey: savedSpeciesKey)
+    }
+
+    func completeDailyObservation(id: String, name: String) {
+        dailyObservations.complete(speciesID: id)
+        updateSpecies(id: id, name: name)
+        destination = .explore
     }
 
     @discardableResult

@@ -42,9 +42,13 @@ struct MetalGalleryScreen: View {
     var body: some View {
         ScrollView {
             if let dailySpecies {
-                DailyObservationCard(species: dailySpecies, language: catalog.language.appLanguage) {
-                    model.updateSpecies(id: dailySpecies.id, name: dailySpecies.name)
-                    model.navigate(to: .explore)
+                DailyObservationCard(
+                    species: dailySpecies,
+                    language: catalog.language.appLanguage,
+                    isComplete: model.dailyObservations.isComplete(),
+                    streak: model.dailyObservations.currentStreak()
+                ) {
+                    model.completeDailyObservation(id: dailySpecies.id, name: dailySpecies.name)
                 }
                 .padding(.horizontal)
                 .padding(.top, 8)
@@ -143,6 +147,8 @@ struct MetalGalleryScreen: View {
 private struct DailyObservationCard: View {
     let species: MetalInsectCatalog.Species
     let language: AppLanguage
+    let isComplete: Bool
+    let streak: Int
     let open: () -> Void
 
     private func copy(_ zh: String, _ en: String) -> String { AppStrings.text(zh, en, language: language) }
@@ -150,20 +156,24 @@ private struct DailyObservationCard: View {
     var body: some View {
         Button(action: open) {
             HStack(spacing: 14) {
-                Image(systemName: "eye.circle.fill")
+                Image(systemName: isComplete ? "checkmark.circle.fill" : "eye.circle.fill")
                     .font(.system(size: 34, weight: .medium))
                     .foregroundStyle(Color(hex: species.accent))
                     .frame(width: 56, height: 56)
                     .background(Color(hex: species.accent).opacity(0.16), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(copy("今日观察", "Today’s observation"))
+                    Text(isComplete ? copy("今日已观察", "Observed today") : copy("今日观察", "Today’s observation"))
                         .font(.caption.weight(.bold))
                         .foregroundStyle(AppTheme.bronze)
                     Text(species.name)
                         .font(AppTheme.display(.headline))
                         .foregroundStyle(AppTheme.ink)
-                    Text(copy("从一个招牌结构开始观察", "Start with one signature structure"))
+                    Text(
+                        isComplete
+                            ? copy("连续观察 \(streak) 天", "\(streak)-day observation streak")
+                            : copy("从一个招牌结构开始观察", "Start with one signature structure")
+                    )
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
