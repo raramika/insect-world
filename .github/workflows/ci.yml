@@ -36,3 +36,47 @@ jobs:
 
       - name: 生产构建
         run: npm run build
+
+      - name: AI 服务测试
+        run: npm run test:ai
+
+      - name: AI 目录一致性
+        run: npm run verify:ai-catalog
+
+  ios:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - name: 安装 XcodeGen
+        run: brew install xcodegen
+      - name: 生成 Metal 资产与 AI 目录
+        run: npm run build:metal-assets
+      - name: Metal 资产完整性
+        run: npm run verify:metal-assets
+      - name: iOS Release 配置预检
+        run: npm run ios:release-preflight
+      - name: 模拟器编译
+        run: |
+          cd ios
+          xcodegen generate
+          xcodebuild -project InsectWorld.xcodeproj -scheme InsectWorld \
+            -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build
+          xcodebuild -project InsectWorld.xcodeproj -scheme InsectWorld \
+            -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build-for-testing
+      - name: 原生单元测试
+        run: |
+          DEVICE_ID="$(xcrun simctl list devices available | awk -F '[()]' '/iPhone/ { print $2; exit }')"
+          test -n "$DEVICE_ID"
+          cd ios
+          xcodebuild -project InsectWorld.xcodeproj -scheme InsectWorld \
+            -destination "platform=iOS Simulator,id=$DEVICE_ID" \
+            -only-testing:InsectWorldTests test CODE_SIGNING_ALLOWED=NO
