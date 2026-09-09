@@ -1,0 +1,320 @@
+{
+  "version": 1,
+  "species": [
+    {
+      "id": "rhinoceros-beetle",
+      "parts": 6,
+      "bytes": 632011
+    },
+    {
+      "id": "monarch-butterfly",
+      "parts": 9,
+      "bytes": 997304
+    },
+    {
+      "id": "honeybee",
+      "parts": 11,
+      "bytes": 878923
+    },
+    {
+      "id": "dragonfly",
+      "parts": 10,
+      "bytes": 1076423
+    },
+    {
+      "id": "mantis",
+      "parts": 11,
+      "bytes": 596710
+    },
+    {
+      "id": "ladybird",
+      "parts": 9,
+      "bytes": 457396
+    },
+    {
+      "id": "ant",
+      "parts": 7,
+      "bytes": 459544
+    },
+    {
+      "id": "cicada",
+      "parts": 11,
+      "bytes": 878846
+    },
+    {
+      "id": "locust",
+      "parts": 11,
+      "bytes": 805762
+    },
+    {
+      "id": "firefly",
+      "parts": 8,
+      "bytes": 512116
+    },
+    {
+      "id": "longhorn-beetle",
+      "parts": 9,
+      "bytes": 703903
+    },
+    {
+      "id": "stick-insect",
+      "parts": 14,
+      "bytes": 413635
+    },
+    {
+      "id": "swallowtail",
+      "parts": 10,
+      "bytes": 801535
+    },
+    {
+      "id": "silk-moth",
+      "parts": 11,
+      "bytes": 1152840
+    },
+    {
+      "id": "hornet",
+      "parts": 15,
+      "bytes": 794624
+    },
+    {
+      "id": "tiger-beetle",
+      "parts": 7,
+      "bytes": 554544
+    },
+    {
+      "id": "stag-beetle",
+      "parts": 4,
+      "bytes": 466529
+    },
+    {
+      "id": "jewel-beetle",
+      "parts": 6,
+      "bytes": 518393
+    },
+    {
+      "id": "katydid",
+      "parts": 11,
+      "bytes": 703343
+    },
+    {
+      "id": "mole-cricket",
+      "parts": 8,
+      "bytes": 517600
+    },
+    {
+      "id": "water-strider",
+      "parts": 6,
+      "bytes": 474773
+    },
+    {
+      "id": "hoverfly",
+      "parts": 10,
+      "bytes": 545417
+    },
+    {
+      "id": "lacewing",
+      "parts": 8,
+      "bytes": 892784
+    },
+    {
+      "id": "earwig",
+      "parts": 5,
+      "bytes": 389575
+    },
+    {
+      "id": "dung-beetle",
+      "parts": 7,
+      "bytes": 699500
+    },
+    {
+      "id": "weevil",
+      "parts": 7,
+      "bytes": 603385
+    },
+    {
+      "id": "click-beetle",
+      "parts": 7,
+      "bytes": 615158
+    },
+    {
+      "id": "diving-beetle",
+      "parts": 8,
+      "bytes": 516556
+    },
+    {
+      "id": "rove-beetle",
+      "parts": 9,
+      "bytes": 491840
+    },
+    {
+      "id": "flower-chafer",
+      "parts": 8,
+      "bytes": 678752
+    },
+    {
+      "id": "burying-beetle",
+      "parts": 9,
+      "bytes": 572784
+    },
+    {
+      "id": "tortoise-beetle",
+      "parts": 5,
+      "bytes": 482585
+    },
+    {
+      "id": "hercules-beetle",
+      "parts": 7,
+      "bytes": 686079
+    },
+    {
+      "id": "whirligig-beetle",
+      "parts": 5,
+      "bytes": 426121
+    },
+    {
+      "id": "ground-beetle",
+      "parts": 9,
+      "bytes": 807249
+    },
+    {
+      "id": "blister-beetle",
+      "parts": 9,
+      "bytes": 513524
+    },
+    {
+      "id": "hister-beetle",
+      "parts": 6,
+      "bytes": 318836
+    },
+    {
+      "id": "treehopper",
+      "parts": 7,
+      "bytes": 501726
+    },
+    {
+      "id": "ichneumon-wasp",
+      "parts": 12,
+      "bytes": 672490
+    },
+    {
+      "id": "dobsonfly",
+      "parts": 9,
+      "bytes": 884003
+    },
+    {
+      "id": "goliath-beetle",
+      "parts": 8,
+      "bytes": 632939
+    },
+    {
+      "id": "bombardier-beetle",
+      "parts": 11,
+      "bytes": 662064
+    },
+    {
+      "id": "darkling-beetle",
+      "parts": 4,
+      "bytes": 391123
+    },
+    {
+      "id": "net-winged-beetle",
+      "parts": 8,
+      "bytes": 634274
+    },
+    {
+      "id": "leaf-beetle",
+      "parts": 8,
+      "bytes": 608123
+    },
+    {
+      "id": "damselfly",
+      "parts": 10,
+      "bytes": 723209
+    },
+    {
+      "id": "orchid-mantis",
+      "parts": 11,
+      "bytes": 620875
+    },
+    {
+      "id": "dead-leaf-butterfly",
+      "parts": 8,
+      "bytes": 659515
+    },
+    {
+      "id": "hawk-moth",
+      "parts": 10,
+      "bytes": 886945
+    },
+    {
+      "id": "termite-soldier",
+      "parts": 5,
+      "bytes": 417381
+    },
+    {
+      "id": "water-scavenger",
+      "parts": 8,
+      "bytes": 548954
+    },
+    {
+      "id": "checkered-beetle",
+      "parts": 9,
+      "bytes": 571274
+    },
+    {
+      "id": "shining-chafer",
+      "parts": 7,
+      "bytes": 613122
+    },
+    {
+      "id": "assassin-bug",
+      "parts": 12,
+      "bytes": 701236
+    },
+    {
+      "id": "bumblebee",
+      "parts": 11,
+      "bytes": 991222
+    },
+    {
+      "id": "cricket",
+      "parts": 10,
+      "bytes": 610553
+    },
+    {
+      "id": "robber-fly",
+      "parts": 12,
+      "bytes": 610958
+    },
+    {
+      "id": "crane-fly",
+      "parts": 9,
+      "bytes": 422126
+    },
+    {
+      "id": "mantidfly",
+      "parts": 11,
+      "bytes": 769621
+    },
+    {
+      "id": "caddisfly",
+      "parts": 9,
+      "bytes": 578760
+    },
+    {
+      "id": "house-fly",
+      "parts": 16,
+      "bytes": 645332
+    },
+    {
+      "id": "mosquito",
+      "parts": 11,
+      "bytes": 395343
+    },
+    {
+      "id": "cockroach",
+      "parts": 9,
+      "bytes": 451222
+    }
+  ]
+}

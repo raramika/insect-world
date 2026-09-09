@@ -1,0 +1,578 @@
+import XCTest
+
+@MainActor
+final class InsectWorldUITests: XCTestCase {
+    func testCaptureChineseAppStoreScreenshots() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
+        app.launch()
+        XCTAssertTrue(app.otherElements["metal-canvas"].waitForExistence(timeout: 8))
+
+        capture(app, named: "01-3d-observation")
+
+        navigate(to: "gallery", in: app)
+        XCTAssertTrue(app.navigationBars["图鉴"].waitForExistence(timeout: 3))
+        capture(app, named: "02-catalog-search")
+
+        app.buttons["species-monarch-butterfly"].tap()
+        XCTAssertTrue(app.navigationBars["帝王蝶"].waitForExistence(timeout: 3))
+        navigate(to: "lesson", in: app)
+        XCTAssertTrue(app.navigationBars["讲解"].waitForExistence(timeout: 3))
+        capture(app, named: "03-guided-lesson")
+
+        navigate(to: "ask", in: app)
+        let suggestion = app.buttons["ask-suggestion-0"]
+        XCTAssertTrue(suggestion.waitForExistence(timeout: 3))
+        suggestion.tap()
+        XCTAssertTrue(app.staticTexts["ask-answer-title"].waitForExistence(timeout: 4))
+        _ = app.descendants(matching: .any)["ask-ai-loading"].waitForNonExistence(timeout: 20)
+        capture(app, named: "04-ai-explanation")
+
+        navigate(to: "notes", in: app)
+        XCTAssertTrue(app.navigationBars["笔记"].waitForExistence(timeout: 3))
+        capture(app, named: "05-field-notes")
+    }
+
+    func testMuseumThemeCanBeSelectedWithoutLosingTheMetalCanvas() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
+        app.launch()
+        XCTAssertTrue(app.otherElements["metal-canvas"].waitForExistence(timeout: 5))
+
+        // 无论测试开始时记住了哪个主题，先归一到纸本，再验证切回博物馆之夜。
+        if app.buttons["纸感图鉴"].exists {
+            app.buttons["纸感图鉴"].tap()
+        }
+        app.buttons["博物馆之夜"].tap()
+        XCTAssertTrue(app.buttons["纸感图鉴"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.otherElements["metal-canvas"].exists)
+    }
+
+    func testPaperThemeCanBeSelected() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
+        app.launch()
+        XCTAssertTrue(app.otherElements["metal-canvas"].waitForExistence(timeout: 5))
+
+        if app.buttons["纸感图鉴"].exists {
+            app.buttons["纸感图鉴"].tap()
+        }
+        XCTAssertTrue(app.buttons["博物馆之夜"].waitForExistence(timeout: 2))
+    }
+
+    func testGallerySearchesByPinyinInitials() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
+        app.launch()
+        XCTAssertTrue(app.otherElements["metal-canvas"].waitForExistence(timeout: 5))
+
+        navigate(to: "gallery", in: app)
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 3))
+        search.tap()
+        search.typeText("sm")
+        XCTAssertTrue(app.buttons["species-water-strider"].waitForExistence(timeout: 3))
+    }
+
+    func testGalleryCanFilterByTaxonomicOrder() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
+        app.launch()
+        XCTAssertTrue(app.otherElements["metal-canvas"].waitForExistence(timeout: 5))
+
+        app.buttons["tab-gallery"].tap()
+        XCTAssertTrue(app.navigationBars["图鉴"].waitForExistence(timeout: 3))
+        app.buttons["gallery-order-filter"].tap()
+        app.buttons["鞘翅目"].tap()
+        XCTAssertTrue(app.staticTexts["鞘翅目"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.buttons["species-rhinoceros-beetle"].exists)
+    }
+
+    func testQuestionAnswerSearchesCatalogAndOpensTheSpecimen() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
+        app.launch()
+        XCTAssertTrue(app.otherElements["metal-canvas"].waitForExistence(timeout: 5))
+
+        navigate(to: "ask", in: app)
+        XCTAssertTrue(app.navigationBars["问答"].waitForExistence(timeout: 3))
+        let migrationSuggestion = app.buttons["ask-suggestion-0"]
+        XCTAssertTrue(migrationSuggestion.waitForExistence(timeout: 3))
+        migrationSuggestion.tap()
+        XCTAssertTrue(app.staticTexts["ask-answer-title"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "墨西哥")).firstMatch.waitForExistence(timeout: 2))
+        app.buttons["ask-open-species"].tap()
+        XCTAssertTrue(app.otherElements["metal-canvas"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.navigationBars["帝王蝶"].exists)
+    }
+
+    func testOfflineQuestionDoesNotAdvertiseUnavailableAIPro() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
+        app.launch()
+        XCTAssertTrue(app.otherElements["metal-canvas"].waitForExistence(timeout: 8))
+
+        navigate(to: "ask", in: app)
+        let suggestion = app.buttons["ask-suggestion-0"]
+        XCTAssertTrue(suggestion.waitForExistence(timeout: 3))
+        suggestion.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["ask-offline-fallback"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["ask-show-ai-paywall"].exists)
+    }
+
+    func testCatalogPaywallShowsOnlySubmittedLifetimeProduct() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        XCTAssertTrue(app.otherElements["metal-canvas"].waitForExistence(timeout: 8))
+
+        navigate(to: "gallery", in: app)
+        let lockedSpecies = app.buttons["species-ant"]
+        XCTAssertTrue(lockedSpecies.waitForExistence(timeout: 3))
+        lockedSpecies.tap()
+
+        XCTAssertTrue(app.navigationBars["Insect World Membership"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.buttons["purchase-com.xinghebit.insectworld.catalog.lifetime"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.segmentedControls["purchase-category-picker"].exists)
+        XCTAssertFalse(app.buttons["purchase-com.xinghebit.insectworld.ai.monthly"].exists)
+        XCTAssertFalse(app.buttons["purchase-com.xinghebit.insectworld.ai.yearly"].exists)
+        XCTAssertTrue(app.staticTexts["purchase-one-time-disclosure"].waitForExistence(timeout: 2))
+        XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "auto-renewable")).firstMatch.exists)
+    }
+
+    func testEnglishSystemLanguageLoadsEnglishCatalogAndQuestionSuggestions() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        XCTAssertTrue(app.otherElements["metal-canvas"].waitForExistence(timeout: 5))
+
+        navigate(to: "gallery", in: app)
+        XCTAssertTrue(app.navigationBars["Catalog"].waitForExistence(timeout: 3))
+        app.buttons["gallery-order-filter"].tap()
+        XCTAssertTrue(app.buttons["Coleoptera"].waitForExistence(timeout: 3))
+        app.buttons["Coleoptera"].tap()
+        XCTAssertTrue(app.staticTexts["Coleoptera"].waitForExistence(timeout: 3))
+        app.buttons["Clear"].tap()
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 3))
+        search.tap()
+        search.typeText("monarch")
+        let monarch = app.buttons["species-monarch-butterfly"]
+        XCTAssertTrue(monarch.waitForExistence(timeout: 3))
+        monarch.tap()
+        XCTAssertTrue(app.navigationBars["Monarch Butterfly"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.buttons["Tools"].waitForExistence(timeout: 3))
+        app.buttons["Tools"].tap()
+        XCTAssertTrue(app.navigationBars["Observation tools"].waitForExistence(timeout: 3))
+        app.buttons["Compare specimens"].tap()
+        XCTAssertTrue(app.navigationBars["Comparison workbench"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.otherElements["compare-current-metal"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.otherElements["compare-candidate-metal"].exists)
+        app.buttons["Cancel"].tap()
+        XCTAssertTrue(app.otherElements["metal-canvas"].waitForExistence(timeout: 3))
+
+        navigate(to: "ask", in: app)
+        XCTAssertTrue(app.navigationBars["Ask"].waitForExistence(timeout: 3))
+        let suggestion = app.buttons["ask-suggestion-0"]
+        XCTAssertTrue(suggestion.waitForExistence(timeout: 3))
+        XCTAssertEqual(suggestion.label, "Where does the monarch butterfly migrate?")
+        suggestion.tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Mexico")).firstMatch.waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["Sources"].exists)
+
+        navigate(to: "lesson", in: app)
+        XCTAssertTrue(app.navigationBars["Learn"].waitForExistence(timeout: 3))
+        XCTAssertEqual(app.buttons["lesson-motion-tour"].label, "Start motion tour")
+    }
+
+    func testJapaneseSystemLanguageLoadsJapaneseCatalogAndNavigation() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-AppleLanguages", "(ja)",
+            "-AppleLocale", "ja_JP",
+            "-interfaceLanguage", "system"
+        ]
+        app.launch()
+        XCTAssertTrue(app.otherElements["metal-canvas"].waitForExistence(timeout: 8))
+
+        navigate(to: "gallery", in: app)
+        XCTAssertTrue(app.navigationBars["図鑑"].waitForExistence(timeout: 3))
+        let rhinocerosBeetle = app.buttons["species-rhinoceros-beetle"]
+        XCTAssertTrue(rhinocerosBeetle.waitForExistence(timeout: 3))
+        XCTAssertTrue(rhinocerosBeetle.label.contains("カブトムシ"))
+        rhinocerosBeetle.tap()
+        XCTAssertTrue(app.navigationBars["カブトムシ"].waitForExistence(timeout: 3))
+
+        navigate(to: "ask", in: app)
+        XCTAssertTrue(app.navigationBars["質問"].waitForExistence(timeout: 3))
+        let suggestion = app.buttons["ask-suggestion-0"]
+        XCTAssertTrue(suggestion.waitForExistence(timeout: 3))
+        XCTAssertTrue(suggestion.label.contains("オオカバマダラ"))
+        capture(app, named: "ja-catalog-and-ask")
+    }
+
+    func testArabicSystemLanguageLoadsArabicCatalogInRightToLeftLayout() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-AppleLanguages", "(ar)",
+            "-AppleLocale", "ar_SA",
+            "-interfaceLanguage", "system"
+        ]
+        app.launch()
+        XCTAssertTrue(app.otherElements["metal-canvas"].waitForExistence(timeout: 8))
+
+        navigate(to: "gallery", in: app)
+        XCTAssertTrue(app.navigationBars["الكتالوج"].waitForExistence(timeout: 3))
+        let rhinocerosBeetle = app.buttons["species-rhinoceros-beetle"]
+        XCTAssertTrue(rhinocerosBeetle.waitForExistence(timeout: 3))
+        XCTAssertTrue(rhinocerosBeetle.label.contains("خنفساء وحيد القرن"))
+        rhinocerosBeetle.tap()
+        XCTAssertTrue(app.navigationBars["خنفساء وحيد القرن"].waitForExistence(timeout: 3))
+
+        navigate(to: "ask", in: app)
+        XCTAssertTrue(app.navigationBars["أسئلة"].waitForExistence(timeout: 3))
+        let suggestion = app.buttons["ask-suggestion-0"]
+        XCTAssertTrue(suggestion.waitForExistence(timeout: 3))
+        XCTAssertTrue(suggestion.label.contains("الفراشة الملكية"))
+        capture(app, named: "ar-rtl-catalog-and-ask")
+    }
+
+    func testEnglishNotesAndAboutUseEnglishLabels() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        XCTAssertTrue(app.otherElements["metal-canvas"].waitForExistence(timeout: 5))
+
+        navigate(to: "notes", in: app)
+        XCTAssertTrue(app.navigationBars["Notes"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["Learning progress"].exists)
+        XCTAssertTrue(app.staticTexts["Field notes"].exists)
+        app.swipeUp()
+        app.swipeUp()
+        XCTAssertTrue(app.descendants(matching: .any)["export-learning-profile"].exists)
+        app.buttons["About"].tap()
+        XCTAssertTrue(app.navigationBars["About"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["Privacy"].exists)
+        app.buttons["Done"].tap()
+        XCTAssertTrue(app.navigationBars["Notes"].waitForExistence(timeout: 3))
+    }
+
+    func testInspectablePartCanBeSelectedFromEnglishTools() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        XCTAssertTrue(app.otherElements["metal-canvas"].waitForExistence(timeout: 5))
+
+        navigate(to: "gallery", in: app)
+        let rhinocerosBeetle = app.buttons["species-rhinoceros-beetle"]
+        XCTAssertTrue(rhinocerosBeetle.waitForExistence(timeout: 3))
+        rhinocerosBeetle.tap()
+        XCTAssertTrue(app.buttons["Tools"].waitForExistence(timeout: 3))
+        app.buttons["Tools"].tap()
+        XCTAssertTrue(app.staticTexts["Inspectable parts"].waitForExistence(timeout: 3))
+        app.swipeUp()
+        let headHorn = app.buttons["inspection-hotspot-rhinoceros-beetle-horn"]
+        XCTAssertTrue(headHorn.waitForExistence(timeout: 3))
+        headHorn.tap()
+        XCTAssertTrue(app.otherElements["metal-canvas"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["Head horn (cephalic horn)"].waitForExistence(timeout: 3))
+    }
+
+    func testEnglishRelatedCatalogSpeciesCanOpenInObservationDesk() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        XCTAssertTrue(app.otherElements["metal-canvas"].waitForExistence(timeout: 5))
+
+        navigate(to: "gallery", in: app)
+        let honeyBee = app.buttons["species-honeybee"]
+        XCTAssertTrue(honeyBee.waitForExistence(timeout: 3))
+        honeyBee.tap()
+        app.swipeUp()
+        app.swipeUp()
+        app.swipeUp()
+        app.swipeUp()
+        let bumblebee = app.buttons["related-species-bumblebee"]
+        XCTAssertTrue(bumblebee.waitForExistence(timeout: 3))
+        bumblebee.tap()
+        XCTAssertTrue(app.navigationBars["Bumblebee"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.otherElements["metal-canvas"].exists)
+    }
+
+    func testEnglishCuratedPhotoReferenceIsAvailableForRhinocerosBeetle() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        XCTAssertTrue(app.otherElements["metal-canvas"].waitForExistence(timeout: 5))
+
+        navigate(to: "gallery", in: app)
+        app.buttons["species-rhinoceros-beetle"].tap()
+        for _ in 0..<4 { app.swipeUp() }
+        let photoReference = app.descendants(matching: .any)["open-inaturalist"]
+        XCTAssertTrue(photoReference.waitForExistence(timeout: 3))
+        XCTAssertEqual(photoReference.label, "See real photos on iNaturalist")
+    }
+
+    func testEnglishPrivacyPolicyExplainsOnDevicePhotosAndExternalLinks() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        XCTAssertTrue(app.otherElements["metal-canvas"].waitForExistence(timeout: 5))
+
+        app.buttons["about-button"].tap()
+        let privacy = app.buttons["privacy-policy"]
+        XCTAssertTrue(privacy.waitForExistence(timeout: 3))
+        privacy.tap()
+        XCTAssertTrue(app.navigationBars["Privacy policy"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["Content kept on your device"].exists)
+        let externalWebsites = app.staticTexts["External websites"]
+        for _ in 0..<3 where !externalWebsites.exists { app.swipeUp() }
+        XCTAssertTrue(externalWebsites.exists)
+        let onlinePolicy = app.descendants(matching: .any)["online-privacy-policy"]
+        for _ in 0..<2 where !onlinePolicy.exists { app.swipeUp() }
+        XCTAssertTrue(onlinePolicy.exists)
+
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        let onlineSupport = app.descendants(matching: .any)["online-support"]
+        for _ in 0..<3 where !onlineSupport.exists { app.swipeUp() }
+        XCTAssertTrue(onlineSupport.exists)
+    }
+
+    func testCurrentSpecimenCanOpenASeededQuestion() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
+        app.launch()
+        XCTAssertTrue(app.otherElements["metal-canvas"].waitForExistence(timeout: 5))
+
+        app.buttons["tab-gallery"].tap()
+        XCTAssertTrue(app.buttons["species-monarch-butterfly"].waitForExistence(timeout: 3))
+        app.buttons["species-monarch-butterfly"].tap()
+        XCTAssertTrue(app.navigationBars["帝王蝶"].waitForExistence(timeout: 3))
+        app.buttons["specimen-actions"].tap()
+        app.buttons["ask-current-specimen"].tap()
+        XCTAssertTrue(app.navigationBars["问答"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["ask-answer-title"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["ask-answer-title"].label == "帝王蝶")
+    }
+
+    func testLessonRecordsQuizProgress() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
+        app.launch()
+        XCTAssertTrue(app.otherElements["metal-canvas"].waitForExistence(timeout: 5))
+
+        app.buttons["tab-gallery"].tap()
+        app.buttons["species-monarch-butterfly"].tap()
+        navigate(to: "lesson", in: app)
+        XCTAssertTrue(app.navigationBars["讲解"].waitForExistence(timeout: 3))
+        let correctAnswer = app.buttons["警告天敌体内积蓄的毒素"]
+        XCTAssertTrue(correctAnswer.waitForExistence(timeout: 3))
+        correctAnswer.tap()
+        XCTAssertTrue(app.staticTexts["lesson-progress"].label.contains("1 / 2"))
+    }
+
+    func testLessonCanStartTheMotionTour() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
+        app.launch()
+        XCTAssertTrue(app.otherElements["metal-canvas"].waitForExistence(timeout: 5))
+
+        navigate(to: "lesson", in: app)
+        let tour = app.buttons["lesson-motion-tour"]
+        XCTAssertTrue(tour.waitForExistence(timeout: 3))
+        tour.tap()
+        XCTAssertEqual(tour.label, "停止动态导览")
+        XCTAssertTrue(app.staticTexts["lesson-motion-status"].waitForExistence(timeout: 3))
+    }
+
+    func testWrongQuizCanOpenAContextualExplanation() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
+        app.launch()
+        XCTAssertTrue(app.otherElements["metal-canvas"].waitForExistence(timeout: 5))
+
+        navigate(to: "gallery", in: app)
+        app.buttons["species-monarch-butterfly"].tap()
+        navigate(to: "lesson", in: app)
+        let wrongAnswer = app.buttons["吸引同类远距离识别群体"]
+        XCTAssertTrue(wrongAnswer.waitForExistence(timeout: 3))
+        wrongAnswer.tap()
+        let review = app.buttons["让问虫讲解这道题"]
+        XCTAssertTrue(review.waitForExistence(timeout: 3))
+        app.scrollViews["screen-lesson"].swipeUp()
+        review.tap()
+        XCTAssertTrue(app.navigationBars["问答"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "这题的关键")).firstMatch.waitForExistence(timeout: 3))
+    }
+
+    func testLearningReviewReturnsToTheMissedQuizQuestion() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
+        app.launch()
+        XCTAssertTrue(app.otherElements["metal-canvas"].waitForExistence(timeout: 5))
+
+        navigate(to: "gallery", in: app)
+        app.buttons["species-monarch-butterfly"].tap()
+        navigate(to: "lesson", in: app)
+        let wrongAnswer = app.buttons["吸引同类远距离识别群体"]
+        XCTAssertTrue(wrongAnswer.waitForExistence(timeout: 3))
+        wrongAnswer.tap()
+        navigate(to: "notes", in: app)
+        let review = app.buttons["learning-review"]
+        XCTAssertTrue(review.waitForExistence(timeout: 3))
+        review.tap()
+        XCTAssertTrue(app.navigationBars["讲解"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.descendants(matching: .any)["lesson-review-focus"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.descendants(matching: .any)["lesson-quiz-帝王蝶翅膀鲜艳的橙黑配色，最主要的作用是什么？"].exists)
+    }
+
+    func testUnknownQuestionExplainsTheOfflineBoundaryAndContinuesInCatalog() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        XCTAssertTrue(app.otherElements["metal-canvas"].waitForExistence(timeout: 5))
+
+        navigate(to: "ask", in: app)
+        let question = app.textFields["ask-question"]
+        XCTAssertTrue(question.waitForExistence(timeout: 3))
+        question.tap()
+        question.typeText("xyzzq")
+        app.buttons["ask-submit"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["ask-no-answer"].waitForExistence(timeout: 3))
+        app.buttons["ask-search-catalog"].tap()
+        XCTAssertTrue(app.navigationBars["Catalog"].waitForExistence(timeout: 3))
+        XCTAssertEqual(app.searchFields.firstMatch.value as? String, "xyzzq")
+    }
+
+    func testNotesShowsLearningOverview() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
+        app.launch()
+        XCTAssertTrue(app.otherElements["metal-canvas"].waitForExistence(timeout: 5))
+
+        app.buttons["tab-notes"].tap()
+        XCTAssertTrue(app.navigationBars["笔记"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["学习足迹"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["已答题"].exists)
+        XCTAssertTrue(app.staticTexts["已掌握"].exists)
+        app.swipeUp()
+        app.swipeUp()
+        XCTAssertTrue(app.descendants(matching: .any)["export-learning-profile"].exists)
+        XCTAssertTrue(app.descendants(matching: .any)["add-field-photo"].exists)
+    }
+
+    func testFavoriteCanBeFilteredInTheGallery() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
+        app.launch()
+        XCTAssertTrue(app.otherElements["metal-canvas"].waitForExistence(timeout: 5))
+
+        app.buttons["tab-gallery"].tap()
+        app.buttons["species-monarch-butterfly"].tap()
+        app.buttons["specimen-actions"].tap()
+        XCTAssertTrue(app.buttons["favorite-current-specimen"].waitForExistence(timeout: 3))
+        if app.buttons["收藏标本"].exists {
+            app.buttons["favorite-current-specimen"].tap()
+        } else {
+            app.buttons["favorite-current-specimen"].tap()
+            app.buttons["specimen-actions"].tap()
+            app.buttons["favorite-current-specimen"].tap()
+        }
+        app.buttons["tab-gallery"].tap()
+        XCTAssertTrue(app.navigationBars["图鉴"].waitForExistence(timeout: 3))
+        app.buttons["gallery-favorites-filter"].tap()
+        XCTAssertTrue(app.buttons["species-monarch-butterfly"].waitForExistence(timeout: 3))
+    }
+
+    func testCompareWorkbenchPresentsBeforeChangingTheObservedSpecies() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
+        app.launch()
+        XCTAssertTrue(app.otherElements["metal-canvas"].waitForExistence(timeout: 5))
+
+        app.buttons["工具"].tap()
+        XCTAssertTrue(app.navigationBars["观察工具"].waitForExistence(timeout: 3))
+        app.buttons["对比物种"].tap()
+        XCTAssertTrue(app.navigationBars["对比工作台"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.scrollViews["comparison-workbench"].exists)
+        XCTAssertTrue(app.otherElements["compare-current-metal"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.otherElements["compare-candidate-metal"].exists)
+
+        app.buttons["取消"].tap()
+        XCTAssertTrue(app.otherElements["metal-canvas"].waitForExistence(timeout: 3))
+    }
+
+    func testPrimaryNativeDestinationsAndMetalReturnPath() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
+        app.launch()
+        XCTAssertTrue(app.otherElements["metal-canvas"].waitForExistence(timeout: 5))
+
+        let appearance = app.buttons["appearance-toggle"]
+        if appearance.label == "纸感图鉴" { appearance.tap() }
+        XCTAssertEqual(appearance.label, "博物馆之夜")
+        appearance.tap()
+        XCTAssertEqual(appearance.label, "纸感图鉴")
+
+        navigate(to: "gallery", in: app)
+        XCTAssertTrue(app.navigationBars["图鉴"].waitForExistence(timeout: 3))
+        app.buttons["species-monarch-butterfly"].tap()
+        XCTAssertTrue(app.otherElements["metal-canvas"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.navigationBars["帝王蝶"].waitForExistence(timeout: 3))
+
+        navigate(to: "lesson", in: app)
+        XCTAssertTrue(app.navigationBars["讲解"].waitForExistence(timeout: 3))
+
+        navigate(to: "notes", in: app)
+        XCTAssertTrue(app.navigationBars["笔记"].waitForExistence(timeout: 3))
+    }
+
+    private func navigate(to destination: String, in app: XCUIApplication) {
+        let compactTab = app.buttons["tab-\(destination)"]
+        if compactTab.exists {
+            compactTab.tap()
+            return
+        }
+        let titles = [
+            "gallery": ["图鉴", "Catalog", "図鑑", "도감", "Catálogo", "الكتالوج"],
+            "ask": ["问答", "Ask", "質問", "질문", "Preguntar", "أسئلة"],
+            "lesson": ["讲解", "Learn", "学ぶ", "학습", "Aprender", "تعلّم"],
+            "notes": ["笔记", "Notes", "ノート", "노트", "Notas", "ملاحظات"]
+        ]
+        guard let candidates = titles[destination] else {
+            XCTFail("缺少侧栏目的地 \(destination)")
+            return
+        }
+        let sidebarItem = candidates.lazy.map { app.staticTexts[$0] }.first(where: \.exists) ?? app.staticTexts[candidates[0]]
+        XCTAssertTrue(sidebarItem.waitForExistence(timeout: 3))
+        sidebarItem.tap()
+    }
+
+    private func capture(_ app: XCUIApplication, named name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+}

@@ -1,0 +1,257 @@
+import XCTest
+@testable import InsectWorld
+
+@MainActor
+final class AppModelTests: XCTestCase {
+    func testShareURLUsesCurrentSpecies() {
+        let model = AppModel()
+        model.speciesID = "ladybird"
+        XCTAssertEqual(model.publicShareURL.absoluteString, "https://insect-world.xinghebit.com/s/ladybird/")
+    }
+
+    func testAllDestinationsHaveUniqueIdentity() {
+        XCTAssertEqual(Set(AppDestination.allCases.map(\.id)).count, AppDestination.allCases.count)
+    }
+
+    func testPremiumProductIdentifiersAreUniqueAndUseTheAppBundlePrefix() {
+        let expectedCount = InsectWorldReleaseFeatures.aiSubscriptionsEnabled ? 3 : 1
+        XCTAssertEqual(InsectWorldProductID.all.count, expectedCount)
+        XCTAssertTrue(InsectWorldProductID.all.allSatisfy { $0.hasPrefix("com.xinghebit.insectworld.") })
+        if !InsectWorldReleaseFeatures.aiSubscriptionsEnabled {
+            XCTAssertEqual(InsectWorldProductID.all, InsectWorldProductID.catalogProducts)
+        }
+    }
+
+    func testOnlineAIConsentCanBeGrantedAndWithdrawn() {
+        let suite = "OnlineAIConsentTests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let consent = OnlineAIConsentStore(defaults: defaults)
+
+        XCTAssertFalse(consent.hasConsented)
+        consent.grant()
+        XCTAssertTrue(OnlineAIConsentStore(defaults: defaults).hasConsented)
+        consent.withdraw()
+        XCTAssertFalse(OnlineAIConsentStore(defaults: defaults).hasConsented)
+    }
+
+    func testStarterCollectionSpansThePrimarySpecimenTypes() {
+        XCTAssertEqual(PremiumCatalogPolicy.starterSpecies.count, 12)
+        XCTAssertFalse(PremiumCatalogPolicy.requiresCatalogUnlock(speciesID: "rhinoceros-beetle"))
+        XCTAssertFalse(PremiumCatalogPolicy.requiresCatalogUnlock(speciesID: "monarch-butterfly"))
+        XCTAssertFalse(PremiumCatalogPolicy.requiresCatalogUnlock(speciesID: "dragonfly"))
+        XCTAssertTrue(PremiumCatalogPolicy.requiresCatalogUnlock(speciesID: "stag-beetle"))
+    }
+
+    func testLockedSpeciesOpensCatalogPaywallWithoutChangingSelection() {
+        let suite = "AppModelPurchaseTests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let model = AppModel(defaults: defaults)
+
+        XCTAssertFalse(model.selectSpecies(id: "stag-beetle", name: "中华大锹甲"))
+        XCTAssertEqual(model.paywall, .catalog)
+        XCTAssertEqual(model.speciesID, "rhinoceros-beetle")
+
+        XCTAssertTrue(model.selectSpecies(id: "monarch-butterfly", name: "帝王蝶"))
+        XCTAssertEqual(model.speciesID, "monarch-butterfly")
+    }
+
+    func testCurrentSpeciesIsPersisted() {
+        let suite = "AppModelTests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let model = AppModel(defaults: defaults)
+
+        model.updateSpecies(id: "ladybird", name: "七星瓢虫")
+
+        XCTAssertEqual(defaults.string(forKey: "lastSpeciesID"), "ladybird")
+        XCTAssertEqual(model.speciesName, "七星瓢虫")
+    }
+
+    func testAppearanceIsPersisted() {
+        let suite = "AppModelTests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let model = AppModel(defaults: defaults)
+
+        model.toggleAppearance()
+
+        XCTAssertEqual(model.appearance, .museum)
+        XCTAssertEqual(AppModel(defaults: defaults).appearance, .museum)
+    }
+
+    func testInterfaceLanguagePersistsAndSelectsTheExpectedCatalog() {
+        let originalLanguage = AppStrings.language
+        defer { AppStrings.setLanguage(originalLanguage) }
+        let suite = "AppModelLanguageTests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let model = AppModel(defaults: defaults)
+
+        model.language = .ja
+
+        XCTAssertEqual(defaults.string(forKey: "interfaceLanguage"), AppLanguage.ja.rawValue)
+        XCTAssertEqual(AppModel(defaults: defaults).language, .ja)
+        XCTAssertFalse(AppLanguage.ja.usesChineseCatalog)
+        XCTAssertTrue(AppLanguage.zhHant.usesChineseCatalog)
+    }
+
+    func testCuratedInterfaceLanguagePacksAndTraditionalConversion() {
+        let original = AppStrings.language
+        defer { AppStrings.setLanguage(original) }
+
+        AppStrings.setLanguage(.ja)
+        XCTAssertEqual(AppStrings.text("探索", "Explore"), "観察")
+
+        AppStrings.setLanguage(.ko)
+        XCTAssertEqual(AppStrings.text("图鉴", "Catalog"), "도감")
+
+        AppStrings.setLanguage(.es)
+        XCTAssertEqual(AppStrings.text("问答", "Ask"), "Preguntar")
+
+        AppStrings.setLanguage(.ar)
+        XCTAssertEqual(AppStrings.text("图鉴", "Catalog"), "الكتالوج")
+        XCTAssertTrue(AppLanguage.ar.isRightToLeft)
+
+        AppStrings.setLanguage(.zhHant)
+        XCTAssertEqual(AppStrings.text("图鉴", "Catalog"), "圖鑑")
+    }
+
+    func testQuestionAnswererCitesBundledMonarchMigrationFacts() {
+        let catalog = MetalInsectCatalog.load(bundle: Bundle(for: AppModel.self))
+        let answer = InsectQuestionAnswerer(catalog: catalog).answer(to: "帝王蝶迁徙到哪里？")
+
+        XCTAssertEqual(answer?.species.id, "monarch-butterfly")
+        XCTAssertTrue(answer?.text.contains("墨西哥") == true)
+        XCTAssertTrue(answer?.sources.contains("分布范围") == true)
+    }
+
+    func testQuestionAnswererUsesQuizExplanationForReviewQuestion() {
+        let catalog = MetalInsectCatalog.load(bundle: Bundle(for: AppModel.self))
+        let answer = InsectQuestionAnswerer(catalog: catalog).answer(
+            to: "帝王蝶：帝王蝶翅膀鲜艳的橙黑配色，最主要的作用是什么？ 请结合资料讲解这道题的关键。"
+        )
+
+        XCTAssertTrue(answer?.text.contains("这题的关键") == true)
+        XCTAssertEqual(answer?.sources, ["快速测验"])
+    }
+
+    func testQuestionAnswererCanUseAnExplicitSpecimenForAContextualQuestion() {
+        let catalog = MetalInsectCatalog.load(bundle: Bundle(for: AppModel.self))
+        let monarch = try! XCTUnwrap(catalog.insects.first(where: { $0.id == "monarch-butterfly" }))
+
+        let answer = InsectQuestionAnswerer(catalog: catalog).answer(to: "它生活在哪里？", for: monarch)
+
+        XCTAssertEqual(answer?.species.id, "monarch-butterfly")
+        XCTAssertTrue(answer?.text.contains("墨西哥") == true)
+        XCTAssertEqual(answer?.sources, ["分布范围", "栖境与生态"])
+    }
+
+    func testEnglishCatalogAndQuestionAnswererUseBundledEnglishEvidence() {
+        let catalog = MetalInsectCatalog.load(language: .en, bundle: Bundle(for: AppModel.self))
+        let answer = InsectQuestionAnswerer(catalog: catalog).answer(to: "Where does the monarch butterfly migrate?")
+
+        XCTAssertEqual(catalog.language, .en)
+        XCTAssertEqual(catalog.insects.count, 63)
+        XCTAssertEqual(catalog.insects.first(where: { $0.id == "monarch-butterfly" })?.name, "Monarch Butterfly")
+        XCTAssertEqual(answer?.species.id, "monarch-butterfly")
+        XCTAssertTrue(answer?.text.contains("Mexico") == true)
+        XCTAssertEqual(answer?.sources, ["Range", "Habitat and ecology"])
+    }
+
+    func testTaxonomicOrderPresentationFollowsCatalogLanguage() {
+        XCTAssertEqual(MetalInsectPresentation.orderName(for: "coleoptera", language: .zh), "鞘翅目")
+        XCTAssertEqual(MetalInsectPresentation.orderName(for: "coleoptera", language: .en), "Coleoptera")
+    }
+
+    func testCurrentSpecimenCanSeedAnAskDraft() {
+        let suite = "AppModelTests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let model = AppModel(defaults: defaults)
+        model.updateSpecies(id: "monarch-butterfly", name: "帝王蝶")
+
+        model.askAboutCurrentSpecies()
+
+        XCTAssertEqual(model.destination, .ask)
+        XCTAssertEqual(model.takeQuestionDraft(), "帝王蝶有什么值得观察的特点？")
+        XCTAssertNil(model.takeQuestionDraft())
+    }
+
+    func testCustomSchemeDeepLinkOpensKnownSpecimen() {
+        let suite = "AppModelTests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let model = AppModel(defaults: defaults)
+
+        XCTAssertTrue(model.openDeepLink(URL(string: "insect-world://s/ladybird")!))
+        XCTAssertEqual(model.speciesID, "ladybird")
+        XCTAssertEqual(model.speciesName, "七星瓢虫")
+        XCTAssertEqual(model.destination, .explore)
+    }
+
+    func testPublicWebsiteDeepLinksRecognizeEnglishAndLegacyForms() {
+        let suite = "AppModelTests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let model = AppModel(defaults: defaults)
+
+        XCTAssertTrue(model.openDeepLink(URL(string: "https://insect-world.xinghebit.com/en/s/monarch-butterfly/")!))
+        XCTAssertEqual(model.speciesID, "monarch-butterfly")
+        // Keep previously shared Cloudflare URLs working after the production-domain migration.
+        XCTAssertTrue(model.openDeepLink(URL(string: "https://insect-world.pages.dev/?s=ladybird")!))
+        XCTAssertEqual(model.speciesID, "ladybird")
+    }
+
+    func testDeepLinkRejectsUnknownSpeciesAndUntrustedHosts() {
+        let suite = "AppModelTests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let model = AppModel(defaults: defaults)
+
+        XCTAssertFalse(model.openDeepLink(URL(string: "insect-world://s/not-a-species")!))
+        XCTAssertFalse(model.openDeepLink(URL(string: "https://example.com/s/ladybird/")!))
+        XCTAssertEqual(model.speciesID, "rhinoceros-beetle")
+    }
+
+    func testWrongQuizCanSeedAnExplanationQuestion() {
+        let suite = "AppModelTests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let model = AppModel(defaults: defaults)
+        model.updateSpecies(id: "monarch-butterfly", name: "帝王蝶")
+
+        model.askForQuizReview("帝王蝶翅膀鲜艳的橙黑配色，最主要的作用是什么？")
+
+        XCTAssertEqual(model.destination, .ask)
+        XCTAssertTrue(model.takeQuestionDraft()?.contains("请结合资料讲解") == true)
+    }
+
+    func testReviewQuizRoutesToTheSpecificQuestionOnce() {
+        let suite = "AppModelReviewQuizTests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let model = AppModel(defaults: defaults)
+
+        model.reviewQuiz(speciesID: "monarch-butterfly", speciesName: "帝王蝶", questionID: "warning")
+
+        XCTAssertEqual(model.destination, .lesson)
+        XCTAssertEqual(model.speciesID, "monarch-butterfly")
+        XCTAssertEqual(model.takeLessonReviewQuestionID(for: "monarch-butterfly"), "warning")
+        XCTAssertNil(model.takeLessonReviewQuestionID(for: "monarch-butterfly"))
+    }
+
+    func testUnansweredQuestionCanMoveToTheCatalogSearchOnce() {
+        let suite = "AppModelCatalogSearchTests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let model = AppModel(defaults: defaults)
+
+        model.searchCatalog(for: "  unknown beetle  ")
+
+        XCTAssertEqual(model.destination, .gallery)
+        XCTAssertEqual(model.takeCatalogSearchDraft(), "unknown beetle")
+        XCTAssertNil(model.takeCatalogSearchDraft())
+    }
+}

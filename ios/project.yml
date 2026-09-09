@@ -1,0 +1,98 @@
+name: InsectWorld
+options:
+  bundleIdPrefix: com.xinghebit
+  deploymentTarget:
+    iOS: "17.0"
+  xcodeVersion: "26.0"
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    CURRENT_PROJECT_VERSION: 3
+    MARKETING_VERSION: 1.0.0
+    DEVELOPMENT_TEAM: "2M8LMHZ4BG"
+    CODE_SIGN_STYLE: Automatic
+targets:
+  InsectWorld:
+    type: application
+    platform: iOS
+    sources:
+      - path: InsectWorld
+        excludes:
+          - BundledWebSchemeHandler.swift
+          - InsectWebView.swift
+    info:
+      path: InsectWorld/Info.plist
+      properties:
+        CFBundleDisplayName: 昆虫世界
+        CFBundleLocalizations:
+          - zh-Hans
+          - zh-Hant
+          - en
+          - ja
+          - ko
+          - es
+          - ar
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        ITSAppUsesNonExemptEncryption: false
+        LSApplicationCategoryType: public.app-category.education
+        UIApplicationSupportsIndirectInputEvents: true
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        CFBundleURLTypes:
+          - CFBundleTypeRole: Editor
+            CFBundleURLName: com.xinghebit.insectworld.specimen
+            CFBundleURLSchemes:
+              - insect-world
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.xinghebit.insectworld
+        PRODUCT_NAME: InsectWorld
+        PRODUCT_MODULE_NAME: InsectWorld
+        GENERATE_INFOPLIST_FILE: NO
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SUPPORTS_MACCATALYST: NO
+        CODE_SIGN_STYLE: Automatic
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_ENTITLEMENTS: InsectWorld/InsectWorld.entitlements
+      configs:
+        Release:
+          EXCLUDED_SOURCE_FILE_NAMES: InsectWorld.storekit
+    scheme:
+      run:
+        storeKitConfiguration: InsectWorld/InsectWorld.storekit
+      testTargets:
+        - InsectWorldTests
+        - InsectWorldUITests
+  InsectWorldTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: InsectWorldTests
+    dependencies:
+      - target: InsectWorld
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.xinghebit.insectworld.tests
+        GENERATE_INFOPLIST_FILE: YES
+  InsectWorldUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: InsectWorldUITests
+    dependencies:
+      - target: InsectWorld
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.xinghebit.insectworld.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: InsectWorld

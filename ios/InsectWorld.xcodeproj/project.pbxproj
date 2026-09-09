@@ -1,0 +1,989 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0190C9EDB0F4A6A7E747B27E /* assassin-bug.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 25E6C312FCEA49D9C623A154 /* assassin-bug.iwm */; };
+		030A6122E89127C948B86B59 /* robber-fly.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 086C00069F78978DA070317C /* robber-fly.iwm */; };
+		0C39080E6CB110CADE4C6D8D /* whirligig-beetle.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 2C075C63A4BE4BF66265B4BA /* whirligig-beetle.iwm */; };
+		0D58C4203828CA5A3A5A4E40 /* catalog.es.json in Resources */ = {isa = PBXBuildFile; fileRef = D2755300EA88C00FE3555FB2 /* catalog.es.json */; };
+		0DCB68E35EAAF2B95E19327E /* swallowtail.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 34EC9A893EE11EBB66F2C054 /* swallowtail.iwm */; };
+		0F86AAA7700813B884574551 /* orchid-mantis.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 2EE84E95A2BD23132079327F /* orchid-mantis.iwm */; };
+		12C72D6B24F3E8AD1E32FAE7 /* ichneumon-wasp.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 130DBE07C886F9797A4EF25C /* ichneumon-wasp.iwm */; };
+		136A9A410344262561786B1C /* ui.ar.json in Resources */ = {isa = PBXBuildFile; fileRef = FC92920CB40161DD7B666150 /* ui.ar.json */; };
+		13E2CA74D1412FE40F5DD8BF /* AppStrings.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCDEA92D232A2F7C640C1B06 /* AppStrings.swift */; };
+		15AD9D9477804FA6CD60CD59 /* OnlineAIConsentStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 143D2254443FBB875F3A6CCD /* OnlineAIConsentStore.swift */; };
+		17CBB62FEEB7AA48BDFADD1C /* AppModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79A9FD898952651AA04A9E49 /* AppModelTests.swift */; };
+		19058F3F30C5272FB293B9F0 /* ui.ja.json in Resources */ = {isa = PBXBuildFile; fileRef = F87CBFE2EB5A6AC02D101258 /* ui.ja.json */; };
+		1B03E03F7EC89DDA2307322C /* InsectPhotoPipeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACB5D43249EC8D1B9877E870 /* InsectPhotoPipeline.swift */; };
+		1CAA53FE551E31A47A7409B0 /* catalog.en.json in Resources */ = {isa = PBXBuildFile; fileRef = F2E219D6D5008FB27ACCC771 /* catalog.en.json */; };
+		1DB484C732D51EC0488EAF43 /* hister-beetle.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 01250CAACB75DC88D1AF8044 /* hister-beetle.iwm */; };
+		21E9EF858AD4E940EE916108 /* jewel-beetle.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 535B17C7D43EBB9F93807E50 /* jewel-beetle.iwm */; };
+		2304672756002C5E80991429 /* PurchaseStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D29DDC07FD9DBCB26E0EFDD /* PurchaseStore.swift */; };
+		23A62CE300A2A4BC531DC2EE /* hercules-beetle.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 2C56B40756572326D12A9C2A /* hercules-beetle.iwm */; };
+		24CE77EF149150BAF944DB24 /* flower-chafer.iwm in Resources */ = {isa = PBXBuildFile; fileRef = C28BC0D50D9C322F93DD5F94 /* flower-chafer.iwm */; };
+		24D2BB5F11606C4F6BEB8F55 /* ui.es.json in Resources */ = {isa = PBXBuildFile; fileRef = 506A34F85F9E91ACEA6216B4 /* ui.es.json */; };
+		26C3C5CE0AD66D4BF46FD014 /* cockroach.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 657F8C5CA2919D7B1C96AF2C /* cockroach.iwm */; };
+		2D879084E2B94396C9DD6953 /* treehopper.iwm in Resources */ = {isa = PBXBuildFile; fileRef = FB12D027E3CC8B07B94CD8AE /* treehopper.iwm */; };
+		2E37D7AF9E5DDFC61653100D /* InsectWebViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9495674BABAE9906D6A293BD /* InsectWebViewTests.swift */; };
+		2E4A06406F4FCA398BD6E1C0 /* caddisfly.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 247F247E8DE646613B72CABD /* caddisfly.iwm */; };
+		2EA59AD9457ED31AAED164D9 /* InsectQuestionHistoryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E886C3398A8F0CF8919FDAF4 /* InsectQuestionHistoryStore.swift */; };
+		3672C03ED82778872EAF9A34 /* MetalInsectView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB6A56BB06E88DAD585A5B84 /* MetalInsectView.swift */; };
+		3BEE8839BE2AFC3322D159A3 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 42D2E125D0F47EFE80325689 /* PrivacyInfo.xcprivacy */; };
+		42E801AD7B17A43CD23D0175 /* earwig.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 53827CBA3045E3AA699C68C0 /* earwig.iwm */; };
+		4547C0B9C36B5E447AF5C169 /* MetalInsectShaders.metal in Sources */ = {isa = PBXBuildFile; fileRef = 13D650F44C33A030E7D6E911 /* MetalInsectShaders.metal */; };
+		47A89939D7771FE05DF0B707 /* DeepSeekQuestionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD9A95C76D23968C2AFEFF56 /* DeepSeekQuestionService.swift */; };
+		4829EBA3EE4BE8DEEB2960E3 /* stag-beetle.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 930FA47421685E94284357DE /* stag-beetle.iwm */; };
+		48F82E43325E766B684CFA76 /* catalog.ar.json in Resources */ = {isa = PBXBuildFile; fileRef = 050081C7BE049B4151D25202 /* catalog.ar.json */; };
+		4CD5621EB4F103AB94DEDD5C /* MetalInsectRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E7C38AF51E7C7F537734996 /* MetalInsectRenderer.swift */; };
+		5098E32649F666D87EB91BD2 /* dragonfly.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 7FECF2BB2172D413C9329C5B /* dragonfly.iwm */; };
+		519960E82DD3DFF4467C3D55 /* MetalInsectViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9246F66130CE2DBECEDC3D32 /* MetalInsectViewTests.swift */; };
+		54333DD8EB7E566F47FE2F67 /* MetalFieldNotesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BA897B54693FAA58A31CCDE /* MetalFieldNotesStore.swift */; };
+		5576A6E460675B7CC82C0FC8 /* InsectFieldPhotoStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67BC8F92AD5C141A86375FB2 /* InsectFieldPhotoStore.swift */; };
+		56DADD84F9B62C20BC778466 /* InsectQuestionAnswerer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B04909198718F00B755287A3 /* InsectQuestionAnswerer.swift */; };
+		5B4CC207767CBDCB7FDBB00A /* mosquito.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 92786127243D3402795B1FAE /* mosquito.iwm */; };
+		5BA7534175F398E42E53CBFD /* honeybee.iwm in Resources */ = {isa = PBXBuildFile; fileRef = AE64D503255BE5A54C90085F /* honeybee.iwm */; };
+		5BCF8135AE76E7927C75A7CA /* InsectPhotoPipelineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F4FB05B3319C49F3D5E4C13 /* InsectPhotoPipelineTests.swift */; };
+		5C3247C7550EB3300AD392EE /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68BB10FFB26CD4D608EB833E /* AppModel.swift */; };
+		6089A48B93C8A1A114F0EDB8 /* mantidfly.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 82C0F09F4057A29AD942B263 /* mantidfly.iwm */; };
+		60F568833B50C53DB5FC4430 /* net-winged-beetle.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 478AF3A87C3C0AD144E4E886 /* net-winged-beetle.iwm */; };
+		6233D19B918CB3CB7E13CD80 /* ground-beetle.iwm in Resources */ = {isa = PBXBuildFile; fileRef = CC136F1CA900C36D96FCE4AD /* ground-beetle.iwm */; };
+		65BADE72B8CA1223E67A45EF /* termite-soldier.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 79DDFE227E8974602B7C3CA5 /* termite-soldier.iwm */; };
+		6718F7A02F0ED3F786F40642 /* manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = 4CFFE7D92BF01AC3607489F3 /* manifest.json */; };
+		6B5649E021178591F74DFFCD /* longhorn-beetle.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 2B6BE0DBD3ED528DCB5183AD /* longhorn-beetle.iwm */; };
+		6C05E15ACA9800F5AE6C9EC9 /* dung-beetle.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 5169AC4C59FEAB6094838B68 /* dung-beetle.iwm */; };
+		7212CF4B899744481BF8A9D7 /* AppView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B61BFE80985502956B8F236 /* AppView.swift */; };
+		76772611341A4DE834461A64 /* MetalInsectPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 919CD65EC281C7A582CBD147 /* MetalInsectPresentation.swift */; };
+		7684DE028F84DB60FCC7B977 /* ui.ko.json in Resources */ = {isa = PBXBuildFile; fileRef = 04AB464E10AAD1ADE68D27AB /* ui.ko.json */; };
+		7A32591CE89086D8B13F9C81 /* MetalInsectCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C95C5A42FADDDC8513ADBE0 /* MetalInsectCatalog.swift */; };
+		7C0AF86BFDBA15E5D469D633 /* InsectWorldUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CA0A16232ADD6FC2A6734A9 /* InsectWorldUITests.swift */; };
+		80A9504D02ED3BC85D2459B7 /* hornet.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 9F07080B5024B8B022A840D8 /* hornet.iwm */; };
+		814A3353FCC15FAB13122445 /* mantis.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 816160DB2ACA80493D47006F /* mantis.iwm */; };
+		82C7086EE6E15A5F3776268B /* InsectWorld.storekit in Resources */ = {isa = PBXBuildFile; fileRef = 4469138536D05D4008E532CC /* InsectWorld.storekit */; };
+		844FD4E5F5F8FB855A4DF113 /* diving-beetle.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 1A87AAC7098985CCCF557FB7 /* diving-beetle.iwm */; };
+		84AABF2D793FBA8D8DC035D8 /* burying-beetle.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 90D5054939ABA24A69E9041B /* burying-beetle.iwm */; };
+		84E575126805C43734B1D1F5 /* InsectWorldApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B5E64DE0E78A44B52B7E0FF /* InsectWorldApp.swift */; };
+		85C999DD33305EC652714E2D /* hawk-moth.iwm in Resources */ = {isa = PBXBuildFile; fileRef = AC98207FF6E1A21FFDDD18ED /* hawk-moth.iwm */; };
+		8A1774AB73BEA8EEB89AF1C1 /* catalog.ja.json in Resources */ = {isa = PBXBuildFile; fileRef = AAC20BD92483F29D3E55F7C6 /* catalog.ja.json */; };
+		8B6695A945352ED085B145A6 /* stick-insect.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 8D9B748D16CD500034C893E8 /* stick-insect.iwm */; };
+		8CAEEE04C96F3A6B15C6C6E3 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 67F9FF3FC144784B320B483E /* Assets.xcassets */; };
+		8DD1B7C3444371D1822AA9A7 /* OnlineAIConsentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B33D026C2E73B1231DA394B3 /* OnlineAIConsentView.swift */; };
+		8F46500DE726E95A22C4E797 /* goliath-beetle.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 185C7681711712E29A40CD73 /* goliath-beetle.iwm */; };
+		900840E77C11B6A7B39F700D /* locust.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 541F8C9B6E8E69B45EAE7DD5 /* locust.iwm */; };
+		903A73D55831C08EACE6FA90 /* MetalFieldNotesStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7E1C4CB0D8442D35A758923 /* MetalFieldNotesStoreTests.swift */; };
+		91350498294FA57A4419D016 /* blister-beetle.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 067899C3A153C01336CAAF69 /* blister-beetle.iwm */; };
+		914C861D6972C3F0844B836F /* click-beetle.iwm in Resources */ = {isa = PBXBuildFile; fileRef = B01057CE26AF583C5982747A /* click-beetle.iwm */; };
+		91E8C80C919D1AFA6AEF5776 /* catalog.zh.json in Resources */ = {isa = PBXBuildFile; fileRef = FC3B67F9FEBD2C58AE2AE562 /* catalog.zh.json */; };
+		966FC2CA06B59B5DE9C6D4F6 /* checkered-beetle.iwm in Resources */ = {isa = PBXBuildFile; fileRef = F68FADBB0066F846A571AA50 /* checkered-beetle.iwm */; };
+		981BC071CD782332327EF69C /* AboutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE77D3EB3B5E6E70BC185A52 /* AboutView.swift */; };
+		9FA18A45EE3015DF8366A020 /* rove-beetle.iwm in Resources */ = {isa = PBXBuildFile; fileRef = E2AF68D9A0DB4A8552FCC081 /* rove-beetle.iwm */; };
+		A33637BCCAD64511E33DEC70 /* ant.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 17D2A5B794A6D36A366A429F /* ant.iwm */; };
+		AF100A84C7D80FD400B46F8F /* tiger-beetle.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 059DAD0ED2C58C78C277DF10 /* tiger-beetle.iwm */; };
+		B5BD8239806A6763BC746B8D /* cricket.iwm in Resources */ = {isa = PBXBuildFile; fileRef = A945B7217D3E05285BF4773B /* cricket.iwm */; };
+		B9A4A8F93D391BD7F6D7140A /* mole-cricket.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 1221D4444053FCDFF3CFE375 /* mole-cricket.iwm */; };
+		BBC5C384E8E1D5B0FF75DAD3 /* dobsonfly.iwm in Resources */ = {isa = PBXBuildFile; fileRef = E29FEC94BCCBE16FBAFA88EB /* dobsonfly.iwm */; };
+		BD5CB2AC4E1960732D3B08BA /* rhinoceros-beetle.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 8C677401976A0C19AABEF115 /* rhinoceros-beetle.iwm */; };
+		C05B10A55A98FD6A8D924B41 /* hoverfly.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 1AAB1BA293283C482097128F /* hoverfly.iwm */; };
+		C4BAC8B3FBE9AA5EF70928A8 /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12FF690C5C21862EFA2983D5 /* AppTheme.swift */; };
+		C56836D0FF695510D1DAB249 /* MetalInsectAsset.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C3E820FE33D63E695CB9984 /* MetalInsectAsset.swift */; };
+		CA7DD632C240F84D92749341 /* damselfly.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 9E44A21AC8E695DBF2614F9F /* damselfly.iwm */; };
+		CED35B543F6AC24D199F3BEE /* leaf-beetle.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 065ABBAF0A2CC0EAFF795CB0 /* leaf-beetle.iwm */; };
+		CEED73F9F86570BBE28AAC8A /* InsectFavoritesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EEA7F7AF62C150AF0CDF8E4 /* InsectFavoritesStore.swift */; };
+		CF03C86C46E682DDF770CA6A /* bombardier-beetle.iwm in Resources */ = {isa = PBXBuildFile; fileRef = BF55D54B5378ACEDCAE5B2CD /* bombardier-beetle.iwm */; };
+		D0FAF6C174C882DB58E289F9 /* PremiumEntitlements.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01BF43CBD720717D50AA5620 /* PremiumEntitlements.swift */; };
+		D558BD1DDF42E778757D3BDA /* NativeDestinationScreens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59B387F0ECD036A2B757C254 /* NativeDestinationScreens.swift */; };
+		D59DEA12CFDFB1789AB0034A /* monarch-butterfly.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 8673B872B31F4C7929E48BC1 /* monarch-butterfly.iwm */; };
+		D626F76F9291161FE9A87705 /* silk-moth.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 4F89923C3BB0EBD4B6E2894E /* silk-moth.iwm */; };
+		D8A6BD192F56A5D0027E0157 /* weevil.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 47FF00594E11A227A36B990C /* weevil.iwm */; };
+		DA654961FAA8E157100AFF92 /* MetalAssetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79349DB5FECD3EEFF21ADCBC /* MetalAssetTests.swift */; };
+		DB3409A597BDFCCB9783B213 /* katydid.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 850480A90F50A70BF339AAD5 /* katydid.iwm */; };
+		DFF1AF8E59B897F2AB63BD50 /* MetalExplorerScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 089A1E474967225530AAE962 /* MetalExplorerScreen.swift */; };
+		E33AD3C1DB490ED9A209661C /* PremiumPaywallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCCECE23726DF09A39C55634 /* PremiumPaywallView.swift */; };
+		E6A6D3D9514B2C5121FC9DCA /* crane-fly.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 9BC1B6741D7002BE7664ADC5 /* crane-fly.iwm */; };
+		E6F61BCB8E5D8D5E432296D9 /* darkling-beetle.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 56CE9F119EDAEC3F0CB8F500 /* darkling-beetle.iwm */; };
+		E7D76FA2B19F62D055C9E267 /* InsectLearningProgressStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA995403B7D7317E5869232F /* InsectLearningProgressStore.swift */; };
+		E8A945A28ED1437F45657A17 /* firefly.iwm in Resources */ = {isa = PBXBuildFile; fileRef = B9099CDB2D4CAB9E8F08E18E /* firefly.iwm */; };
+		E9EAA18C2E5BC91906D7A388 /* catalog.zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = C022094EABD89B04DD9F5709 /* catalog.zh-Hant.json */; };
+		EA8398B8129B63A96E4EDF55 /* water-strider.iwm in Resources */ = {isa = PBXBuildFile; fileRef = A2B3B12105F59364385906B9 /* water-strider.iwm */; };
+		EB01C2F3CF513DCED855E334 /* house-fly.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 5ADF08258E63E250DBA0A337 /* house-fly.iwm */; };
+		ECC92131CEDA5A1091174E02 /* bumblebee.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 612E6ADE92CB8B8173F4D811 /* bumblebee.iwm */; };
+		EDCDE7C9D1BCB7BA722D8192 /* dead-leaf-butterfly.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 30FB070ADBA71DCF46A5EAE9 /* dead-leaf-butterfly.iwm */; };
+		EE8EA9A4215859A969F0FE8F /* cicada.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 2DAA55CE13126ACC20553F3A /* cicada.iwm */; };
+		F2854817C8181F09840C0313 /* tortoise-beetle.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 9390ED860344603487EB067A /* tortoise-beetle.iwm */; };
+		F2B2B2B34338BE364B1D4548 /* water-scavenger.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 726C353FED6EE58DE73AC807 /* water-scavenger.iwm */; };
+		F5C2A95AF10C43749ECA132A /* catalog.ko.json in Resources */ = {isa = PBXBuildFile; fileRef = 4777688C87854BF3E36E5BDB /* catalog.ko.json */; };
+		F6E74FD2C245AEA3FA8F8DEF /* shining-chafer.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 212F1649B4B7C65FDBBD56D5 /* shining-chafer.iwm */; };
+		FAADCEFCF12DF72EFF3CF786 /* ladybird.iwm in Resources */ = {isa = PBXBuildFile; fileRef = D74C661ABA6477C2784648FB /* ladybird.iwm */; };
+		FC5D2557E7554CB54386316D /* InsectLearningProfileExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 604BA2D6237331708B846DB3 /* InsectLearningProfileExporter.swift */; };
+		FC98D43FBC0E49AD8F7AC338 /* lacewing.iwm in Resources */ = {isa = PBXBuildFile; fileRef = AF0EB522146383FBF27220C0 /* lacewing.iwm */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		0191B8459840870FAA4D0EF1 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 8B53051080E4558E6F3E0568 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C18EFD30ED1F1F9C14D1404B;
+			remoteInfo = InsectWorld;
+		};
+		4FD5C4F8B0F6DB8E21EA7F4E /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 8B53051080E4558E6F3E0568 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C18EFD30ED1F1F9C14D1404B;
+			remoteInfo = InsectWorld;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		01250CAACB75DC88D1AF8044 /* hister-beetle.iwm */ = {isa = PBXFileReference; path = "hister-beetle.iwm"; sourceTree = "<group>"; };
+		01BF43CBD720717D50AA5620 /* PremiumEntitlements.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PremiumEntitlements.swift; sourceTree = "<group>"; };
+		04AB464E10AAD1ADE68D27AB /* ui.ko.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = ui.ko.json; sourceTree = "<group>"; };
+		050081C7BE049B4151D25202 /* catalog.ar.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = catalog.ar.json; sourceTree = "<group>"; };
+		059DAD0ED2C58C78C277DF10 /* tiger-beetle.iwm */ = {isa = PBXFileReference; path = "tiger-beetle.iwm"; sourceTree = "<group>"; };
+		065ABBAF0A2CC0EAFF795CB0 /* leaf-beetle.iwm */ = {isa = PBXFileReference; path = "leaf-beetle.iwm"; sourceTree = "<group>"; };
+		067899C3A153C01336CAAF69 /* blister-beetle.iwm */ = {isa = PBXFileReference; path = "blister-beetle.iwm"; sourceTree = "<group>"; };
+		086C00069F78978DA070317C /* robber-fly.iwm */ = {isa = PBXFileReference; path = "robber-fly.iwm"; sourceTree = "<group>"; };
+		089A1E474967225530AAE962 /* MetalExplorerScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalExplorerScreen.swift; sourceTree = "<group>"; };
+		0C95C5A42FADDDC8513ADBE0 /* MetalInsectCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalInsectCatalog.swift; sourceTree = "<group>"; };
+		0D29DDC07FD9DBCB26E0EFDD /* PurchaseStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PurchaseStore.swift; sourceTree = "<group>"; };
+		1221D4444053FCDFF3CFE375 /* mole-cricket.iwm */ = {isa = PBXFileReference; path = "mole-cricket.iwm"; sourceTree = "<group>"; };
+		12FF690C5C21862EFA2983D5 /* AppTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTheme.swift; sourceTree = "<group>"; };
+		130DBE07C886F9797A4EF25C /* ichneumon-wasp.iwm */ = {isa = PBXFileReference; path = "ichneumon-wasp.iwm"; sourceTree = "<group>"; };
+		13D650F44C33A030E7D6E911 /* MetalInsectShaders.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = MetalInsectShaders.metal; sourceTree = "<group>"; };
+		143D2254443FBB875F3A6CCD /* OnlineAIConsentStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnlineAIConsentStore.swift; sourceTree = "<group>"; };
+		1624AE03B20F21A07369743A /* InsectWorldTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = InsectWorldTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		17D2A5B794A6D36A366A429F /* ant.iwm */ = {isa = PBXFileReference; path = ant.iwm; sourceTree = "<group>"; };
+		185C7681711712E29A40CD73 /* goliath-beetle.iwm */ = {isa = PBXFileReference; path = "goliath-beetle.iwm"; sourceTree = "<group>"; };
+		1A87AAC7098985CCCF557FB7 /* diving-beetle.iwm */ = {isa = PBXFileReference; path = "diving-beetle.iwm"; sourceTree = "<group>"; };
+		1AAB1BA293283C482097128F /* hoverfly.iwm */ = {isa = PBXFileReference; path = hoverfly.iwm; sourceTree = "<group>"; };
+		1DD4C3CB3FD1AC2F344F4714 /* InsectWorld.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = InsectWorld.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		212F1649B4B7C65FDBBD56D5 /* shining-chafer.iwm */ = {isa = PBXFileReference; path = "shining-chafer.iwm"; sourceTree = "<group>"; };
+		247F247E8DE646613B72CABD /* caddisfly.iwm */ = {isa = PBXFileReference; path = caddisfly.iwm; sourceTree = "<group>"; };
+		25E6C312FCEA49D9C623A154 /* assassin-bug.iwm */ = {isa = PBXFileReference; path = "assassin-bug.iwm"; sourceTree = "<group>"; };
+		2B61BFE80985502956B8F236 /* AppView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppView.swift; sourceTree = "<group>"; };
+		2B6BE0DBD3ED528DCB5183AD /* longhorn-beetle.iwm */ = {isa = PBXFileReference; path = "longhorn-beetle.iwm"; sourceTree = "<group>"; };
+		2C075C63A4BE4BF66265B4BA /* whirligig-beetle.iwm */ = {isa = PBXFileReference; path = "whirligig-beetle.iwm"; sourceTree = "<group>"; };
+		2C56B40756572326D12A9C2A /* hercules-beetle.iwm */ = {isa = PBXFileReference; path = "hercules-beetle.iwm"; sourceTree = "<group>"; };
+		2DAA55CE13126ACC20553F3A /* cicada.iwm */ = {isa = PBXFileReference; path = cicada.iwm; sourceTree = "<group>"; };
+		2EE84E95A2BD23132079327F /* orchid-mantis.iwm */ = {isa = PBXFileReference; path = "orchid-mantis.iwm"; sourceTree = "<group>"; };
+		2F4FB05B3319C49F3D5E4C13 /* InsectPhotoPipelineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsectPhotoPipelineTests.swift; sourceTree = "<group>"; };
+		30FB070ADBA71DCF46A5EAE9 /* dead-leaf-butterfly.iwm */ = {isa = PBXFileReference; path = "dead-leaf-butterfly.iwm"; sourceTree = "<group>"; };
+		34EC9A893EE11EBB66F2C054 /* swallowtail.iwm */ = {isa = PBXFileReference; path = swallowtail.iwm; sourceTree = "<group>"; };
+		42D2E125D0F47EFE80325689 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		4469138536D05D4008E532CC /* InsectWorld.storekit */ = {isa = PBXFileReference; path = InsectWorld.storekit; sourceTree = "<group>"; };
+		44CC41991F25C36879C633EC /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		4777688C87854BF3E36E5BDB /* catalog.ko.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = catalog.ko.json; sourceTree = "<group>"; };
+		478AF3A87C3C0AD144E4E886 /* net-winged-beetle.iwm */ = {isa = PBXFileReference; path = "net-winged-beetle.iwm"; sourceTree = "<group>"; };
+		47FF00594E11A227A36B990C /* weevil.iwm */ = {isa = PBXFileReference; path = weevil.iwm; sourceTree = "<group>"; };
+		4C3E820FE33D63E695CB9984 /* MetalInsectAsset.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalInsectAsset.swift; sourceTree = "<group>"; };
+		4CFFE7D92BF01AC3607489F3 /* manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = manifest.json; sourceTree = "<group>"; };
+		4F89923C3BB0EBD4B6E2894E /* silk-moth.iwm */ = {isa = PBXFileReference; path = "silk-moth.iwm"; sourceTree = "<group>"; };
+		506A34F85F9E91ACEA6216B4 /* ui.es.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = ui.es.json; sourceTree = "<group>"; };
+		5169AC4C59FEAB6094838B68 /* dung-beetle.iwm */ = {isa = PBXFileReference; path = "dung-beetle.iwm"; sourceTree = "<group>"; };
+		535B17C7D43EBB9F93807E50 /* jewel-beetle.iwm */ = {isa = PBXFileReference; path = "jewel-beetle.iwm"; sourceTree = "<group>"; };
+		53827CBA3045E3AA699C68C0 /* earwig.iwm */ = {isa = PBXFileReference; path = earwig.iwm; sourceTree = "<group>"; };
+		541F8C9B6E8E69B45EAE7DD5 /* locust.iwm */ = {isa = PBXFileReference; path = locust.iwm; sourceTree = "<group>"; };
+		56CE9F119EDAEC3F0CB8F500 /* darkling-beetle.iwm */ = {isa = PBXFileReference; path = "darkling-beetle.iwm"; sourceTree = "<group>"; };
+		59B387F0ECD036A2B757C254 /* NativeDestinationScreens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeDestinationScreens.swift; sourceTree = "<group>"; };
+		5ADF08258E63E250DBA0A337 /* house-fly.iwm */ = {isa = PBXFileReference; path = "house-fly.iwm"; sourceTree = "<group>"; };
+		604BA2D6237331708B846DB3 /* InsectLearningProfileExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsectLearningProfileExporter.swift; sourceTree = "<group>"; };
+		612E6ADE92CB8B8173F4D811 /* bumblebee.iwm */ = {isa = PBXFileReference; path = bumblebee.iwm; sourceTree = "<group>"; };
+		657F8C5CA2919D7B1C96AF2C /* cockroach.iwm */ = {isa = PBXFileReference; path = cockroach.iwm; sourceTree = "<group>"; };
+		67BC8F92AD5C141A86375FB2 /* InsectFieldPhotoStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsectFieldPhotoStore.swift; sourceTree = "<group>"; };
+		67F9FF3FC144784B320B483E /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		68BB10FFB26CD4D608EB833E /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		6E7C38AF51E7C7F537734996 /* MetalInsectRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalInsectRenderer.swift; sourceTree = "<group>"; };
+		726C353FED6EE58DE73AC807 /* water-scavenger.iwm */ = {isa = PBXFileReference; path = "water-scavenger.iwm"; sourceTree = "<group>"; };
+		79349DB5FECD3EEFF21ADCBC /* MetalAssetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalAssetTests.swift; sourceTree = "<group>"; };
+		79A9FD898952651AA04A9E49 /* AppModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModelTests.swift; sourceTree = "<group>"; };
+		79DDFE227E8974602B7C3CA5 /* termite-soldier.iwm */ = {isa = PBXFileReference; path = "termite-soldier.iwm"; sourceTree = "<group>"; };
+		7B5E64DE0E78A44B52B7E0FF /* InsectWorldApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsectWorldApp.swift; sourceTree = "<group>"; };
+		7BA897B54693FAA58A31CCDE /* MetalFieldNotesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalFieldNotesStore.swift; sourceTree = "<group>"; };
+		7CA0A16232ADD6FC2A6734A9 /* InsectWorldUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsectWorldUITests.swift; sourceTree = "<group>"; };
+		7D0BC77368DA9CD77107A262 /* InsectWorld.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = InsectWorld.entitlements; sourceTree = "<group>"; };
+		7EEA7F7AF62C150AF0CDF8E4 /* InsectFavoritesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsectFavoritesStore.swift; sourceTree = "<group>"; };
+		7FECF2BB2172D413C9329C5B /* dragonfly.iwm */ = {isa = PBXFileReference; path = dragonfly.iwm; sourceTree = "<group>"; };
+		816160DB2ACA80493D47006F /* mantis.iwm */ = {isa = PBXFileReference; path = mantis.iwm; sourceTree = "<group>"; };
+		82C0F09F4057A29AD942B263 /* mantidfly.iwm */ = {isa = PBXFileReference; path = mantidfly.iwm; sourceTree = "<group>"; };
+		850480A90F50A70BF339AAD5 /* katydid.iwm */ = {isa = PBXFileReference; path = katydid.iwm; sourceTree = "<group>"; };
+		8673B872B31F4C7929E48BC1 /* monarch-butterfly.iwm */ = {isa = PBXFileReference; path = "monarch-butterfly.iwm"; sourceTree = "<group>"; };
+		8C677401976A0C19AABEF115 /* rhinoceros-beetle.iwm */ = {isa = PBXFileReference; path = "rhinoceros-beetle.iwm"; sourceTree = "<group>"; };
+		8D9B748D16CD500034C893E8 /* stick-insect.iwm */ = {isa = PBXFileReference; path = "stick-insect.iwm"; sourceTree = "<group>"; };
+		90D5054939ABA24A69E9041B /* burying-beetle.iwm */ = {isa = PBXFileReference; path = "burying-beetle.iwm"; sourceTree = "<group>"; };
+		919CD65EC281C7A582CBD147 /* MetalInsectPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalInsectPresentation.swift; sourceTree = "<group>"; };
+		9246F66130CE2DBECEDC3D32 /* MetalInsectViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalInsectViewTests.swift; sourceTree = "<group>"; };
+		92786127243D3402795B1FAE /* mosquito.iwm */ = {isa = PBXFileReference; path = mosquito.iwm; sourceTree = "<group>"; };
+		930FA47421685E94284357DE /* stag-beetle.iwm */ = {isa = PBXFileReference; path = "stag-beetle.iwm"; sourceTree = "<group>"; };
+		9390ED860344603487EB067A /* tortoise-beetle.iwm */ = {isa = PBXFileReference; path = "tortoise-beetle.iwm"; sourceTree = "<group>"; };
+		9495674BABAE9906D6A293BD /* InsectWebViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsectWebViewTests.swift; sourceTree = "<group>"; };
+		9BC1B6741D7002BE7664ADC5 /* crane-fly.iwm */ = {isa = PBXFileReference; path = "crane-fly.iwm"; sourceTree = "<group>"; };
+		9E44A21AC8E695DBF2614F9F /* damselfly.iwm */ = {isa = PBXFileReference; path = damselfly.iwm; sourceTree = "<group>"; };
+		9F07080B5024B8B022A840D8 /* hornet.iwm */ = {isa = PBXFileReference; path = hornet.iwm; sourceTree = "<group>"; };
+		A2B3B12105F59364385906B9 /* water-strider.iwm */ = {isa = PBXFileReference; path = "water-strider.iwm"; sourceTree = "<group>"; };
+		A945B7217D3E05285BF4773B /* cricket.iwm */ = {isa = PBXFileReference; path = cricket.iwm; sourceTree = "<group>"; };
+		AAC20BD92483F29D3E55F7C6 /* catalog.ja.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = catalog.ja.json; sourceTree = "<group>"; };
+		AC98207FF6E1A21FFDDD18ED /* hawk-moth.iwm */ = {isa = PBXFileReference; path = "hawk-moth.iwm"; sourceTree = "<group>"; };
+		ACB5D43249EC8D1B9877E870 /* InsectPhotoPipeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsectPhotoPipeline.swift; sourceTree = "<group>"; };
+		AD9A95C76D23968C2AFEFF56 /* DeepSeekQuestionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeepSeekQuestionService.swift; sourceTree = "<group>"; };
+		AE64D503255BE5A54C90085F /* honeybee.iwm */ = {isa = PBXFileReference; path = honeybee.iwm; sourceTree = "<group>"; };
+		AF0EB522146383FBF27220C0 /* lacewing.iwm */ = {isa = PBXFileReference; path = lacewing.iwm; sourceTree = "<group>"; };
+		B01057CE26AF583C5982747A /* click-beetle.iwm */ = {isa = PBXFileReference; path = "click-beetle.iwm"; sourceTree = "<group>"; };
+		B04909198718F00B755287A3 /* InsectQuestionAnswerer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsectQuestionAnswerer.swift; sourceTree = "<group>"; };
+		B33D026C2E73B1231DA394B3 /* OnlineAIConsentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnlineAIConsentView.swift; sourceTree = "<group>"; };
+		B7E1C4CB0D8442D35A758923 /* MetalFieldNotesStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalFieldNotesStoreTests.swift; sourceTree = "<group>"; };
+		B9099CDB2D4CAB9E8F08E18E /* firefly.iwm */ = {isa = PBXFileReference; path = firefly.iwm; sourceTree = "<group>"; };
+		BB6A56BB06E88DAD585A5B84 /* MetalInsectView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalInsectView.swift; sourceTree = "<group>"; };
+		BF55D54B5378ACEDCAE5B2CD /* bombardier-beetle.iwm */ = {isa = PBXFileReference; path = "bombardier-beetle.iwm"; sourceTree = "<group>"; };
+		C022094EABD89B04DD9F5709 /* catalog.zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "catalog.zh-Hant.json"; sourceTree = "<group>"; };
+		C28BC0D50D9C322F93DD5F94 /* flower-chafer.iwm */ = {isa = PBXFileReference; path = "flower-chafer.iwm"; sourceTree = "<group>"; };
+		CC136F1CA900C36D96FCE4AD /* ground-beetle.iwm */ = {isa = PBXFileReference; path = "ground-beetle.iwm"; sourceTree = "<group>"; };
+		CCDEA92D232A2F7C640C1B06 /* AppStrings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStrings.swift; sourceTree = "<group>"; };
+		D1564CB7B1BE40E6392E3DD5 /* InsectWorldUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = InsectWorldUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		D2755300EA88C00FE3555FB2 /* catalog.es.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = catalog.es.json; sourceTree = "<group>"; };
+		D74C661ABA6477C2784648FB /* ladybird.iwm */ = {isa = PBXFileReference; path = ladybird.iwm; sourceTree = "<group>"; };
+		DCCECE23726DF09A39C55634 /* PremiumPaywallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PremiumPaywallView.swift; sourceTree = "<group>"; };
+		E29FEC94BCCBE16FBAFA88EB /* dobsonfly.iwm */ = {isa = PBXFileReference; path = dobsonfly.iwm; sourceTree = "<group>"; };
+		E2AF68D9A0DB4A8552FCC081 /* rove-beetle.iwm */ = {isa = PBXFileReference; path = "rove-beetle.iwm"; sourceTree = "<group>"; };
+		E886C3398A8F0CF8919FDAF4 /* InsectQuestionHistoryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsectQuestionHistoryStore.swift; sourceTree = "<group>"; };
+		F2E219D6D5008FB27ACCC771 /* catalog.en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = catalog.en.json; sourceTree = "<group>"; };
+		F68FADBB0066F846A571AA50 /* checkered-beetle.iwm */ = {isa = PBXFileReference; path = "checkered-beetle.iwm"; sourceTree = "<group>"; };
+		F87CBFE2EB5A6AC02D101258 /* ui.ja.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = ui.ja.json; sourceTree = "<group>"; };
+		FA995403B7D7317E5869232F /* InsectLearningProgressStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsectLearningProgressStore.swift; sourceTree = "<group>"; };
+		FB12D027E3CC8B07B94CD8AE /* treehopper.iwm */ = {isa = PBXFileReference; path = treehopper.iwm; sourceTree = "<group>"; };
+		FC3B67F9FEBD2C58AE2AE562 /* catalog.zh.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = catalog.zh.json; sourceTree = "<group>"; };
+		FC92920CB40161DD7B666150 /* ui.ar.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = ui.ar.json; sourceTree = "<group>"; };
+		FE77D3EB3B5E6E70BC185A52 /* AboutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		0340A6FF74D0A2921587F6E6 /* InsectWorld */ = {
+			isa = PBXGroup;
+			children = (
+				FE77D3EB3B5E6E70BC185A52 /* AboutView.swift */,
+				68BB10FFB26CD4D608EB833E /* AppModel.swift */,
+				CCDEA92D232A2F7C640C1B06 /* AppStrings.swift */,
+				12FF690C5C21862EFA2983D5 /* AppTheme.swift */,
+				2B61BFE80985502956B8F236 /* AppView.swift */,
+				AD9A95C76D23968C2AFEFF56 /* DeepSeekQuestionService.swift */,
+				44CC41991F25C36879C633EC /* Info.plist */,
+				7EEA7F7AF62C150AF0CDF8E4 /* InsectFavoritesStore.swift */,
+				67BC8F92AD5C141A86375FB2 /* InsectFieldPhotoStore.swift */,
+				604BA2D6237331708B846DB3 /* InsectLearningProfileExporter.swift */,
+				FA995403B7D7317E5869232F /* InsectLearningProgressStore.swift */,
+				ACB5D43249EC8D1B9877E870 /* InsectPhotoPipeline.swift */,
+				B04909198718F00B755287A3 /* InsectQuestionAnswerer.swift */,
+				E886C3398A8F0CF8919FDAF4 /* InsectQuestionHistoryStore.swift */,
+				7D0BC77368DA9CD77107A262 /* InsectWorld.entitlements */,
+				4469138536D05D4008E532CC /* InsectWorld.storekit */,
+				7B5E64DE0E78A44B52B7E0FF /* InsectWorldApp.swift */,
+				089A1E474967225530AAE962 /* MetalExplorerScreen.swift */,
+				7BA897B54693FAA58A31CCDE /* MetalFieldNotesStore.swift */,
+				4C3E820FE33D63E695CB9984 /* MetalInsectAsset.swift */,
+				0C95C5A42FADDDC8513ADBE0 /* MetalInsectCatalog.swift */,
+				919CD65EC281C7A582CBD147 /* MetalInsectPresentation.swift */,
+				6E7C38AF51E7C7F537734996 /* MetalInsectRenderer.swift */,
+				13D650F44C33A030E7D6E911 /* MetalInsectShaders.metal */,
+				BB6A56BB06E88DAD585A5B84 /* MetalInsectView.swift */,
+				59B387F0ECD036A2B757C254 /* NativeDestinationScreens.swift */,
+				143D2254443FBB875F3A6CCD /* OnlineAIConsentStore.swift */,
+				B33D026C2E73B1231DA394B3 /* OnlineAIConsentView.swift */,
+				01BF43CBD720717D50AA5620 /* PremiumEntitlements.swift */,
+				DCCECE23726DF09A39C55634 /* PremiumPaywallView.swift */,
+				0D29DDC07FD9DBCB26E0EFDD /* PurchaseStore.swift */,
+				796122CB29E36E3AFA384213 /* Resources */,
+			);
+			path = InsectWorld;
+			sourceTree = "<group>";
+		};
+		259487ECF8C137EB8055B099 /* MetalAssets */ = {
+			isa = PBXGroup;
+			children = (
+				17D2A5B794A6D36A366A429F /* ant.iwm */,
+				25E6C312FCEA49D9C623A154 /* assassin-bug.iwm */,
+				067899C3A153C01336CAAF69 /* blister-beetle.iwm */,
+				BF55D54B5378ACEDCAE5B2CD /* bombardier-beetle.iwm */,
+				612E6ADE92CB8B8173F4D811 /* bumblebee.iwm */,
+				90D5054939ABA24A69E9041B /* burying-beetle.iwm */,
+				247F247E8DE646613B72CABD /* caddisfly.iwm */,
+				050081C7BE049B4151D25202 /* catalog.ar.json */,
+				F2E219D6D5008FB27ACCC771 /* catalog.en.json */,
+				D2755300EA88C00FE3555FB2 /* catalog.es.json */,
+				AAC20BD92483F29D3E55F7C6 /* catalog.ja.json */,
+				4777688C87854BF3E36E5BDB /* catalog.ko.json */,
+				C022094EABD89B04DD9F5709 /* catalog.zh-Hant.json */,
+				FC3B67F9FEBD2C58AE2AE562 /* catalog.zh.json */,
+				F68FADBB0066F846A571AA50 /* checkered-beetle.iwm */,
+				2DAA55CE13126ACC20553F3A /* cicada.iwm */,
+				B01057CE26AF583C5982747A /* click-beetle.iwm */,
+				657F8C5CA2919D7B1C96AF2C /* cockroach.iwm */,
+				9BC1B6741D7002BE7664ADC5 /* crane-fly.iwm */,
+				A945B7217D3E05285BF4773B /* cricket.iwm */,
+				9E44A21AC8E695DBF2614F9F /* damselfly.iwm */,
+				56CE9F119EDAEC3F0CB8F500 /* darkling-beetle.iwm */,
+				30FB070ADBA71DCF46A5EAE9 /* dead-leaf-butterfly.iwm */,
+				1A87AAC7098985CCCF557FB7 /* diving-beetle.iwm */,
+				E29FEC94BCCBE16FBAFA88EB /* dobsonfly.iwm */,
+				7FECF2BB2172D413C9329C5B /* dragonfly.iwm */,
+				5169AC4C59FEAB6094838B68 /* dung-beetle.iwm */,
+				53827CBA3045E3AA699C68C0 /* earwig.iwm */,
+				B9099CDB2D4CAB9E8F08E18E /* firefly.iwm */,
+				C28BC0D50D9C322F93DD5F94 /* flower-chafer.iwm */,
+				185C7681711712E29A40CD73 /* goliath-beetle.iwm */,
+				CC136F1CA900C36D96FCE4AD /* ground-beetle.iwm */,
+				AC98207FF6E1A21FFDDD18ED /* hawk-moth.iwm */,
+				2C56B40756572326D12A9C2A /* hercules-beetle.iwm */,
+				01250CAACB75DC88D1AF8044 /* hister-beetle.iwm */,
+				AE64D503255BE5A54C90085F /* honeybee.iwm */,
+				9F07080B5024B8B022A840D8 /* hornet.iwm */,
+				5ADF08258E63E250DBA0A337 /* house-fly.iwm */,
+				1AAB1BA293283C482097128F /* hoverfly.iwm */,
+				130DBE07C886F9797A4EF25C /* ichneumon-wasp.iwm */,
+				535B17C7D43EBB9F93807E50 /* jewel-beetle.iwm */,
+				850480A90F50A70BF339AAD5 /* katydid.iwm */,
+				AF0EB522146383FBF27220C0 /* lacewing.iwm */,
+				D74C661ABA6477C2784648FB /* ladybird.iwm */,
+				065ABBAF0A2CC0EAFF795CB0 /* leaf-beetle.iwm */,
+				541F8C9B6E8E69B45EAE7DD5 /* locust.iwm */,
+				2B6BE0DBD3ED528DCB5183AD /* longhorn-beetle.iwm */,
+				4CFFE7D92BF01AC3607489F3 /* manifest.json */,
+				82C0F09F4057A29AD942B263 /* mantidfly.iwm */,
+				816160DB2ACA80493D47006F /* mantis.iwm */,
+				1221D4444053FCDFF3CFE375 /* mole-cricket.iwm */,
+				8673B872B31F4C7929E48BC1 /* monarch-butterfly.iwm */,
+				92786127243D3402795B1FAE /* mosquito.iwm */,
+				478AF3A87C3C0AD144E4E886 /* net-winged-beetle.iwm */,
+				2EE84E95A2BD23132079327F /* orchid-mantis.iwm */,
+				8C677401976A0C19AABEF115 /* rhinoceros-beetle.iwm */,
+				086C00069F78978DA070317C /* robber-fly.iwm */,
+				E2AF68D9A0DB4A8552FCC081 /* rove-beetle.iwm */,
+				212F1649B4B7C65FDBBD56D5 /* shining-chafer.iwm */,
+				4F89923C3BB0EBD4B6E2894E /* silk-moth.iwm */,
+				930FA47421685E94284357DE /* stag-beetle.iwm */,
+				8D9B748D16CD500034C893E8 /* stick-insect.iwm */,
+				34EC9A893EE11EBB66F2C054 /* swallowtail.iwm */,
+				79DDFE227E8974602B7C3CA5 /* termite-soldier.iwm */,
+				059DAD0ED2C58C78C277DF10 /* tiger-beetle.iwm */,
+				9390ED860344603487EB067A /* tortoise-beetle.iwm */,
+				FB12D027E3CC8B07B94CD8AE /* treehopper.iwm */,
+				726C353FED6EE58DE73AC807 /* water-scavenger.iwm */,
+				A2B3B12105F59364385906B9 /* water-strider.iwm */,
+				47FF00594E11A227A36B990C /* weevil.iwm */,
+				2C075C63A4BE4BF66265B4BA /* whirligig-beetle.iwm */,
+			);
+			path = MetalAssets;
+			sourceTree = "<group>";
+		};
+		35AFE4B85C62D351D5F6B880 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				1DD4C3CB3FD1AC2F344F4714 /* InsectWorld.app */,
+				1624AE03B20F21A07369743A /* InsectWorldTests.xctest */,
+				D1564CB7B1BE40E6392E3DD5 /* InsectWorldUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		61EC3CA79DD372810DCE27AA /* Localization */ = {
+			isa = PBXGroup;
+			children = (
+				FC92920CB40161DD7B666150 /* ui.ar.json */,
+				506A34F85F9E91ACEA6216B4 /* ui.es.json */,
+				F87CBFE2EB5A6AC02D101258 /* ui.ja.json */,
+				04AB464E10AAD1ADE68D27AB /* ui.ko.json */,
+			);
+			path = Localization;
+			sourceTree = "<group>";
+		};
+		6A6474F7F2E0D640953568F6 = {
+			isa = PBXGroup;
+			children = (
+				0340A6FF74D0A2921587F6E6 /* InsectWorld */,
+				F0703FD07E20FF5D2918F94D /* InsectWorldTests */,
+				77C6E6E041AA0BA0B0A159D9 /* InsectWorldUITests */,
+				35AFE4B85C62D351D5F6B880 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		77C6E6E041AA0BA0B0A159D9 /* InsectWorldUITests */ = {
+			isa = PBXGroup;
+			children = (
+				7CA0A16232ADD6FC2A6734A9 /* InsectWorldUITests.swift */,
+			);
+			path = InsectWorldUITests;
+			sourceTree = "<group>";
+		};
+		796122CB29E36E3AFA384213 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				67F9FF3FC144784B320B483E /* Assets.xcassets */,
+				42D2E125D0F47EFE80325689 /* PrivacyInfo.xcprivacy */,
+				61EC3CA79DD372810DCE27AA /* Localization */,
+				259487ECF8C137EB8055B099 /* MetalAssets */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		F0703FD07E20FF5D2918F94D /* InsectWorldTests */ = {
+			isa = PBXGroup;
+			children = (
+				79A9FD898952651AA04A9E49 /* AppModelTests.swift */,
+				2F4FB05B3319C49F3D5E4C13 /* InsectPhotoPipelineTests.swift */,
+				9495674BABAE9906D6A293BD /* InsectWebViewTests.swift */,
+				79349DB5FECD3EEFF21ADCBC /* MetalAssetTests.swift */,
+				B7E1C4CB0D8442D35A758923 /* MetalFieldNotesStoreTests.swift */,
+				9246F66130CE2DBECEDC3D32 /* MetalInsectViewTests.swift */,
+			);
+			path = InsectWorldTests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		B6496340A772D1AE08A76012 /* InsectWorldTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 02259DDA37C89AD8D262BF3F /* Build configuration list for PBXNativeTarget "InsectWorldTests" */;
+			buildPhases = (
+				89D0C305036A586AC13BCF5B /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				E01BD47D8746B33E907955FD /* PBXTargetDependency */,
+			);
+			name = InsectWorldTests;
+			packageProductDependencies = (
+			);
+			productName = InsectWorldTests;
+			productReference = 1624AE03B20F21A07369743A /* InsectWorldTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		B7079BC6918B0302ECB4B55A /* InsectWorldUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 70BA25C4953F6B506F42E178 /* Build configuration list for PBXNativeTarget "InsectWorldUITests" */;
+			buildPhases = (
+				542D3D8AAA3B0377399A5AD1 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B5F80C1EC3523675CDF36B19 /* PBXTargetDependency */,
+			);
+			name = InsectWorldUITests;
+			packageProductDependencies = (
+			);
+			productName = InsectWorldUITests;
+			productReference = D1564CB7B1BE40E6392E3DD5 /* InsectWorldUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		C18EFD30ED1F1F9C14D1404B /* InsectWorld */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7CFFDCCFF5B5F4910D67A730 /* Build configuration list for PBXNativeTarget "InsectWorld" */;
+			buildPhases = (
+				735908C02CF4781CA19263D7 /* Sources */,
+				5810A462AE6396D23AB6D6E2 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = InsectWorld;
+			packageProductDependencies = (
+			);
+			productName = InsectWorld;
+			productReference = 1DD4C3CB3FD1AC2F344F4714 /* InsectWorld.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		8B53051080E4558E6F3E0568 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 2600;
+				TargetAttributes = {
+					B6496340A772D1AE08A76012 = {
+						DevelopmentTeam = 2M8LMHZ4BG;
+						ProvisioningStyle = Automatic;
+					};
+					B7079BC6918B0302ECB4B55A = {
+						DevelopmentTeam = 2M8LMHZ4BG;
+						ProvisioningStyle = Automatic;
+						TestTargetID = C18EFD30ED1F1F9C14D1404B;
+					};
+					C18EFD30ED1F1F9C14D1404B = {
+						DevelopmentTeam = 2M8LMHZ4BG;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = BDE3ABD6DF3BEB2DA56C380D /* Build configuration list for PBXProject "InsectWorld" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 6A6474F7F2E0D640953568F6;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 35AFE4B85C62D351D5F6B880 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				C18EFD30ED1F1F9C14D1404B /* InsectWorld */,
+				B6496340A772D1AE08A76012 /* InsectWorldTests */,
+				B7079BC6918B0302ECB4B55A /* InsectWorldUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		5810A462AE6396D23AB6D6E2 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8CAEEE04C96F3A6B15C6C6E3 /* Assets.xcassets in Resources */,
+				82C7086EE6E15A5F3776268B /* InsectWorld.storekit in Resources */,
+				3BEE8839BE2AFC3322D159A3 /* PrivacyInfo.xcprivacy in Resources */,
+				A33637BCCAD64511E33DEC70 /* ant.iwm in Resources */,
+				0190C9EDB0F4A6A7E747B27E /* assassin-bug.iwm in Resources */,
+				91350498294FA57A4419D016 /* blister-beetle.iwm in Resources */,
+				CF03C86C46E682DDF770CA6A /* bombardier-beetle.iwm in Resources */,
+				ECC92131CEDA5A1091174E02 /* bumblebee.iwm in Resources */,
+				84AABF2D793FBA8D8DC035D8 /* burying-beetle.iwm in Resources */,
+				2E4A06406F4FCA398BD6E1C0 /* caddisfly.iwm in Resources */,
+				48F82E43325E766B684CFA76 /* catalog.ar.json in Resources */,
+				1CAA53FE551E31A47A7409B0 /* catalog.en.json in Resources */,
+				0D58C4203828CA5A3A5A4E40 /* catalog.es.json in Resources */,
+				8A1774AB73BEA8EEB89AF1C1 /* catalog.ja.json in Resources */,
+				F5C2A95AF10C43749ECA132A /* catalog.ko.json in Resources */,
+				E9EAA18C2E5BC91906D7A388 /* catalog.zh-Hant.json in Resources */,
+				91E8C80C919D1AFA6AEF5776 /* catalog.zh.json in Resources */,
+				966FC2CA06B59B5DE9C6D4F6 /* checkered-beetle.iwm in Resources */,
+				EE8EA9A4215859A969F0FE8F /* cicada.iwm in Resources */,
+				914C861D6972C3F0844B836F /* click-beetle.iwm in Resources */,
+				26C3C5CE0AD66D4BF46FD014 /* cockroach.iwm in Resources */,
+				E6A6D3D9514B2C5121FC9DCA /* crane-fly.iwm in Resources */,
+				B5BD8239806A6763BC746B8D /* cricket.iwm in Resources */,
+				CA7DD632C240F84D92749341 /* damselfly.iwm in Resources */,
+				E6F61BCB8E5D8D5E432296D9 /* darkling-beetle.iwm in Resources */,
+				EDCDE7C9D1BCB7BA722D8192 /* dead-leaf-butterfly.iwm in Resources */,
+				844FD4E5F5F8FB855A4DF113 /* diving-beetle.iwm in Resources */,
+				BBC5C384E8E1D5B0FF75DAD3 /* dobsonfly.iwm in Resources */,
+				5098E32649F666D87EB91BD2 /* dragonfly.iwm in Resources */,
+				6C05E15ACA9800F5AE6C9EC9 /* dung-beetle.iwm in Resources */,
+				42E801AD7B17A43CD23D0175 /* earwig.iwm in Resources */,
+				E8A945A28ED1437F45657A17 /* firefly.iwm in Resources */,
+				24CE77EF149150BAF944DB24 /* flower-chafer.iwm in Resources */,
+				8F46500DE726E95A22C4E797 /* goliath-beetle.iwm in Resources */,
+				6233D19B918CB3CB7E13CD80 /* ground-beetle.iwm in Resources */,
+				85C999DD33305EC652714E2D /* hawk-moth.iwm in Resources */,
+				23A62CE300A2A4BC531DC2EE /* hercules-beetle.iwm in Resources */,
+				1DB484C732D51EC0488EAF43 /* hister-beetle.iwm in Resources */,
+				5BA7534175F398E42E53CBFD /* honeybee.iwm in Resources */,
+				80A9504D02ED3BC85D2459B7 /* hornet.iwm in Resources */,
+				EB01C2F3CF513DCED855E334 /* house-fly.iwm in Resources */,
+				C05B10A55A98FD6A8D924B41 /* hoverfly.iwm in Resources */,
+				12C72D6B24F3E8AD1E32FAE7 /* ichneumon-wasp.iwm in Resources */,
+				21E9EF858AD4E940EE916108 /* jewel-beetle.iwm in Resources */,
+				DB3409A597BDFCCB9783B213 /* katydid.iwm in Resources */,
+				FC98D43FBC0E49AD8F7AC338 /* lacewing.iwm in Resources */,
+				FAADCEFCF12DF72EFF3CF786 /* ladybird.iwm in Resources */,
+				CED35B543F6AC24D199F3BEE /* leaf-beetle.iwm in Resources */,
+				900840E77C11B6A7B39F700D /* locust.iwm in Resources */,
+				6B5649E021178591F74DFFCD /* longhorn-beetle.iwm in Resources */,
+				6718F7A02F0ED3F786F40642 /* manifest.json in Resources */,
+				6089A48B93C8A1A114F0EDB8 /* mantidfly.iwm in Resources */,
+				814A3353FCC15FAB13122445 /* mantis.iwm in Resources */,
+				B9A4A8F93D391BD7F6D7140A /* mole-cricket.iwm in Resources */,
+				D59DEA12CFDFB1789AB0034A /* monarch-butterfly.iwm in Resources */,
+				5B4CC207767CBDCB7FDBB00A /* mosquito.iwm in Resources */,
+				60F568833B50C53DB5FC4430 /* net-winged-beetle.iwm in Resources */,
+				0F86AAA7700813B884574551 /* orchid-mantis.iwm in Resources */,
+				BD5CB2AC4E1960732D3B08BA /* rhinoceros-beetle.iwm in Resources */,
+				030A6122E89127C948B86B59 /* robber-fly.iwm in Resources */,
+				9FA18A45EE3015DF8366A020 /* rove-beetle.iwm in Resources */,
+				F6E74FD2C245AEA3FA8F8DEF /* shining-chafer.iwm in Resources */,
+				D626F76F9291161FE9A87705 /* silk-moth.iwm in Resources */,
+				4829EBA3EE4BE8DEEB2960E3 /* stag-beetle.iwm in Resources */,
+				8B6695A945352ED085B145A6 /* stick-insect.iwm in Resources */,
+				0DCB68E35EAAF2B95E19327E /* swallowtail.iwm in Resources */,
+				65BADE72B8CA1223E67A45EF /* termite-soldier.iwm in Resources */,
+				AF100A84C7D80FD400B46F8F /* tiger-beetle.iwm in Resources */,
+				F2854817C8181F09840C0313 /* tortoise-beetle.iwm in Resources */,
+				2D879084E2B94396C9DD6953 /* treehopper.iwm in Resources */,
+				136A9A410344262561786B1C /* ui.ar.json in Resources */,
+				24D2BB5F11606C4F6BEB8F55 /* ui.es.json in Resources */,
+				19058F3F30C5272FB293B9F0 /* ui.ja.json in Resources */,
+				7684DE028F84DB60FCC7B977 /* ui.ko.json in Resources */,
+				F2B2B2B34338BE364B1D4548 /* water-scavenger.iwm in Resources */,
+				EA8398B8129B63A96E4EDF55 /* water-strider.iwm in Resources */,
+				D8A6BD192F56A5D0027E0157 /* weevil.iwm in Resources */,
+				0C39080E6CB110CADE4C6D8D /* whirligig-beetle.iwm in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		542D3D8AAA3B0377399A5AD1 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7C0AF86BFDBA15E5D469D633 /* InsectWorldUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		735908C02CF4781CA19263D7 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				981BC071CD782332327EF69C /* AboutView.swift in Sources */,
+				5C3247C7550EB3300AD392EE /* AppModel.swift in Sources */,
+				13E2CA74D1412FE40F5DD8BF /* AppStrings.swift in Sources */,
+				C4BAC8B3FBE9AA5EF70928A8 /* AppTheme.swift in Sources */,
+				7212CF4B899744481BF8A9D7 /* AppView.swift in Sources */,
+				47A89939D7771FE05DF0B707 /* DeepSeekQuestionService.swift in Sources */,
+				CEED73F9F86570BBE28AAC8A /* InsectFavoritesStore.swift in Sources */,
+				5576A6E460675B7CC82C0FC8 /* InsectFieldPhotoStore.swift in Sources */,
+				FC5D2557E7554CB54386316D /* InsectLearningProfileExporter.swift in Sources */,
+				E7D76FA2B19F62D055C9E267 /* InsectLearningProgressStore.swift in Sources */,
+				1B03E03F7EC89DDA2307322C /* InsectPhotoPipeline.swift in Sources */,
+				56DADD84F9B62C20BC778466 /* InsectQuestionAnswerer.swift in Sources */,
+				2EA59AD9457ED31AAED164D9 /* InsectQuestionHistoryStore.swift in Sources */,
+				84E575126805C43734B1D1F5 /* InsectWorldApp.swift in Sources */,
+				DFF1AF8E59B897F2AB63BD50 /* MetalExplorerScreen.swift in Sources */,
+				54333DD8EB7E566F47FE2F67 /* MetalFieldNotesStore.swift in Sources */,
+				C56836D0FF695510D1DAB249 /* MetalInsectAsset.swift in Sources */,
+				7A32591CE89086D8B13F9C81 /* MetalInsectCatalog.swift in Sources */,
+				76772611341A4DE834461A64 /* MetalInsectPresentation.swift in Sources */,
+				4CD5621EB4F103AB94DEDD5C /* MetalInsectRenderer.swift in Sources */,
+				4547C0B9C36B5E447AF5C169 /* MetalInsectShaders.metal in Sources */,
+				3672C03ED82778872EAF9A34 /* MetalInsectView.swift in Sources */,
+				D558BD1DDF42E778757D3BDA /* NativeDestinationScreens.swift in Sources */,
+				15AD9D9477804FA6CD60CD59 /* OnlineAIConsentStore.swift in Sources */,
+				8DD1B7C3444371D1822AA9A7 /* OnlineAIConsentView.swift in Sources */,
+				D0FAF6C174C882DB58E289F9 /* PremiumEntitlements.swift in Sources */,
+				E33AD3C1DB490ED9A209661C /* PremiumPaywallView.swift in Sources */,
+				2304672756002C5E80991429 /* PurchaseStore.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		89D0C305036A586AC13BCF5B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				17CBB62FEEB7AA48BDFADD1C /* AppModelTests.swift in Sources */,
+				5BCF8135AE76E7927C75A7CA /* InsectPhotoPipelineTests.swift in Sources */,
+				2E37D7AF9E5DDFC61653100D /* InsectWebViewTests.swift in Sources */,
+				DA654961FAA8E157100AFF92 /* MetalAssetTests.swift in Sources */,
+				903A73D55831C08EACE6FA90 /* MetalFieldNotesStoreTests.swift in Sources */,
+				519960E82DD3DFF4467C3D55 /* MetalInsectViewTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		B5F80C1EC3523675CDF36B19 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C18EFD30ED1F1F9C14D1404B /* InsectWorld */;
+			targetProxy = 0191B8459840870FAA4D0EF1 /* PBXContainerItemProxy */;
+		};
+		E01BD47D8746B33E907955FD /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C18EFD30ED1F1F9C14D1404B /* InsectWorld */;
+			targetProxy = 4FD5C4F8B0F6DB8E21EA7F4E /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		642F59F23973F7B122BCABD8 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = InsectWorld/InsectWorld.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = InsectWorld/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.xinghebit.insectworld;
+				PRODUCT_MODULE_NAME = InsectWorld;
+				PRODUCT_NAME = InsectWorld;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		6435B7E462AE92D6F6E95995 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.xinghebit.insectworld.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = InsectWorld;
+			};
+			name = Debug;
+		};
+		8543C3849DFA0B891B2110BB /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.xinghebit.insectworld.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/InsectWorld.app/InsectWorld";
+			};
+			name = Debug;
+		};
+		BDE109C984878C9DD12E9D35 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.xinghebit.insectworld.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = InsectWorld;
+			};
+			name = Release;
+		};
+		BF1948E6D96A2D3834B7A6AE /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = InsectWorld/InsectWorld.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				EXCLUDED_SOURCE_FILE_NAMES = InsectWorld.storekit;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = InsectWorld/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.xinghebit.insectworld;
+				PRODUCT_MODULE_NAME = InsectWorld;
+				PRODUCT_NAME = InsectWorld;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		CC8CCDE702BD54E603DF0279 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 3;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = 2M8LMHZ4BG;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		E7267D2D6258424A336D8096 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 3;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 2M8LMHZ4BG;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		FC208F250F8AB07CFE527727 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.xinghebit.insectworld.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/InsectWorld.app/InsectWorld";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		02259DDA37C89AD8D262BF3F /* Build configuration list for PBXNativeTarget "InsectWorldTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8543C3849DFA0B891B2110BB /* Debug */,
+				FC208F250F8AB07CFE527727 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		70BA25C4953F6B506F42E178 /* Build configuration list for PBXNativeTarget "InsectWorldUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6435B7E462AE92D6F6E95995 /* Debug */,
+				BDE109C984878C9DD12E9D35 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		7CFFDCCFF5B5F4910D67A730 /* Build configuration list for PBXNativeTarget "InsectWorld" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				642F59F23973F7B122BCABD8 /* Debug */,
+				BF1948E6D96A2D3834B7A6AE /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		BDE3ABD6DF3BEB2DA56C380D /* Build configuration list for PBXProject "InsectWorld" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CC8CCDE702BD54E603DF0279 /* Debug */,
+				E7267D2D6258424A336D8096 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 8B53051080E4558E6F3E0568 /* Project object */;
+}

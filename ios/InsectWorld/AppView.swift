@@ -1,0 +1,164 @@
+import SwiftUI
+
+struct AppView: View {
+    @Bindable var model: AppModel
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var presentedSheet: AppSheet?
+
+    var body: some View {
+        let language = model.language
+        Group {
+            if horizontalSizeClass == .regular {
+                NavigationSplitView {
+                    Sidebar(model: model, onAbout: { presentedSheet = .about })
+                        .navigationTitle(AppStrings.text("昆虫世界", "Insect World"))
+                } detail: {
+                    DestinationScreen(model: model, onAbout: { presentedSheet = .about })
+                }
+                .navigationSplitViewStyle(.balanced)
+            } else {
+                NavigationStack {
+                    DestinationScreen(model: model, onAbout: { presentedSheet = .about })
+                        .safeAreaInset(edge: .bottom, spacing: 0) {
+                            CompactNavigation(model: model)
+                        }
+                }
+            }
+        }
+        .background(AppTheme.paper)
+        .id(language)
+        .environment(\.layoutDirection, language.resolved.isRightToLeft ? .rightToLeft : .leftToRight)
+        .preferredColorScheme(model.appearance.colorScheme)
+        .sheet(item: $presentedSheet) { sheet in
+            switch sheet {
+            case .about:
+                AboutView(model: model)
+            }
+        }
+        .sheet(item: $model.paywall) { paywall in
+            PremiumPaywallView(paywall: paywall, purchases: model.purchases)
+        }
+        .task { await model.purchases.start() }
+        .onChange(of: scenePhase) { _, phase in
+            guard phase != .active else { return }
+            model.fieldNotes.flush()
+            model.fieldPhotos.flush()
+        }
+    }
+}
+
+private enum AppSheet: String, Identifiable {
+    case about
+    var id: String { rawValue }
+}
+
+private struct Sidebar: View {
+    @Bindable var model: AppModel
+    let onAbout: () -> Void
+
+    var body: some View {
+        List(selection: Binding(
+            get: { model.destination },
+            set: { if let destination = $0 { model.navigate(to: destination) } }
+        )) {
+            Section(AppStrings.text("观察室", "Observation room")) {
+                ForEach(AppDestination.allCases) { destination in
+                    Label(destination.title, systemImage: destination.systemImage)
+                        .tag(destination)
+                        .accessibilityIdentifier("sidebar-\(destination.rawValue)")
+                }
+            }
+
+            Section {
+                Button {
+                    model.surprise()
+                } label: {
+                    Label(AppStrings.text("随机发现", "Random discovery"), systemImage: "dice")
+                }
+                .buttonStyle(PressableButtonStyle())
+
+                Button(action: onAbout) {
+                    Label(AppStrings.text("关于昆虫世界", "About Insect World"), systemImage: "info.circle")
+                }
+                .buttonStyle(PressableButtonStyle())
+
+                Button { model.toggleAppearance() } label: {
+                    Label(model.appearance.title, systemImage: model.appearance.systemImage)
+                }
+                .buttonStyle(PressableButtonStyle())
+            }
+        }
+        .listStyle(.sidebar)
+    }
+}
+
+private struct CompactNavigation: View {
+    @Bindable var model: AppModel
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    var body: some View {
+        HStack(spacing: 4) {
+            ForEach(AppDestination.allCases) { destination in
+                Button {
+                    model.navigate(to: destination)
+                } label: {
+                    VStack(spacing: 3) {
+                        Image(systemName: destination.systemImage)
+                            .font(AppTheme.display(.subheadline, weight: .semibold))
+                        Text(destination.title)
+                            .font(AppTheme.display(.caption2, weight: .medium))
+                    }
+                    .frame(maxWidth: .infinity)
+                    .foregroundStyle(model.destination == destination ? AppTheme.bronze : .secondary)
+                    .padding(.vertical, 8)
+                }
+                .buttonStyle(PressableButtonStyle())
+                .accessibilityIdentifier("tab-\(destination.rawValue)")
+                .accessibilityAddTraits(model.destination == destination ? .isSelected : [])
+            }
+        }
+        .padding(.horizontal, 8)
+        .padding(.top, 5)
+        .background(reduceTransparency ? AnyShapeStyle(.regularMaterial) : AnyShapeStyle(.ultraThinMaterial))
+        .overlay(alignment: .top) {
+            Rectangle().fill(AppTheme.hairline).frame(height: 0.5)
+        }
+    }
+}
+
+private struct DestinationScreen: View {
+    @Bindable var model: AppModel
+    let onAbout: () -> Void
+
+    var body: some View {
+        switch model.destination {
+        case .explore:
+            MetalExplorerScreen(model: model, onAbout: onAbout)
+        case .gallery:
+            MetalGalleryScreen(model: model, onAbout: onAbout)
+        case .ask:
+            MetalAskScreen(model: model, onAbout: onAbout)
+        case .lesson:
+            MetalLessonScreen(model: model, onAbout: onAbout)
+        case .notes:
+            MetalNotesScreen(model: model, onAbout: onAbout)
+        }
+    }
+}
+
+struct AppearanceToggle: View {
+    @Bindable var model: AppModel
+
+    var body: some View {
+        Button { model.toggleAppearance() } label: {
+            Label(model.appearance.title, systemImage: model.appearance.systemImage)
+        }
+        .accessibilityIdentifier("appearance-toggle")
+        .accessibilityHint(AppStrings.text("切换浅色纸感图鉴与深色博物馆夜景", "Switch between the light paper catalog and dark museum night."))
+    }
+}
+
+#Preview("iPhone") {
+    AppView(model: AppModel(defaults: UserDefaults(suiteName: "preview")!))
+}

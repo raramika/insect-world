@@ -3,6 +3,12 @@ dist/
 *.local
 .DS_Store
 .vite/
+.playwright-cli/
+
+# Generated browser bundle embedded only for legacy/debug inspection. The iOS
+# product uses the native Metal assets in InsectWorld/Resources instead.
+ios/WebApp/
+ios/InsectWorld.xcodeproj/project.xcworkspace/xcuserdata/
 
 # wrangler pages dev 的本地缓存
 .wrangler/

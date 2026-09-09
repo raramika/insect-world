@@ -22,10 +22,20 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:ios": "tsc --noEmit && INSECT_IOS_BUILD=1 vite build --outDir ios/WebApp",
+    "build:metal-assets": "vite-node scripts/export-metal-assets.ts && node scripts/export-ai-catalog.mjs",
+    "export:ai-catalog": "node scripts/export-ai-catalog.mjs",
     "postbuild": "node scripts/make-species-pages.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "test": "NODE_OPTIONS=--localstorage-file=/tmp/insect-world-vitest-localstorage vitest run",
+    "test:ai": "npm test --prefix ops/insect-world-ai",
+    "verify:ai-catalog": "node scripts/export-ai-catalog.mjs --check",
+    "verify:metal-assets": "node scripts/validate-metal-assets.mjs",
+    "ios:test:unit": "cd ios && xcodegen generate && xcodebuild -project InsectWorld.xcodeproj -scheme InsectWorld -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -only-testing:InsectWorldTests test CODE_SIGNING_ALLOWED=NO",
+    "ios:test:paywall": "cd ios && xcodegen generate && xcodebuild -project InsectWorld.xcodeproj -scheme InsectWorld -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -only-testing:InsectWorldUITests/InsectWorldUITests/testCatalogPaywallShowsOnlySubmittedLifetimeProduct test CODE_SIGNING_ALLOWED=NO",
+    "ios:release-preflight": "bash scripts/validate-ios-release.sh",
+    "ios:archive": "bash scripts/archive-ios-release.sh",
     "deploy": "npm test && npm run build && npx wrangler pages deploy dist --project-name=insect-world --branch=master --commit-dirty=true"
   },
   "dependencies": {
@@ -51,5 +61,5 @@
     "vite": "^6.0.7",
     "vitest": "^3.2.7"
   },
-  "homepage": "https://insect-world.pages.dev"
+  "homepage": "https://insect-world.xinghebit.com"
 }

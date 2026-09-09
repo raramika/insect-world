@@ -1,0 +1,218 @@
+import Foundation
+import Observation
+import SwiftUI
+
+enum AppAppearance: String {
+    case paper
+    case museum
+
+    var colorScheme: ColorScheme { self == .museum ? .dark : .light }
+    var title: String { self == .museum ? AppStrings.text("纸感图鉴", "Paper catalog") : AppStrings.text("博物馆之夜", "Museum night") }
+    var systemImage: String { self == .museum ? "sun.max" : "moon.stars" }
+}
+
+enum AppDestination: String, CaseIterable, Identifiable {
+    case explore
+    case gallery
+    case ask
+    case lesson
+    case notes
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .explore: AppStrings.text("探索", "Explore")
+        case .gallery: AppStrings.text("图鉴", "Catalog")
+        case .ask: AppStrings.text("问答", "Ask")
+        case .lesson: AppStrings.text("讲解", "Learn")
+        case .notes: AppStrings.text("笔记", "Notes")
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .explore: "viewfinder"
+        case .gallery: "square.grid.2x2"
+        case .ask: "text.bubble"
+        case .lesson: "sparkles"
+        case .notes: "book.closed"
+        }
+    }
+}
+
+@MainActor
+@Observable
+final class AppModel {
+    var destination: AppDestination = .explore
+    var speciesID = "rhinoceros-beetle"
+    var speciesName = AppStrings.text("昆虫世界", "Insect World")
+    var language: AppLanguage = .system {
+        didSet {
+            defaults.set(language.rawValue, forKey: languageKey)
+            AppStrings.setLanguage(language)
+        }
+    }
+    private var questionDraft: String?
+    private var lessonReviewQuestionID: String?
+    private var catalogSearchDraft: String?
+    var paywall: PremiumPaywall?
+    var appearance: AppAppearance = .paper {
+        didSet { defaults.set(appearance.rawValue, forKey: appearanceKey) }
+    }
+    private let defaults: UserDefaults
+    private let savedSpeciesKey = "lastSpeciesID"
+    private let appearanceKey = "appearance"
+    private let languageKey = "interfaceLanguage"
+    let fieldNotes: MetalFieldNotesStore
+    let questionHistory: InsectQuestionHistoryStore
+    let learningProgress: InsectLearningProgressStore
+    let favorites: InsectFavoritesStore
+    let fieldPhotos: InsectFieldPhotoStore
+    let purchases: PurchaseStore
+    let onlineAIConsent: OnlineAIConsentStore
+
+    init(defaults: UserDefaults = .standard, purchases: PurchaseStore = PurchaseStore()) {
+        self.defaults = defaults
+        self.purchases = purchases
+        fieldNotes = MetalFieldNotesStore(defaults: defaults)
+        questionHistory = InsectQuestionHistoryStore(defaults: defaults)
+        learningProgress = InsectLearningProgressStore(defaults: defaults)
+        favorites = InsectFavoritesStore(defaults: defaults)
+        fieldPhotos = InsectFieldPhotoStore(defaults: defaults)
+        onlineAIConsent = OnlineAIConsentStore(defaults: defaults)
+        appearance = AppAppearance(rawValue: defaults.string(forKey: appearanceKey) ?? "") ?? .paper
+        language = AppLanguage(rawValue: defaults.string(forKey: languageKey) ?? "") ?? .system
+        AppStrings.setLanguage(language)
+        if let id = defaults.string(forKey: savedSpeciesKey),
+           let insect = MetalInsectCatalog.load().insects.first(where: { $0.id == id }) {
+            speciesID = insect.id
+            speciesName = insect.name
+        }
+    }
+
+    func navigate(to destination: AppDestination) {
+        self.destination = destination
+    }
+
+    func surprise() {
+        destination = .explore
+        let allInsects = MetalInsectCatalog.load().insects
+        let insects = purchases.isCatalogUnlocked
+            ? allInsects
+            : allInsects.filter { purchases.canOpen(speciesID: $0.id) }
+        guard let current = insects.firstIndex(where: { $0.id == speciesID }), !insects.isEmpty else { return }
+        let next = insects[(current * 5 + 3) % insects.count]
+        updateSpecies(id: next.id, name: next.name)
+    }
+
+    func toggleAppearance() {
+        appearance = appearance == .paper ? .museum : .paper
+    }
+
+    func updateSpecies(id: String, name: String) {
+        speciesID = id
+        speciesName = name
+        defaults.set(id, forKey: savedSpeciesKey)
+    }
+
+    @discardableResult
+    func selectSpecies(id: String, name: String) -> Bool {
+        guard purchases.canOpen(speciesID: id) else {
+            paywall = .catalog
+            return false
+        }
+        updateSpecies(id: id, name: name)
+        return true
+    }
+
+    func showPaywall(_ target: PremiumPaywall) {
+        guard target != .ai || InsectWorldReleaseFeatures.aiSubscriptionsEnabled else { return }
+        paywall = target
+    }
+
+    func askAboutCurrentSpecies() {
+        questionDraft = AppStrings.text(
+            "\(speciesName)有什么值得观察的特点？",
+            "What is worth observing about \(speciesName)?"
+        )
+        destination = .ask
+    }
+
+    func askForQuizReview(_ quizQuestion: String) {
+        questionDraft = AppStrings.text(
+            "\(speciesName)：\(quizQuestion) 请结合资料讲解这道题的关键。",
+            "\(speciesName): \(quizQuestion) Please explain the key point using the catalog."
+        )
+        destination = .ask
+    }
+
+    /// 问答没有命中随包资料时，保留原问题交给图鉴检索，而不假装生成了答案。
+    func searchCatalog(for query: String) {
+        catalogSearchDraft = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        destination = .gallery
+    }
+
+    /// 从学习足迹返回时，把用户带到具体错题，而不是只回到该物种的讲解首页。
+    func reviewQuiz(speciesID: String, speciesName: String, questionID: String) {
+        updateSpecies(id: speciesID, name: speciesName)
+        lessonReviewQuestionID = questionID
+        destination = .lesson
+    }
+
+    /// 接收原生 `insect-world://s/<id>` 及公开站点的 `/s/<id>/` 链接。
+    /// 只接受已收录物种与固定公开域名，避免外部链接改变应用到未知状态。
+    @discardableResult
+    func openDeepLink(_ url: URL) -> Bool {
+        guard let id = Self.speciesID(from: url),
+              let species = MetalInsectCatalog.load().insects.first(where: { $0.id == id }) else {
+            return false
+        }
+        guard selectSpecies(id: species.id, name: species.name) else { return true }
+        destination = .explore
+        return true
+    }
+
+    func takeQuestionDraft() -> String? {
+        defer { questionDraft = nil }
+        return questionDraft
+    }
+
+    func takeLessonReviewQuestionID(for speciesID: String) -> String? {
+        guard lessonReviewQuestionID != nil, self.speciesID == speciesID else { return nil }
+        defer { lessonReviewQuestionID = nil }
+        return lessonReviewQuestionID
+    }
+
+    func takeCatalogSearchDraft() -> String? {
+        defer { catalogSearchDraft = nil }
+        return catalogSearchDraft
+    }
+
+    var publicShareURL: URL {
+        URL(string: "https://insect-world.xinghebit.com/s/\(speciesID)/")!
+    }
+
+    private static func speciesID(from url: URL) -> String? {
+        let segments = url.pathComponents.filter { $0 != "/" }
+        switch url.scheme?.lowercased() {
+        case "insect-world":
+            let nativeSegments = [url.host].compactMap { $0 } + segments
+            guard nativeSegments.count == 2,
+                  ["s", "specimen"].contains(nativeSegments[0].lowercased()) else { return nil }
+            return nativeSegments[1]
+        case "https":
+            let trustedHosts = ["insect-world.xinghebit.com", "insect-world.pages.dev"]
+            guard let host = url.host?.lowercased(), trustedHosts.contains(host) else { return nil }
+            if segments.count == 2, segments[0] == "s" { return segments[1] }
+            if segments.count == 3, segments[0] == "en", segments[1] == "s" { return segments[2] }
+            return URLComponents(url: url, resolvingAgainstBaseURL: false)?
+                .queryItems?
+                .first(where: { $0.name == "s" })?
+                .value
+        default:
+            return nil
+        }
+    }
+
+}

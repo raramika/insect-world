@@ -1,0 +1,136 @@
+{
+  "identifier" : "A3D99E62-DCB9-411E-BE55-0A8955BBEA89",
+  "nonRenewingSubscriptions" : [],
+  "products" : [
+    {
+      "displayPrice" : "28.00",
+      "familyShareable" : true,
+      "internalID" : "9AE0B1DD-5A77-4EF6-85E3-8ECDC799260B",
+      "localizations" : [
+        {
+          "description" : "永久解锁全部 63 种 Metal 三维昆虫标本、完整讲解与测验。",
+          "displayName" : "完整图鉴·终身版",
+          "locale" : "zh_CN"
+        },
+        {
+          "description" : "Permanently unlock all 63 Metal insect specimens, lessons, and quizzes.",
+          "displayName" : "Full Catalog · Lifetime",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.xinghebit.insectworld.catalog.lifetime",
+      "referenceName" : "Full Catalog Lifetime",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_askToBuyEnabled" : false,
+    "_billingGracePeriodEnabled" : false,
+    "_billingIssuesEnabled" : false,
+    "_disableDialogs" : false,
+    "_failTransactionsEnabled" : false,
+    "_locale" : "zh_CN",
+    "_renewalBillingIssuesEnabled" : false,
+    "_storefront" : "CHN",
+    "_storeKitErrors" : [
+
+    ],
+    "_timeRate" : 0
+  },
+  "subscriptionGroups" : [
+    {
+      "id" : "F9E6A178-0FEA-49D3-BE5F-F9F06F5CE5A9",
+      "localizations" : [
+        {
+          "description" : "在线 AI 昆虫图鉴讲解与持续专题内容。",
+          "displayName" : "昆虫世界 AI Pro",
+          "locale" : "zh_CN"
+        },
+        {
+          "description" : "Online AI catalog explanations and continuing insect learning content.",
+          "displayName" : "Insect World AI Pro",
+          "locale" : "en_US"
+        }
+      ],
+      "name" : "Insect World AI Pro",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [],
+          "billingPlans" : [
+            {
+              "billingPlanType" : "BILLED_UPFRONT",
+              "commitmentDisplayPrice" : "12.00",
+              "displayPrice" : "12.00",
+              "internalID" : "E4B8604E-006C-4811-A712-686E93CFE6E4",
+              "isEnabled" : true
+            }
+          ],
+          "codeOffers" : [],
+          "displayPrice" : "12.00",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "F7684844-732F-4A09-B211-F0BA0A58CDDD",
+          "introductoryOffers" : [],
+          "localizations" : [
+            {
+              "description" : "每月在线 AI 图鉴讲解额度与持续专题内容。",
+              "displayName" : "AI Pro 月度",
+              "locale" : "zh_CN"
+            },
+            {
+              "description" : "A monthly allowance of online AI catalog explanations and continuing topic content.",
+              "displayName" : "AI Pro Monthly",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "com.xinghebit.insectworld.ai.monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "AI Pro Monthly",
+          "subscriptionGroupID" : "F9E6A178-0FEA-49D3-BE5F-F9F06F5CE5A9",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : []
+        },
+        {
+          "adHocOffers" : [],
+          "billingPlans" : [
+            {
+              "billingPlanType" : "BILLED_UPFRONT",
+              "commitmentDisplayPrice" : "88.00",
+              "displayPrice" : "88.00",
+              "internalID" : "A8562359-7F55-44D8-8BB8-C7C0CAC402DF",
+              "isEnabled" : true
+            }
+          ],
+          "codeOffers" : [],
+          "displayPrice" : "88.00",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "DD33494A-4AD0-4F2F-AB5F-2454A30A2B4E",
+          "introductoryOffers" : [],
+          "localizations" : [
+            {
+              "description" : "全年在线 AI 图鉴讲解额度与持续专题内容。",
+              "displayName" : "AI Pro 年度",
+              "locale" : "zh_CN"
+            },
+            {
+              "description" : "A yearly allowance of online AI catalog explanations and continuing topic content.",
+              "displayName" : "AI Pro Annual",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "com.xinghebit.insectworld.ai.yearly",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "AI Pro Annual",
+          "subscriptionGroupID" : "F9E6A178-0FEA-49D3-BE5F-F9F06F5CE5A9",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : []
+        }
+      ]
+    }
+  ],
+  "version" : {
+    "major" : 4,
+    "minor" : 0
+  }
+}
