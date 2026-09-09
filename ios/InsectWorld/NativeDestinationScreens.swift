@@ -33,8 +33,22 @@ struct MetalGalleryScreen: View {
         }
     }
 
+    private var dailySpecies: MetalInsectCatalog.Species? {
+        guard query.isEmpty, orderFilter == nil, !notedOnly, !favoritesOnly else { return nil }
+        let id = PremiumCatalogPolicy.dailyStarterSpeciesID()
+        return catalog.insects.first(where: { $0.id == id })
+    }
+
     var body: some View {
         ScrollView {
+            if let dailySpecies {
+                DailyObservationCard(species: dailySpecies, language: catalog.language.appLanguage) {
+                    model.updateSpecies(id: dailySpecies.id, name: dailySpecies.name)
+                    model.navigate(to: .explore)
+                }
+                .padding(.horizontal)
+                .padding(.top, 8)
+            }
             if let orderFilter {
                 HStack {
                     Label(MetalInsectPresentation.orderName(for: orderFilter, language: catalog.language), systemImage: "line.3.horizontal.decrease.circle.fill")
@@ -123,6 +137,49 @@ struct MetalGalleryScreen: View {
                 )
             }
         }
+    }
+}
+
+private struct DailyObservationCard: View {
+    let species: MetalInsectCatalog.Species
+    let language: AppLanguage
+    let open: () -> Void
+
+    private func copy(_ zh: String, _ en: String) -> String { AppStrings.text(zh, en, language: language) }
+
+    var body: some View {
+        Button(action: open) {
+            HStack(spacing: 14) {
+                Image(systemName: "eye.circle.fill")
+                    .font(.system(size: 34, weight: .medium))
+                    .foregroundStyle(Color(hex: species.accent))
+                    .frame(width: 56, height: 56)
+                    .background(Color(hex: species.accent).opacity(0.16), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(copy("今日观察", "Today’s observation"))
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(AppTheme.bronze)
+                    Text(species.name)
+                        .font(AppTheme.display(.headline))
+                        .foregroundStyle(AppTheme.ink)
+                    Text(copy("从一个招牌结构开始观察", "Start with one signature structure"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 8)
+                Image(systemName: "arrow.right.circle.fill")
+                    .font(.title3)
+                    .foregroundStyle(AppTheme.bronze)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(14)
+            .background(AppTheme.bronze.opacity(0.1), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        }
+        .buttonStyle(PressableButtonStyle())
+        .accessibilityIdentifier("daily-observation")
+        .accessibilityLabel(copy("今日观察：\(species.name)", "Today’s observation: \(species.name)"))
+        .accessibilityHint(copy("打开这个免费标本的三维观察台", "Open this free specimen in the 3D observation desk"))
     }
 }
 

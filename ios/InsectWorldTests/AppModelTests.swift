@@ -43,6 +43,19 @@ final class AppModelTests: XCTestCase {
         XCTAssertTrue(PremiumCatalogPolicy.requiresCatalogUnlock(speciesID: "stag-beetle"))
     }
 
+    func testDailyObservationAlwaysUsesADeterministicFreeStarterSpecimen() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        let date = Date(timeIntervalSince1970: 1_704_067_200) // 2024-01-01 UTC
+
+        let first = PremiumCatalogPolicy.dailyStarterSpeciesID(for: date, calendar: calendar)
+        let second = PremiumCatalogPolicy.dailyStarterSpeciesID(for: date, calendar: calendar)
+
+        XCTAssertEqual(first, second)
+        XCTAssertTrue(PremiumCatalogPolicy.starterSpecies.contains(first))
+        XCTAssertFalse(PremiumCatalogPolicy.requiresCatalogUnlock(speciesID: first))
+    }
+
     func testLockedSpeciesOpensCatalogPaywallWithoutChangingSelection() {
         let suite = "AppModelPurchaseTests.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suite)!
