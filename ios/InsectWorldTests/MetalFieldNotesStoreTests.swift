@@ -30,6 +30,18 @@ final class MetalFieldNotesStoreTests: XCTestCase {
         XCTAssertTrue(store.entries.isEmpty)
     }
 
+    func testTemplateAppendsWithoutReplacingAnExistingObservation() {
+        let suite = "MetalFieldNotesTemplateTests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let store = MetalFieldNotesStore(defaults: defaults)
+        store.write("已见鞘翅反光", for: "ladybird")
+
+        store.appendTemplate("外形：\n\n最显眼的结构：", for: "ladybird")
+
+        XCTAssertEqual(store.text(for: "ladybird"), "已见鞘翅反光\n\n外形：\n\n最显眼的结构：")
+    }
+
     func testExportsAllNotesAsPortableMarkdown() {
         let suite = "MetalFieldNotesStoreTests.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suite)!

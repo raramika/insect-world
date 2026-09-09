@@ -461,6 +461,33 @@ struct MetalNotesScreen: View {
                         Text(species.summary).font(.subheadline).foregroundStyle(.secondary)
                     } header: { Text(copy("田野笔记", "Field notes")) }
                     Section(copy("记录", "Note")) {
+                        Menu {
+                            Button(copy("外形观察", "Appearance")) {
+                                model.fieldNotes.appendTemplate(
+                                    copy("外形：\n\n颜色与纹理：\n\n最显眼的结构：", "Appearance:\n\nColor and texture:\n\nMost distinctive structure:"),
+                                    for: species.id
+                                )
+                            }
+                            .accessibilityIdentifier("note-template-appearance")
+                            Button(copy("行为与环境", "Behavior and environment")) {
+                                model.fieldNotes.appendTemplate(
+                                    copy("行为：\n\n出现的环境：\n\n时间与天气：", "Behavior:\n\nSetting:\n\nTime and weather:"),
+                                    for: species.id
+                                )
+                            }
+                            .accessibilityIdentifier("note-template-behavior")
+                            Button(copy("待确认的问题", "Question to follow up")) {
+                                model.fieldNotes.appendTemplate(
+                                    copy("我还想确认：\n\n可以观察的线索：", "I still want to confirm:\n\nClues to observe:"),
+                                    for: species.id
+                                )
+                            }
+                            .accessibilityIdentifier("note-template-question")
+                        } label: {
+                            Label(copy("插入观察模板", "Insert observation template"), systemImage: "text.badge.plus")
+                        }
+                        .accessibilityIdentifier("note-template-menu")
+
                         TextEditor(text: Binding(
                             get: { model.fieldNotes.text(for: species.id) },
                             set: { model.fieldNotes.write($0, for: species.id, persistImmediately: false) }

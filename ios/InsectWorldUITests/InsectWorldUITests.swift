@@ -480,6 +480,18 @@ final class InsectWorldUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["add-field-photo"].exists)
     }
 
+    func testObservationTemplateMenuIsAvailable() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
+        app.launch()
+        XCTAssertTrue(app.otherElements["metal-canvas"].waitForExistence(timeout: 5))
+
+        navigate(to: "notes", in: app)
+        let menu = app.buttons["note-template-menu"]
+        XCTAssertTrue(menu.waitForExistence(timeout: 3))
+        XCTAssertEqual(menu.label, "插入观察模板")
+    }
+
     func testDailyObservationOpensItsFreeSpecimen() {
         let app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]

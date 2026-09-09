@@ -54,6 +54,15 @@ final class MetalFieldNotesStore {
         persistNow()
     }
 
+    /// Templates remain plain text so they work with the existing editor,
+    /// Markdown export, local storage, and every language fallback.
+    func appendTemplate(_ template: String, for speciesID: String) {
+        let current = text(for: speciesID).trimmingCharacters(in: .whitespacesAndNewlines)
+        let addition = template.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !addition.isEmpty else { return }
+        write(current.isEmpty ? addition : "\(current)\n\n\(addition)", for: speciesID, persistImmediately: false)
+    }
+
     func flush() { persistNow() }
 
     /// 与网页端相同的可移植 Markdown 格式；没有名称映射时安全回退到物种 ID。
