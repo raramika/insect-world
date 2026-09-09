@@ -38,6 +38,14 @@ private struct MetalFrameUniforms {
     var padding = SIMD3<UInt32>(repeating: 0)
 }
 
+/// Camera data is normalized to the specimen radius, so two differently sized
+/// insects can share a meaningful angle and relative zoom in comparison mode.
+struct MetalCameraPose: Equatable {
+    var yaw: Float
+    var pitch: Float
+    var relativeDistance: Float
+}
+
 private struct MetalMaterialUniforms {
     var baseColorOpacity: SIMD4<Float>
     var surface: SIMD4<Float>
@@ -139,6 +147,8 @@ final class MetalInsectRenderer: NSObject, MTKViewDelegate {
     }
     var mode: MetalInspectionMode = .normal { didSet { requestFrame() } }
     var onError: ((String?) -> Void)?
+    var onCameraPoseChange: ((MetalCameraPose) -> Void)?
+    private var externallyControlledCamera: MetalCameraPose?
 
     init?(view: MTKView) {
         guard let device = view.device ?? MTLCreateSystemDefaultDevice(),
@@ -304,8 +314,12 @@ final class MetalInsectRenderer: NSObject, MTKViewDelegate {
         loadingSpeciesID = nil
         target = .zero
         goalTarget = nil
-        distance = frameRadius * 3
-        goalDistance = distance
+        if let externallyControlledCamera {
+            apply(externallyControlledCamera)
+        } else {
+            distance = frameRadius * 3
+            goalDistance = distance
+        }
         needsInitialFit = true
         updateMarkers(hotspots)
         requestFrame()
@@ -399,6 +413,7 @@ final class MetalInsectRenderer: NSObject, MTKViewDelegate {
         goalTarget = .zero
         goalDistance = fittedDistance(aspect: currentAspect)
         requestFrame()
+        reportCameraPose()
     }
 
     func rotate(by translation: CGPoint) {
@@ -406,6 +421,7 @@ final class MetalInsectRenderer: NSObject, MTKViewDelegate {
         pitch = min(max(pitch - Float(translation.y) * 0.010, -1.12), 1.12)
         pauseSpinUntil = CACurrentMediaTime() + 3
         requestFrame()
+        reportCameraPose()
     }
 
     func zoom(by scale: CGFloat) {
@@ -413,6 +429,31 @@ final class MetalInsectRenderer: NSObject, MTKViewDelegate {
         goalDistance = distance
         pauseSpinUntil = CACurrentMediaTime() + 3
         requestFrame()
+        reportCameraPose()
+    }
+
+    func applyCameraPose(_ pose: MetalCameraPose) {
+        externallyControlledCamera = pose
+        apply(pose)
+        requestFrame()
+    }
+
+    func clearExternalCameraPose() {
+        externallyControlledCamera = nil
+    }
+
+    private func apply(_ pose: MetalCameraPose) {
+        yaw = pose.yaw
+        pitch = min(max(pose.pitch, -1.12), 1.12)
+        let minimum = frameRadius * 0.72
+        let maximum = frameRadius * 6
+        distance = min(max(frameRadius * pose.relativeDistance, minimum), maximum)
+        goalDistance = distance
+    }
+
+    private func reportCameraPose() {
+        let radius = max(frameRadius, 0.001)
+        onCameraPoseChange?(MetalCameraPose(yaw: yaw, pitch: pitch, relativeDistance: distance / radius))
     }
 
     func nearestAnchor(to point: CGPoint, in bounds: CGRect) -> String? {

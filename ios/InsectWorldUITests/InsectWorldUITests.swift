@@ -517,6 +517,11 @@ final class InsectWorldUITests: XCTestCase {
         XCTAssertTrue(app.scrollViews["comparison-workbench"].exists)
         XCTAssertTrue(app.otherElements["compare-current-metal"].waitForExistence(timeout: 3))
         XCTAssertTrue(app.otherElements["compare-candidate-metal"].exists)
+        let syncCamera = app.switches["comparison-sync-camera"]
+        XCTAssertTrue(syncCamera.waitForExistence(timeout: 2))
+        XCTAssertEqual(syncCamera.value as? String, "1")
+        syncCamera.tap()
+        XCTAssertEqual(syncCamera.value as? String, "0")
 
         app.buttons["取消"].tap()
         XCTAssertTrue(app.otherElements["metal-canvas"].waitForExistence(timeout: 3))

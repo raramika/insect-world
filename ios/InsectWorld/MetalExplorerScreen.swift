@@ -354,6 +354,8 @@ private struct MetalCompareSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var candidateID: String
+    @State private var synchronizesCamera = true
+    @State private var sharedCameraPose: MetalCameraPose?
 
     init(
         current: MetalInsectCatalog.Species?,
@@ -395,6 +397,17 @@ private struct MetalCompareSheet: View {
                             }
                             .pickerStyle(.menu)
                             .frame(maxWidth: .infinity, alignment: .leading)
+
+                            Toggle(copy("同步视角", "Sync view"), isOn: $synchronizesCamera)
+                                .font(.subheadline.weight(.semibold))
+                                .tint(AppTheme.bronze)
+                                .accessibilityIdentifier("comparison-sync-camera")
+                                .onChange(of: synchronizesCamera) { _, enabled in
+                                    if !enabled { sharedCameraPose = nil }
+                                }
+                                .onChange(of: candidateID) { _, _ in
+                                    sharedCameraPose = nil
+                                }
 
                             comparisonPreviews(current: current, candidate: candidate)
 
@@ -465,7 +478,12 @@ private struct MetalCompareSheet: View {
                 focusedAnchor: nil,
                 zoomToken: 0,
                 resetToken: 0,
+                cameraPose: synchronizesCamera ? sharedCameraPose : nil,
                 onSelectHotspot: { _ in },
+                onCameraPoseChange: { pose in
+                    guard synchronizesCamera else { return }
+                    sharedCameraPose = pose
+                },
                 onError: { _ in },
                 accessibilityIdentifier: identifier
             )

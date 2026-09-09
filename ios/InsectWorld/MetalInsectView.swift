@@ -60,7 +60,9 @@ struct MetalInsectView: UIViewRepresentable {
     let preservesMotionWhileFocusing: Bool
     let zoomToken: Int
     let resetToken: Int
+    let cameraPose: MetalCameraPose?
     let onSelectHotspot: (String?) -> Void
+    let onCameraPoseChange: (MetalCameraPose) -> Void
     let onError: (String?) -> Void
     let accessibilityIdentifier: String
 
@@ -72,7 +74,9 @@ struct MetalInsectView: UIViewRepresentable {
         preservesMotionWhileFocusing: Bool = false,
         zoomToken: Int,
         resetToken: Int,
+        cameraPose: MetalCameraPose? = nil,
         onSelectHotspot: @escaping (String?) -> Void,
+        onCameraPoseChange: @escaping (MetalCameraPose) -> Void = { _ in },
         onError: @escaping (String?) -> Void,
         accessibilityIdentifier: String = "metal-canvas"
     ) {
@@ -83,7 +87,9 @@ struct MetalInsectView: UIViewRepresentable {
         self.preservesMotionWhileFocusing = preservesMotionWhileFocusing
         self.zoomToken = zoomToken
         self.resetToken = resetToken
+        self.cameraPose = cameraPose
         self.onSelectHotspot = onSelectHotspot
+        self.onCameraPoseChange = onCameraPoseChange
         self.onError = onError
         self.accessibilityIdentifier = accessibilityIdentifier
     }
@@ -101,6 +107,9 @@ struct MetalInsectView: UIViewRepresentable {
         view.insectRenderer?.onError = { message in
             DispatchQueue.main.async { onError(message) }
         }
+        view.insectRenderer?.onCameraPoseChange = { pose in
+            DispatchQueue.main.async { onCameraPoseChange(pose) }
+        }
         context.coordinator.installGestures(on: view)
         return view
     }
@@ -112,6 +121,9 @@ struct MetalInsectView: UIViewRepresentable {
         }
         renderer.onError = { message in
             DispatchQueue.main.async { onError(message) }
+        }
+        renderer.onCameraPoseChange = { pose in
+            DispatchQueue.main.async { onCameraPoseChange(pose) }
         }
         renderer.configure(for: view.traitCollection, isDark: colorScheme == .dark)
         renderer.select(speciesID: species.id, hotspots: species.hotspotTones)
@@ -135,6 +147,14 @@ struct MetalInsectView: UIViewRepresentable {
             context.coordinator.lastResetToken = resetToken
             renderer.resetCamera()
         }
+        if context.coordinator.lastCameraPose != cameraPose {
+            context.coordinator.lastCameraPose = cameraPose
+            if let cameraPose {
+                renderer.applyCameraPose(cameraPose)
+            } else {
+                renderer.clearExternalCameraPose()
+            }
+        }
     }
 
     static func dismantleUIView(_ view: MetalCanvasView, coordinator: Coordinator) {
@@ -148,6 +168,7 @@ struct MetalInsectView: UIViewRepresentable {
         var lastFocus: String?
         var lastZoomToken = 0
         var lastResetToken = 0
+        var lastCameraPose: MetalCameraPose?
 
         func installGestures(on view: MetalCanvasView) {
             let pan = UIPanGestureRecognizer(target: self, action: #selector(panned(_:)))
