@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createAppleEntitlementVerifier } from "./entitlement.mjs";
 import { QuotaStore } from "./quota.mjs";
+import { catalogContext, clean } from "./catalog.mjs";
 
 const serviceDirectory = dirname(fileURLToPath(import.meta.url));
 const host = process.env.HOST || "127.0.0.1";
@@ -52,37 +53,6 @@ async function readJSON(request) {
   return JSON.parse(Buffer.concat(chunks).toString("utf8"));
 }
 
-function clean(value, maximum) {
-  return typeof value === "string" ? value.trim().slice(0, maximum) : "";
-}
-
-function catalogContext(speciesID) {
-  const species = canonicalCatalog.species?.[speciesID];
-  if (!species) return null;
-  return {
-    name: species.name,
-    latin: species.latin,
-    order: species.order,
-    summary: species.summary,
-    ecology: species.ecology,
-    trivia: species.trivia,
-    metamorphosis: species.metamorphosis,
-    range: species.range,
-    status: species.status,
-    facts: Array.isArray(species.facts) ? species.facts.slice(0, 12).map((fact) => ({
-      key: clean(fact?.key, 100), value: clean(fact?.value, 500),
-    })) : [],
-    hotspots: Array.isArray(species.hotspots) ? species.hotspots.slice(0, 8).map((spot) => ({
-      label: clean(spot?.label, 100), note: clean(spot?.note, 500),
-    })) : [],
-    lifeCycle: Array.isArray(species.lifeCycle) ? species.lifeCycle.slice(0, 12).map((item) => clean(item, 200)) : [],
-    guide: species.guide ? {
-      lesson: Array.isArray(species.guide.lesson) ? species.guide.lesson.slice(0, 8) : [],
-      motion: species.guide.motion ?? null,
-      habitat: species.guide.habitat ?? null,
-    } : null,
-  };
-}
 
 const languageCopy = {
   zh: {
@@ -129,7 +99,7 @@ async function answer(request, response) {
   const language = Object.hasOwn(languageCopy, input?.language) ? input.language : "zh";
   const copy = languageCopy[language];
   const speciesID = clean(input?.speciesID, 120);
-  const context = catalogContext(speciesID);
+  const context = catalogContext(canonicalCatalog, speciesID);
   if (!question || !context) return json(response, 400, { error: "UNKNOWN_SPECIES" });
 
   const entitlement = await entitlementVerifier.verify(input?.transactionJWS);

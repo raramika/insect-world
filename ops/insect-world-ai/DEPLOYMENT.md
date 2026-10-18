@@ -11,7 +11,7 @@ APPLE_ROOT_CERTIFICATE_PATHS=/www/server/insect-world-ai/certificates/AppleRootC
 
 The root certificates must be downloaded from Apple's PKI site and stored with restrictive permissions. `APP_APPLE_ID` is required for Production verification; Sandbox may be enabled on its own while testing. Install dependencies with `npm ci --omit=dev`, restart the existing PM2 process only after `/api/ai/health` reports `entitlement: "ready"`, and exercise a real sandbox subscription before enabling the production environment.
 
-The service ships with `catalog.json`, generated from the app's English catalog by `node scripts/export-ai-catalog.mjs`. The app sends only `speciesID`, the question, language, and the Apple transaction JWS; the server resolves the species record from this canonical file. Regenerate and deploy the catalog whenever the app catalog changes.
+Deploy `server.mjs` together with its sibling modules (`catalog.mjs`, `entitlement.mjs`, `quota.mjs`). The service ships with `catalog.json`, generated from the app's English catalog by `node scripts/export-ai-catalog.mjs`. The app sends only `speciesID`, the question, language, and the Apple transaction JWS; the server resolves the species record from this canonical file. Regenerate and deploy the catalog whenever the app catalog changes.
 
 Quota defaults are 20 requests per subscription per hour and 600 requests per UTC calendar month. Override them only through service environment variables:
 
