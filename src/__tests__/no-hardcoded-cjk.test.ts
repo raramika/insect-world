@@ -21,6 +21,10 @@ const FILES = [
   ...readdirSync('src/components')
     .filter((f) => f.endsWith('.tsx'))
     .map((f) => join('src/components', f)),
+  // hooks 也会产出用户可见的文字（笔记导出的标题就曾写死中文，英文站照样冒出来）
+  ...readdirSync('src/hooks')
+    .filter((f) => f.endsWith('.ts') || f.endsWith('.tsx'))
+    .map((f) => join('src/hooks', f)),
   'src/App.tsx',
   'src/i18n/en.ts',
 ]

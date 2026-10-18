@@ -100,11 +100,13 @@ describe('useFieldNotes：写入与删除', () => {
 
 describe('notesToMarkdown：「复制笔记」导出的就是它', () => {
   const nameOf = (id: string) => ({ ladybird: '七星瓢虫', mantis: '中华大刀螳' })[id]
+  const copy = { title: '昆虫世界 · 观察笔记', empty: '（还没有记录）' }
 
   it('按最近修改排序（最新的在最前）', () => {
     const md = notesToMarkdown(
       { ladybird: { text: '旧的', at: 100 }, mantis: { text: '新的', at: 900 } },
       nameOf,
+      copy,
     )
     expect(md.indexOf('中华大刀螳')).toBeLessThan(md.indexOf('七星瓢虫'))
   })
@@ -113,6 +115,7 @@ describe('notesToMarkdown：「复制笔记」导出的就是它', () => {
     const md = notesToMarkdown(
       { ladybird: { text: '甲', at: 2 }, 'unknown-bug': { text: '乙', at: 1 } },
       nameOf,
+      copy,
     )
     expect(md).toContain('## 七星瓢虫')
     expect(md).toContain('## unknown-bug')
@@ -120,6 +123,6 @@ describe('notesToMarkdown：「复制笔记」导出的就是它', () => {
   })
 
   it('一条都没有时给一句人话，而不是空文件', () => {
-    expect(notesToMarkdown({}, nameOf)).toContain('还没有记录')
+    expect(notesToMarkdown({}, nameOf, copy)).toContain('还没有记录')
   })
 })

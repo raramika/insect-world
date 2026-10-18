@@ -1,25 +1,10 @@
-import { useEffect, useMemo } from 'react'
+import { useMemo } from 'react'
+import { useDismiss } from '../hooks/useDismiss'
 import type { Insect, Order } from '../data/types'
 import { useLabels, useT } from '../i18n/useT'
 import { InsectGlyph } from './InsectGlyph'
 import { fitName } from './fitName'
 import s from './Gallery.module.css'
-
-/** 关掉弹层的通用行为：Esc 键 + 打开时锁住背景滚动 */
-function useDismiss(onClose: () => void) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-    }
-    document.addEventListener('keydown', onKey)
-    const prev = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = prev
-    }
-  }, [onClose])
-}
 
 export function Gallery({
   insects,

@@ -15,6 +15,7 @@ import { TopBar } from './components/TopBar'
 import { IconGrid, IconSparkle } from './components/icons'
 import { isKnownSpecies, prefetchInsectModel } from './three/registry'
 import { THEME_COLOR, THEME_KEY, resolveTheme, type Theme } from './theme'
+import { safeGet, safeSet } from './safeStorage'
 import { canonicalPath, isLegacySpeciesUrl, isOfflineDocumentProtocol, speciesFromUrl } from './i18n/hrefForLocale'
 import { LanguageHint } from './i18n/LanguageHint'
 
@@ -55,13 +56,12 @@ export default function App() {
       首帧前的 data-theme 由 public/theme-boot.js 先行设好（防闪变），
       这里读同一份键接管后续切换 —— 判定逻辑在 src/theme.ts，两边共用。 */
   const [theme, setTheme] = useState<Theme>(() => {
-    const saved = typeof localStorage !== 'undefined' ? localStorage.getItem(THEME_KEY) : null
-    return resolveTheme(saved)
+    return resolveTheme(safeGet(THEME_KEY))
   })
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
-    localStorage.setItem(THEME_KEY, theme)
+    safeSet(THEME_KEY, theme)
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLOR[theme])
   }, [theme])
 
@@ -125,11 +125,14 @@ export default function App() {
   }, [])
 
   const copyNotes = useCallback(() => {
-    const md = notesToMarkdown(notes, (id) => SPECIES.find((i) => i.id === id)?.name)
+    const md = notesToMarkdown(notes, (id) => SPECIES.find((i) => i.id === id)?.name, {
+      title: t('notes.exportTitle'),
+      empty: t('notes.exportEmpty'),
+    })
     void navigator.clipboard?.writeText(md).catch(() => {
       /* 剪贴板被拒就算了，不打断用户 */
     })
-  }, [notes, SPECIES])
+  }, [notes, SPECIES, t])
   const compareWith = useMemo(
     () => (compareId ? SPECIES.find((i) => i.id === compareId) ?? null : null),
     [compareId, SPECIES],
@@ -166,6 +169,8 @@ export default function App() {
       const el = e.target as HTMLElement | null
       if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return
       if (galleryOpen || discovery || notesOpen) return
+      // Alt/⌘+← 是浏览器的「后退」，Ctrl/⌘ 组合留给系统和浏览器
+      if (e.altKey || e.metaKey || e.ctrlKey) return
       if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
         e.preventDefault()
         step(1)
@@ -207,9 +212,12 @@ export default function App() {
   }, [activeId, compareId, pickPeer])
 
   const surprise = useCallback(() => {
-    // 用当前索引推进而非 Math.random：连点两次不会撞回同一只
+    // 随机跳 1…N-1 位：永远不会落回当前这只。原先的 (idx×5+3) mod N 有不动点
+    // （第 16 只按了没反应），而且从默认物种出发只在 6 只之间打转。
+    if (SPECIES.length < 2) return
     const idx = SPECIES.findIndex((i) => i.id === activeId)
-    select(SPECIES[(idx * 5 + 3) % SPECIES.length].id)
+    const hop = 1 + Math.floor(Math.random() * (SPECIES.length - 1))
+    select(SPECIES[(idx + hop) % SPECIES.length].id)
   }, [activeId, select, SPECIES])
 
   const lesson = useLazyGuide(loadGuide, insect.id, discovery !== null)
@@ -299,6 +307,8 @@ export default function App() {
 
       {discovery && lesson.ready && (
         <Discovery
+          // 换面板类型（讲解→小测）要从头来：沿用讲解的第 3 步去取第 3 道题只会取到空
+          key={discovery}
           kind={discovery}
           insect={insect}
           guide={lesson.guide}

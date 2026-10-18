@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { safeGet, safeSet } from '../safeStorage'
 import { hrefForLocale } from './hrefForLocale'
 import { useLocale } from './useT'
 import s from './LanguageHint.module.css'
@@ -27,7 +28,7 @@ export function LanguageHint({ speciesId }: { speciesId: string }) {
   const [show, setShow] = useState(false)
 
   useEffect(() => {
-    if (localStorage.getItem(DISMISS_KEY) === '1') return
+    if (safeGet(DISMISS_KEY) === '1') return
     const prefersZh = navigator.language?.toLowerCase().startsWith('zh') ?? false
     // 中文页遇到非中文浏览器，或英文页遇到中文浏览器，才提示
     setShow(locale === 'zh' ? !prefersZh : prefersZh)
@@ -49,7 +50,7 @@ export function LanguageHint({ speciesId }: { speciesId: string }) {
       <button
         className={s.close}
         onClick={() => {
-          localStorage.setItem(DISMISS_KEY, '1')
+          safeSet(DISMISS_KEY, '1')
           setShow(false)
         }}
         aria-label={locale === 'zh' ? 'Dismiss' : '关闭'}

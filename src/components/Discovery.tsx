@@ -6,6 +6,7 @@
  * - 小测是真能作答的，选完给出对错与解释，并统计得分
  */
 import { useCallback, useEffect, useState } from 'react'
+import { useDismiss } from '../hooks/useDismiss'
 import type { Guide, Insect } from '../data/types'
 import { useT } from '../i18n/useT'
 import { InsectGlyph } from './InsectGlyph'
@@ -48,26 +49,15 @@ export function Discovery({
     onClose()
   }, [onClose, onFocusAnchor])
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') close()
-    }
-    document.addEventListener('keydown', onKey)
-    const prev = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = prev
-    }
-  }, [close])
+  useDismiss(close)
 
   const steps = guide?.lesson ?? []
   const current = steps[step]
 
   // 讲到哪一步，镜头就跟到哪个部位
+  // 小测、动态、栖境不跟镜头：从讲解切过来时要把镜头锁解开，否则一直停在讲过的部位
   useEffect(() => {
-    if (kind !== 'lesson') return
-    onFocusAnchor(current?.anchor ?? null)
+    onFocusAnchor(kind === 'lesson' ? (current?.anchor ?? null) : null)
   }, [kind, current, onFocusAnchor])
 
   const Badge = BADGE[kind]

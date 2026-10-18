@@ -1,25 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useDismiss } from '../hooks/useDismiss'
 import type { Insect } from '../data/types'
 import type { FieldNotes } from '../hooks/useFieldNotes'
 import { InsectGlyph } from './InsectGlyph'
 import s from './NotesPanel.module.css'
 import { useT } from '../i18n/useT'
-
-/** 关掉弹层的通用行为：Esc 键 + 打开时锁住背景滚动 */
-function useDismiss(onClose: () => void) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-    }
-    document.addEventListener('keydown', onKey)
-    const prev = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = prev
-    }
-  }, [onClose])
-}
 
 /**
  * 观察笔记面板。
@@ -43,7 +28,6 @@ export function NotesPanel({
   onSelect: (id: string) => void
   onClose: () => void
 }) {
-  useDismiss(onClose)
   const t = useT()
 
   const [draft, setDraft] = useState(notes[insect.id]?.text ?? '')
@@ -64,9 +48,19 @@ export function NotesPanel({
   )
 
   const commit = () => onWrite(insect.id, draft)
+  /**
+   * 关面板前先存草稿。原先只靠 textarea 失焦时保存，而 Esc（keydown）和点遮罩
+   * （mousedown）都在焦点移走之前就把面板卸掉了 —— React 不会给正在卸载的元素
+   * 派发 blur，刚写的笔记就这样丢了。
+   */
+  const close = () => {
+    commit()
+    onClose()
+  }
+  useDismiss(close)
 
   return (
-    <div className={s.backdrop} onMouseDown={onClose}>
+    <div className={s.backdrop} onMouseDown={close}>
       <div className={`card ${s.sheet}`} onMouseDown={(e) => e.stopPropagation()}>
         <div className={s.head}>
           <div>
@@ -77,7 +71,7 @@ export function NotesPanel({
                 : t('notes.subtitleEmpty')}
             </div>
           </div>
-          <button className={s.close} onClick={onClose} aria-label={t('common.close')}>
+          <button className={s.close} onClick={close} aria-label={t('common.close')}>
             ×
           </button>
         </div>

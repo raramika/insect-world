@@ -23,6 +23,8 @@ export const PART = definePart(
     'notes.hint': '清空内容即删除这条笔记',
     'notes.save': '保存',
     'notes.emptyList': '还没有任何笔记。在上面写下第一条，它会一直留在这台设备上。',
+    'notes.exportTitle': '昆虫世界 · 观察笔记',
+    'notes.exportEmpty': '（还没有记录）',
 
     'library.title': '昆虫图鉴',
     'library.showAllTitle': '显示全部物种',
@@ -48,6 +50,8 @@ export const PART = definePart(
     'notes.hint': 'Clearing the text deletes this note',
     'notes.save': 'Save',
     'notes.emptyList': 'No notes yet. Write the first one above — it stays on this device.',
+    'notes.exportTitle': 'Insect World · Field notes',
+    'notes.exportEmpty': '(No notes yet)',
 
     'library.title': 'Library',
     'library.showAllTitle': 'Show all species',

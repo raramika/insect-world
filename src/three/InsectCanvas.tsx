@@ -128,7 +128,10 @@ function InsectMesh({
         mat.clipShadows = true
         // 分层模式：外骨骼半透明，露出内部的附肢与体节
         const isShell = mat.name === 'shell'
-        mat.transparent = mode === 'layers' ? true : mat.userData.wasTransparent ?? mat.transparent
+        // 先记下原本是否透明：退出分层时据此复原。原先只读不写，一进一出之后
+        // 所有不透明材质都永久变成 transparent，透射通道从此把身体漏掉
+        mat.userData.wasTransparent ??= mat.transparent
+        mat.transparent = mode === 'layers' ? true : mat.userData.wasTransparent
         if (mode === 'layers') {
           mat.userData.baseOpacity ??= mat.opacity
           mat.opacity = isShell ? 0.28 : Math.min(mat.userData.baseOpacity ?? 1, 0.55)

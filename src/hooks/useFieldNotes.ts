@@ -82,17 +82,36 @@ export function useFieldNotes() {
 
   const clear = useCallback(() => setNotes({}), [])
 
+  /**
+   * 别的标签页改了笔记就跟着更新。不听的话，两个标签页各自拿着打开时读到的那份，
+   * 谁后写谁把整份覆盖回去 —— 在 A 里刚记的一条，在 B 里随手写一句就没了。
+   * 同值写回不会再触发 storage 事件，所以不会两边来回弹。
+   */
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === KEY) setNotes(parseNotes(e.newValue))
+      // key 为 null：另一页调用了 localStorage.clear()
+      else if (e.key === null) setNotes({})
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [])
+
   return { notes, write, clear }
 }
 
-/** 导出成 Markdown —— 「复制笔记」用的就是它，纯函数方便测 */
+/**
+ * 导出成 Markdown —— 「复制笔记」用的就是它，纯函数方便测。
+ * 标题文案由调用方按当前语言传进来：写死中文的话，英文站复制出来的笔记顶着中文标题。
+ */
 export function notesToMarkdown(
   notes: FieldNotes,
   nameOf: (id: string) => string | undefined,
+  copy: { title: string; empty: string },
 ): string {
   const rows = Object.entries(notes).sort((a, b) => b[1].at - a[1].at)
-  if (rows.length === 0) return '# 昆虫世界 · 观察笔记\n\n（还没有记录）\n'
-  const lines = ['# 昆虫世界 · 观察笔记', '']
+  if (rows.length === 0) return `# ${copy.title}\n\n${copy.empty}\n`
+  const lines = [`# ${copy.title}`, '']
   for (const [id, note] of rows) {
     lines.push(`## ${nameOf(id) ?? id}`, '', note.text, '')
   }

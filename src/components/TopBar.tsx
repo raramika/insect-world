@@ -128,14 +128,14 @@ export function TopBar({
           i.name.toLowerCase().includes(q) ||
           i.latin.toLowerCase().includes(q) ||
           labels.order[i.order].toLowerCase().includes(q) ||
-          i.epithet.includes(q) ||
+          i.epithet.toLowerCase().includes(q) ||
           (locale === 'zh' && matchesPinyin(i.id, q)),
       )
     : []
   const seen = new Set(primary.map((i) => i.id))
   const secondary =
     q.length >= 2
-      ? insects.filter((i) => !seen.has(i.id) && (i.summary.includes(q) || i.trivia.includes(q)))
+      ? insects.filter((i) => !seen.has(i.id) && (i.summary.toLowerCase().includes(q) || i.trivia.toLowerCase().includes(q)))
       : []
   const hits = [...primary, ...secondary].slice(0, 12)
 
