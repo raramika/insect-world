@@ -49,6 +49,20 @@ final class MetalFieldNotesStore {
         persistImmediately ? persistNow() : schedulePersist()
     }
 
+    /// 编辑框专用：原样保存正在输入的文字，只用去掉首尾空白后的结果判断是否为空。
+    ///
+    /// 不能复用 `write`：它每次都 trim，而 TextEditor 的绑定会把 trim 后的值立刻读回去，
+    /// 于是行尾的空格、回车一敲就没（"hello world" 变成 "helloworld"），中日韩输入法
+    /// 的组字过程也会被打断。首尾空白在导出时再统一去掉。
+    func edit(_ rawText: String, for speciesID: String) {
+        if rawText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            notes.removeValue(forKey: speciesID)
+        } else {
+            notes[speciesID] = MetalFieldNote(speciesID: speciesID, text: rawText, updatedAt: .now)
+        }
+        schedulePersist()
+    }
+
     func clear(speciesID: String) {
         guard notes.removeValue(forKey: speciesID) != nil else { return }
         persistNow()
@@ -77,7 +91,7 @@ final class MetalFieldNotesStore {
         for entry in entries {
             lines.append("## \(nameForSpeciesID(entry.speciesID) ?? entry.speciesID)")
             lines.append("")
-            lines.append(entry.text)
+            lines.append(entry.text.trimmingCharacters(in: .whitespacesAndNewlines))
             lines.append("")
         }
         return lines.joined(separator: "\n")

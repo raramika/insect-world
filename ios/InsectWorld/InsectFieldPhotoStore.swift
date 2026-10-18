@@ -74,6 +74,19 @@ final class InsectFieldPhotoStore {
         persistImmediately ? persistNow() : schedulePersist()
     }
 
+    /// 说明输入框专用：原样保存（理由同 MetalFieldNotesStore.edit），全是空白才视为没有说明。
+    func editCaption(_ caption: String, for photo: InsectFieldPhoto) {
+        guard let index = photos.firstIndex(where: { $0.id == photo.id }) else { return }
+        photos[index] = InsectFieldPhoto(
+            id: photo.id,
+            speciesID: photo.speciesID,
+            filename: photo.filename,
+            caption: caption.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : caption,
+            createdAt: photo.createdAt
+        )
+        schedulePersist()
+    }
+
     func remove(_ photo: InsectFieldPhoto) {
         try? FileManager.default.removeItem(at: url(for: photo))
         photos.removeAll { $0.id == photo.id }

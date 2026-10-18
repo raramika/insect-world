@@ -236,5 +236,8 @@
   "完整图鉴": "Catálogo completo",
   "拼音 · \\(pinyin)": "Pinyin · \\(pinyin)",
   "重新加载购买选项": "Volver a cargar las opciones de compra",
-  "每月 600 次，单小时最多 20 次": "600 preguntas al mes, hasta 20 por hora"
+  "每月 600 次，单小时最多 20 次": "600 preguntas al mes, hasta 20 por hora",
+  "离线问答": "Preguntas sin conexión",
+  "问答在设备上离线完成，问题不会发送到任何服务器。": "Las preguntas se responden sin conexión en este dispositivo; nunca se envían a un servidor.",
+  "问题需要以 63 种内置标本之一为依据。可补充具体物种名称、选择备用讲解标本，或带着原问题到图鉴继续搜索。": "Las respuestas necesitan evidencia de uno de los 63 especímenes incluidos. Añade el nombre de una especie, elige un espécimen alternativo o sigue buscando en el catálogo con esta pregunta."
 }

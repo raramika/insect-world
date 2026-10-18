@@ -207,4 +207,43 @@ final class MetalFieldNotesStoreTests: XCTestCase {
         store.remove(photo)
         XCTAssertTrue(store.photos(for: "monarch-butterfly").isEmpty)
     }
+
+    /// 编辑框的绑定把写进去的值立刻读回来：存进去的若被 trim，行尾空格与回车一敲就消失。
+    func testEditingKeepsTrailingSpacesAndNewlinesUntilExport() {
+        let suite = "MetalFieldNotesStoreTests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let store = MetalFieldNotesStore(defaults: defaults)
+
+        store.edit("hello ", for: "ladybird")
+        XCTAssertEqual(store.text(for: "ladybird"), "hello ", "space typed at the end must survive the binding round-trip")
+        store.edit("hello world\n", for: "ladybird")
+        XCTAssertEqual(store.text(for: "ladybird"), "hello world\n")
+
+        let markdown = store.exportMarkdown(nameForSpeciesID: { _ in "Ladybird" }, language: .en)
+        XCTAssertTrue(markdown.contains("## Ladybird\n\nhello world\n"), markdown)
+        XCTAssertFalse(markdown.contains("hello world\n\n\n"), "export trims the trailing newline")
+
+        store.edit("  \n ", for: "ladybird")
+        XCTAssertFalse(store.contains("ladybird"), "whitespace-only text still deletes the note")
+    }
+
+    func testEditingCaptionKeepsSpacesWhileTyping() throws {
+        let suite = "InsectFieldPhotoStoreTests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("InsectFieldPhotoStoreTests-\(UUID().uuidString)")
+        defer {
+            defaults.removePersistentDomain(forName: suite)
+            try? FileManager.default.removeItem(at: directory)
+        }
+        let store = InsectFieldPhotoStore(defaults: defaults, directory: directory)
+        try store.add(data: Data([0x01]), speciesID: "monarch-butterfly")
+        var photo = try XCTUnwrap(store.photos(for: "monarch-butterfly").first)
+
+        store.editCaption("orange ", for: photo)
+        photo = try XCTUnwrap(store.photos(for: "monarch-butterfly").first)
+        XCTAssertEqual(photo.caption, "orange ")
+        store.editCaption("   ", for: photo)
+        XCTAssertNil(try XCTUnwrap(store.photos(for: "monarch-butterfly").first).caption)
+    }
 }

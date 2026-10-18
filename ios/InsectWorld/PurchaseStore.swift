@@ -24,8 +24,12 @@ final class PurchaseStore {
     private(set) var purchasingProductID: String?
     private(set) var productLoadFailed = false
     private(set) var purchaseError: Error?
+    /// 本地的购买记录至少读过一次。在此之前 isCatalogUnlocked 还是默认的 false，
+    /// 不能据此判定「没买」去弹付费墙。
+    private(set) var hasLoadedEntitlements = false
 
     @ObservationIgnored private var updatesTask: Task<Void, Never>?
+    @ObservationIgnored private var entitlementWaiters: [CheckedContinuation<Void, Never>] = []
 
     deinit { updatesTask?.cancel() }
 
@@ -38,8 +42,17 @@ final class PurchaseStore {
                 await self?.refreshEntitlements()
             }
         }
-        await loadProducts()
+        // 先读本地购买记录、后拉商品：currentEntitlements 不需要网络，loadProducts 需要。
+        // 原先顺序相反，冷启动断网或网慢时，已经买过的用户要等网络请求结束才解锁，
+        // 期间点标本只会弹付费墙。
         await refreshEntitlements()
+        await loadProducts()
+    }
+
+    /// 等第一次读完购买记录。已经读过就立即返回。
+    func waitForEntitlements() async {
+        guard !hasLoadedEntitlements else { return }
+        await withCheckedContinuation { entitlementWaiters.append($0) }
     }
 
     func loadProducts(force: Bool = false) async {
@@ -111,6 +124,12 @@ final class PurchaseStore {
         }
         isCatalogUnlocked = catalogUnlocked
         hasAIPro = aiPro
+        if !hasLoadedEntitlements {
+            hasLoadedEntitlements = true
+            let waiters = entitlementWaiters
+            entitlementWaiters = []
+            waiters.forEach { $0.resume() }
+        }
     }
 
     /// The server verifies this Apple-signed transaction before serving paid online AI.

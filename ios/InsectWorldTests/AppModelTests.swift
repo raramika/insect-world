@@ -217,6 +217,26 @@ final class AppModelTests: XCTestCase {
         XCTAssertEqual(model.speciesID, "ladybird")
     }
 
+    /// 冷启动时深链接比购买记录先到：不能凭默认的「未解锁」立刻给已购用户弹付费墙。
+    func testLockedDeepLinkWaitsForEntitlementsBeforeShowingPaywall() async {
+        let suite = "AppModelTests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let model = AppModel(defaults: defaults)
+        XCTAssertFalse(model.purchases.hasLoadedEntitlements)
+
+        XCTAssertTrue(model.openDeepLink(URL(string: "insect-world://s/stag-beetle")!))
+        XCTAssertNil(model.paywall, "entitlements not loaded yet: no paywall")
+        XCTAssertEqual(model.speciesID, "rhinoceros-beetle")
+
+        // 读完购买记录后（测试环境里没有任何购买）才按真实状态处理：弹付费墙
+        await model.purchases.refreshEntitlements()
+        await Task.yield()
+        for _ in 0..<20 where model.paywall == nil { try? await Task.sleep(for: .milliseconds(20)) }
+        XCTAssertEqual(model.paywall, .catalog)
+        XCTAssertEqual(model.speciesID, "rhinoceros-beetle")
+    }
+
     func testDeepLinkRejectsUnknownSpeciesAndUntrustedHosts() {
         let suite = "AppModelTests.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suite)!

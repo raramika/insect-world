@@ -117,16 +117,24 @@ private struct PrivacyPolicyView: View {
                 Label(copy("App 不要求账号、不含广告或分析 SDK，也不会跟踪用户。", "The app requires no account, contains no advertising or analytics SDK, and does not track you."), systemImage: "hand.raised.fill")
             }
 
-            Section(copy("在线 AI 讲解", "Online AI explanations")) {
-                Label(copy("仅当你在“问答”中提交以自动匹配或你选择的内置物种为依据的问题时，问题文本、App 语言和该物种的内置图鉴资料会发送到发布者服务器，再由 DeepSeek V4 Flash 生成讲解。", "Only when you submit an Ask question grounded in an automatically matched or user-selected bundled species are the question text, app language, and that species' bundled catalog record sent to the publisher's server and then to DeepSeek V4 Flash."), systemImage: "sparkles")
-                Label(copy("收藏、学习进度、问答历史、田野笔记和观察照片不会随请求发送；在线服务不可用时自动显示本地回答。", "Favorites, learning progress, question history, field notes, and observation photos are not included. A local answer is shown automatically when the online service is unavailable."), systemImage: "lock.shield")
-                if model.onlineAIConsent.hasConsented {
-                    Button(role: .destructive) {
-                        model.onlineAIConsent.withdraw()
-                    } label: {
-                        Label(copy("撤回在线 AI 同意", "Withdraw online AI consent"), systemImage: "xmark.shield")
+            // 本版不提供在线 AI：隐私页只讲实际发生的事。审核会拿它对照 App 隐私标签
+            // （未收集数据），写着「会发送到 DeepSeek」就是自相矛盾。
+            if InsectWorldReleaseFeatures.aiSubscriptionsEnabled {
+                Section(copy("在线 AI 讲解", "Online AI explanations")) {
+                    Label(copy("仅当你在“问答”中提交以自动匹配或你选择的内置物种为依据的问题时，问题文本、App 语言和该物种的内置图鉴资料会发送到发布者服务器，再由 DeepSeek V4 Flash 生成讲解。", "Only when you submit an Ask question grounded in an automatically matched or user-selected bundled species are the question text, app language, and that species' bundled catalog record sent to the publisher's server and then to DeepSeek V4 Flash."), systemImage: "sparkles")
+                    Label(copy("收藏、学习进度、问答历史、田野笔记和观察照片不会随请求发送；在线服务不可用时自动显示本地回答。", "Favorites, learning progress, question history, field notes, and observation photos are not included. A local answer is shown automatically when the online service is unavailable."), systemImage: "lock.shield")
+                    if model.onlineAIConsent.hasConsented {
+                        Button(role: .destructive) {
+                            model.onlineAIConsent.withdraw()
+                        } label: {
+                            Label(copy("撤回在线 AI 同意", "Withdraw online AI consent"), systemImage: "xmark.shield")
+                        }
+                        .accessibilityIdentifier("withdraw-online-ai-consent")
                     }
-                    .accessibilityIdentifier("withdraw-online-ai-consent")
+                }
+            } else {
+                Section(copy("问答", "Q&A")) {
+                    Label(copy("问答在设备上离线完成，问题不会发送到任何服务器。", "Q&A runs offline on this device; your questions are never sent to a server."), systemImage: "wifi.slash")
                 }
             }
 

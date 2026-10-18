@@ -6,6 +6,10 @@ struct AppView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var presentedSheet: AppSheet?
 
+    private var layoutDirection: LayoutDirection {
+        model.language.resolved.isRightToLeft ? .rightToLeft : .leftToRight
+    }
+
     var body: some View {
         let language = model.language
         Group {
@@ -28,17 +32,21 @@ struct AppView: View {
         }
         .background(AppTheme.paper)
         .id(language)
-        .environment(\.layoutDirection, language.resolved.isRightToLeft ? .rightToLeft : .leftToRight)
         .preferredColorScheme(model.appearance.colorScheme)
+        // 布局方向显式传进每个 sheet：原先只挂在主界面上，App 里选了阿拉伯语而系统是英文时，
+        // 关于页和付费墙仍按从左到右排版。
         .sheet(item: $presentedSheet) { sheet in
             switch sheet {
             case .about:
                 AboutView(model: model)
+                    .environment(\.layoutDirection, layoutDirection)
             }
         }
         .sheet(item: $model.paywall) { paywall in
             PremiumPaywallView(paywall: paywall, purchases: model.purchases)
+                .environment(\.layoutDirection, layoutDirection)
         }
+        .environment(\.layoutDirection, layoutDirection)
         .task { await model.purchases.start() }
         .onChange(of: scenePhase) { _, phase in
             guard phase != .active else { return }

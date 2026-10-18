@@ -68,7 +68,7 @@ struct InsectLearningProfileExporter {
             for photo in fieldPhotos.photos.sorted(by: { $0.createdAt > $1.createdAt }) {
                 let speciesName = names[photo.speciesID]?.name ?? photo.speciesID
                 lines.append("- " + speciesName + " · " + formatter.string(from: photo.createdAt))
-                if let caption = photo.caption, !caption.isEmpty {
+                if let caption = photo.caption?.trimmingCharacters(in: .whitespacesAndNewlines), !caption.isEmpty {
                     lines.append("  - " + copy("说明", "Caption") + separator + caption)
                 }
             }

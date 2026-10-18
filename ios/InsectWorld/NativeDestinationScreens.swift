@@ -490,7 +490,7 @@ struct MetalNotesScreen: View {
 
                         TextEditor(text: Binding(
                             get: { model.fieldNotes.text(for: species.id) },
-                            set: { model.fieldNotes.write($0, for: species.id, persistImmediately: false) }
+                            set: { model.fieldNotes.edit($0, for: species.id) }
                         ))
                             .frame(minHeight: 220)
                             .accessibilityLabel(copy("\(species.name) 的田野笔记", "Field notes for \(species.name)"))
@@ -647,7 +647,7 @@ private struct FieldPhotoThumbnail: View {
 
             TextField(copy("添加说明", "Add caption"), text: Binding(
                 get: { photo.caption ?? "" },
-                set: { store.updateCaption($0, for: photo, persistImmediately: false) }
+                set: { store.editCaption($0, for: photo) }
             ))
             .font(.caption)
             .textFieldStyle(.roundedBorder)
@@ -752,7 +752,9 @@ struct MetalAskScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Label(copy("问虫 AI", "Ask Insect AI"), systemImage: "sparkles")
+                    // 本版回答全部来自离线图鉴匹配，不称作 AI，免得与实际功能不符
+                    Label(InsectWorldReleaseFeatures.aiSubscriptionsEnabled ? copy("问虫 AI", "Ask Insect AI") : copy("离线问答", "Offline Q&A"),
+                          systemImage: InsectWorldReleaseFeatures.aiSubscriptionsEnabled ? "sparkles" : "questionmark.bubble")
                         .font(.caption.weight(.bold)).foregroundStyle(AppTheme.bronze)
                     Text(copy("把好奇心交给图鉴", "Let the catalog answer your curiosity"))
                         .font(AppTheme.display(.largeTitle, weight: .bold)).foregroundStyle(AppTheme.ink)
@@ -923,7 +925,9 @@ struct MetalAskScreen: View {
             Label(copy("暂未在本地图鉴中找到对应资料", "No matching evidence in the local catalog"), systemImage: "magnifyingglass")
                 .font(AppTheme.display(.headline)).foregroundStyle(AppTheme.ink)
                 .accessibilityIdentifier("ask-no-answer")
-            Text(copy("在线讲解也必须以 63 种内置标本之一为依据。可补充具体物种名称、选择备用讲解标本，或带着原问题到图鉴继续搜索。", "Online explanations also require evidence from one of the 63 bundled specimens. Add a species name, choose a fallback specimen, or continue searching the catalog with this question."))
+            Text(InsectWorldReleaseFeatures.aiSubscriptionsEnabled
+                ? copy("在线讲解也必须以 63 种内置标本之一为依据。可补充具体物种名称、选择备用讲解标本，或带着原问题到图鉴继续搜索。", "Online explanations also require evidence from one of the 63 bundled specimens. Add a species name, choose a fallback specimen, or continue searching the catalog with this question.")
+                : copy("问题需要以 63 种内置标本之一为依据。可补充具体物种名称、选择备用讲解标本，或带着原问题到图鉴继续搜索。", "Answers need evidence from one of the 63 bundled specimens. Add a species name, choose a fallback specimen, or continue searching the catalog with this question."))
                 .font(.subheadline).foregroundStyle(.secondary)
             Button {
                 model.searchCatalog(for: question)

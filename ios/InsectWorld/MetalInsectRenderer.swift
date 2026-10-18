@@ -118,7 +118,8 @@ final class MetalInsectRenderer: NSObject, MTKViewDelegate {
     private var anchors: [String: SIMD3<Float>] = [:]
     private var markerBuffer: MTLBuffer?
     private var markerCount = 0
-    private var currentSpeciesID: String?
+    /// 当前画面上装着的物种（只读暴露给测试）
+    private(set) var currentSpeciesID: String?
     private var recentSpecies: [String: PreparedSpecies] = [:]
     private var recentSpeciesOrder: [String] = []
     private var loadingSpeciesID: String?
@@ -243,7 +244,18 @@ final class MetalInsectRenderer: NSObject, MTKViewDelegate {
     }
 
     func select(speciesID: String, hotspots: [(anchor: String, tone: SIMD4<Float>)]) {
-        guard currentSpeciesID != speciesID, loadingSpeciesID != speciesID else {
+        if currentSpeciesID == speciesID {
+            // 正在加载 B 时又点回画面上的 A：把 B 的加载取消掉。否则 B 稍后装上来，
+            // 标题写着 A、画面却是 B（快速切换或在对照台里换标本时都会碰到）。
+            if loadingSpeciesID != nil {
+                selectionTask?.cancel()
+                selectionTask = nil
+                loadingSpeciesID = nil
+            }
+            updateMarkers(hotspots)
+            return
+        }
+        guard loadingSpeciesID != speciesID else {
             updateMarkers(hotspots)
             return
         }

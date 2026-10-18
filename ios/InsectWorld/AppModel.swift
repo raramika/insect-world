@@ -176,6 +176,16 @@ final class AppModel {
               let species = MetalInsectCatalog.load().insects.first(where: { $0.id == id }) else {
             return false
         }
+        // 冷启动时深链接可能比购买记录先到：付费标本此刻 canOpen 还是 false，
+        // 直接判定会给已购用户弹付费墙。先等购买记录读完再决定。
+        if !purchases.canOpen(speciesID: species.id) && !purchases.hasLoadedEntitlements {
+            Task { [weak self] in
+                guard let self else { return }
+                await self.purchases.waitForEntitlements()
+                if self.selectSpecies(id: species.id, name: species.name) { self.destination = .explore }
+            }
+            return true
+        }
         guard selectSpecies(id: species.id, name: species.name) else { return true }
         destination = .explore
         return true
