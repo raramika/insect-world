@@ -1,5 +1,7 @@
 import Foundation
+import ImageIO
 import Observation
+import UIKit
 
 struct InsectFieldPhoto: Codable, Identifiable, Hashable {
     let id: UUID
@@ -34,9 +36,22 @@ final class InsectFieldPhotoStore {
         self.defaults = defaults
         self.directory = directory ?? Self.defaultDirectory()
         try? FileManager.default.createDirectory(at: self.directory, withIntermediateDirectories: true)
-        guard let data = defaults.data(forKey: storageKey),
-              let saved = try? JSONDecoder().decode([InsectFieldPhoto].self, from: data) else { return }
+        let hadSavedData = defaults.data(forKey: storageKey) != nil
+        let saved = ResilientStorage.loadArray(InsectFieldPhoto.self, key: storageKey, defaults: defaults)
         photos = saved.filter { FileManager.default.fileExists(atPath: self.url(for: $0).path) }
+        // 记录读不出来时不清理：那些文件可能正是这批读坏的记录指向的照片
+        let recordsIntact = !hadSavedData || defaults.data(forKey: ResilientStorage.backupKey(for: storageKey)) == nil
+        if recordsIntact { removeOrphanedFiles() }
+    }
+
+    /// 删掉没有任何记录指向的照片文件。原先只在「记录在、文件不在」时清理记录，
+    /// 反过来的情况（导入中途失败、记录被丢）文件会永远占着空间。
+    private func removeOrphanedFiles() {
+        let referenced = Set(photos.map(\.filename))
+        guard let files = try? FileManager.default.contentsOfDirectory(atPath: directory.path) else { return }
+        for name in files where !referenced.contains(name) {
+            try? FileManager.default.removeItem(at: directory.appendingPathComponent(name))
+        }
     }
 
     func photos(for speciesID: String) -> [InsectFieldPhoto] {
@@ -96,6 +111,30 @@ final class InsectFieldPhotoStore {
     func flush() { persistNow() }
 
     private func url(for photo: InsectFieldPhoto) -> URL { directory.appendingPathComponent(photo.filename) }
+
+    /// 按需缩小解码，并放到后台线程做。
+    ///
+    /// 原先缩略图直接 `UIImage(data:)` 解整张 2048px 原图：每张约 12MB 内存，还在主线程解码，
+    /// 照片一多滚动就卡、内存猛涨。ImageIO 的缩略图接口只解到目标尺寸。
+    func image(for photo: InsectFieldPhoto, maxPixelSize: Int) async -> UIImage? {
+        let url = url(for: photo)
+        return await Task.detached(priority: .userInitiated) {
+            Self.downsampledImage(at: url, maxPixelSize: maxPixelSize)
+        }.value
+    }
+
+    nonisolated static func downsampledImage(at url: URL, maxPixelSize: Int) -> UIImage? {
+        let sourceOptions = [kCGImageSourceShouldCache: false] as CFDictionary
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, sourceOptions) else { return nil }
+        let options = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceShouldCacheImmediately: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxPixelSize,
+        ] as CFDictionary
+        guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options) else { return nil }
+        return UIImage(cgImage: image)
+    }
 
     private func schedulePersist() {
         persistTask?.cancel()

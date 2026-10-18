@@ -91,6 +91,7 @@ final class AppModel {
             speciesID = insect.id
             speciesName = insect.name
         }
+        purchases.onEntitlementsChanged = { [weak self] in self?.enforceEntitlements() }
     }
 
     func navigate(to destination: AppDestination) {
@@ -110,6 +111,19 @@ final class AppModel {
 
     func toggleAppearance() {
         appearance = appearance == .paper ? .museum : .paper
+    }
+
+    /// 退款或购买被撤销后，上次停留的付费标本不能继续开着：观察台、讲解都直接读 speciesID，
+    /// 绕过了 selectSpecies 的权限检查。读完购买记录后若当前标本已无权打开，换回今天的免费标本。
+    func enforceEntitlements() {
+        guard purchases.hasLoadedEntitlements || purchases.isCatalogUnlocked else {
+            // 第一次读完之前 isCatalogUnlocked 还是默认的 false，不能据此把已购用户赶走
+            return
+        }
+        guard !purchases.canOpen(speciesID: speciesID) else { return }
+        let freeID = PremiumCatalogPolicy.dailyStarterSpeciesID()
+        guard let free = MetalInsectCatalog.load().insects.first(where: { $0.id == freeID }) else { return }
+        updateSpecies(id: free.id, name: free.name)
     }
 
     func updateSpecies(id: String, name: String) {

@@ -23,9 +23,7 @@ final class InsectLearningProgressStore {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        guard let data = defaults.data(forKey: storageKey),
-              let saved = try? JSONDecoder().decode([String: InsectQuizAttempt].self, from: data) else { return }
-        attempts = saved
+        attempts = ResilientStorage.loadDictionary(InsectQuizAttempt.self, key: storageKey, defaults: defaults)
     }
 
     func record(speciesID: String, questionID: String, selectedIndex: Int, correctIndex: Int) {

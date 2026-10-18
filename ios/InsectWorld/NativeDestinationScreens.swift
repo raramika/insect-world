@@ -420,6 +420,7 @@ struct MetalNotesScreen: View {
     @State private var selectedPhotoItem: PhotosPickerItem?
     @State private var inspectedPhoto: InsectFieldPhoto?
     @State private var photoError: String?
+    @State private var isConfirmingClearNote = false
 
     private var english: Bool { catalog.language == .en }
     private func copy(_ zh: String, _ en: String) -> String { AppStrings.text(zh, en) }
@@ -546,7 +547,12 @@ struct MetalNotesScreen: View {
                                 Label(copy("导出全部笔记（\(model.fieldNotes.entries.count)）", "Export all notes (\(model.fieldNotes.entries.count))"), systemImage: "square.and.arrow.up.on.square")
                             }
                         }
-                        Button(copy("清空本物种笔记", "Clear this specimen’s note"), role: .destructive) { model.fieldNotes.clear(speciesID: species.id) }
+                        Button(copy("清空本物种笔记", "Clear this specimen’s note"), role: .destructive) { isConfirmingClearNote = true }
+                            .confirmationDialog(copy("清空这条笔记？", "Clear this note?"), isPresented: $isConfirmingClearNote, titleVisibility: .visible) {
+                                Button(copy("清空", "Clear"), role: .destructive) { model.fieldNotes.clear(speciesID: species.id) }
+                            } message: {
+                                Text(copy("此操作无法撤销。", "This can’t be undone."))
+                            }
                     }
                 }
             } else {
@@ -615,6 +621,7 @@ private struct FieldPhotoThumbnail: View {
     let store: InsectFieldPhotoStore
     let language: AppLanguage
     let onOpen: () -> Void
+    @State private var isConfirmingDelete = false
     @State private var image: UIImage?
 
     private func copy(_ zh: String, _ en: String) -> String { AppStrings.text(zh, en, language: language) }
@@ -637,7 +644,8 @@ private struct FieldPhotoThumbnail: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(copy("查看观察照片", "View observation photo"))
 
-                Button(role: .destructive) { store.remove(photo) } label: {
+                // 角上的小 ✕ 很容易误触，删除前先确认
+                Button(role: .destructive) { isConfirmingDelete = true } label: {
                     Image(systemName: "xmark.circle.fill").symbolRenderingMode(.palette)
                         .foregroundStyle(.white, .black.opacity(0.55))
                 }
@@ -655,8 +663,14 @@ private struct FieldPhotoThumbnail: View {
             .accessibilityLabel(copy("观察照片说明", "Observation photo caption"))
         }
         .accessibilityIdentifier("field-photo-\(photo.id.uuidString)")
+        .confirmationDialog(copy("删除这张观察照片？", "Delete this observation photo?"), isPresented: $isConfirmingDelete, titleVisibility: .visible) {
+            Button(copy("删除", "Delete"), role: .destructive) { store.remove(photo) }
+        } message: {
+            Text(copy("此操作无法撤销。", "This can’t be undone."))
+        }
         .task(id: photo.filename) {
-            image = UIImage(data: store.data(for: photo) ?? Data())
+            // 132pt 的缩略图在 3x 屏上约 400 像素，没必要解整张原图
+            image = await store.image(for: photo, maxPixelSize: 400)
         }
     }
 }
@@ -666,6 +680,7 @@ private struct FieldPhotoViewer: View {
     let store: InsectFieldPhotoStore
     let language: AppLanguage
     @Environment(\.dismiss) private var dismiss
+    @State private var isConfirmingDelete = false
     @State private var image: UIImage?
 
     private func copy(_ zh: String, _ en: String) -> String { AppStrings.text(zh, en, language: language) }
@@ -702,15 +717,21 @@ private struct FieldPhotoViewer: View {
                     Button(copy("关闭", "Close")) { dismiss() }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button(copy("删除", "Delete"), role: .destructive) {
-                        store.remove(photo)
-                        dismiss()
-                    }
+                    Button(copy("删除", "Delete"), role: .destructive) { isConfirmingDelete = true }
+                        .confirmationDialog(copy("删除这张观察照片？", "Delete this observation photo?"), isPresented: $isConfirmingDelete, titleVisibility: .visible) {
+                            Button(copy("删除", "Delete"), role: .destructive) {
+                                store.remove(photo)
+                                dismiss()
+                            }
+                        } message: {
+                            Text(copy("此操作无法撤销。", "This can’t be undone."))
+                        }
                 }
             }
         }
         .task(id: photo.filename) {
-            image = UIImage(data: store.data(for: photo) ?? Data())
+            // 存储时已压到 2048px 以内；放到后台解码，不卡主线程
+            image = await store.image(for: photo, maxPixelSize: 2048)
         }
     }
 }

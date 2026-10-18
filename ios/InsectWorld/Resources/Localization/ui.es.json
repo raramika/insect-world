@@ -266,5 +266,13 @@
   "服务条款（EULA）": "Términos de uso (EULA)",
   "付款将由 Apple 处理。这是一项一次性购买；购买后可在同一 Apple 账户的设备上使用“恢复购买”恢复。": "Apple gestiona el pago. Es una compra única; usa Restaurar compras en los dispositivos con el mismo Apple Account.",
   "1 个月，自动续订": "1 mes, renovación automática",
-  "1 年，自动续订": "1 año, renovación automática"
+  "1 年，自动续订": "1 año, renovación automática",
+  "删除这张观察照片？": "¿Eliminar esta foto de observación?",
+  "此操作无法撤销。": "Esta acción no se puede deshacer.",
+  "清空这条笔记？": "¿Borrar esta nota?",
+  "清空": "Borrar",
+  "购买正在等待批准（例如家长同意）。批准后会自动解锁。": "Tu compra está pendiente de aprobación (por ejemplo, de un padre o madre). Se desbloqueará automáticamente cuando se apruebe.",
+  "已恢复你的购买。": "Se restauró tu compra.",
+  "这个 Apple 账户下没有可恢复的购买。": "No hay compras que restaurar en este Apple Account.",
+  "暂时无法连接 App Store，请检查网络后重试。": "No se puede conectar con el App Store ahora. Revisa tu conexión e inténtalo de nuevo."
 }

@@ -34,6 +34,27 @@ struct PremiumPaywallView: View {
         }
     }
 
+    @ViewBuilder
+    private func noticeLabel(_ notice: PurchaseNotice) -> some View {
+        switch notice {
+        case .pendingApproval:
+            Label(copy("购买正在等待批准（例如家长同意）。批准后会自动解锁。", "Your purchase is waiting for approval (for example, from a parent). It unlocks automatically once approved."), systemImage: "hourglass")
+                .foregroundStyle(.secondary)
+        case .restored:
+            Label(copy("已恢复你的购买。", "Your purchase has been restored."), systemImage: "checkmark.circle")
+                .foregroundStyle(.green)
+        case .nothingToRestore:
+            Label(copy("这个 Apple 账户下没有可恢复的购买。", "No purchases to restore for this Apple Account."), systemImage: "info.circle")
+                .foregroundStyle(.secondary)
+        case .storeUnavailable:
+            Label(copy("暂时无法连接 App Store，请检查网络后重试。", "Can’t reach the App Store right now. Check your connection and try again."), systemImage: "wifi.exclamationmark")
+                .foregroundStyle(.orange)
+        case .purchaseFailed:
+            Label(copy("购买暂未完成。你可以稍后重试，或使用“恢复购买”。", "The purchase did not complete. You can try again later or restore purchases."), systemImage: "exclamationmark.triangle")
+                .foregroundStyle(.orange)
+        }
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -114,10 +135,10 @@ struct PremiumPaywallView: View {
 
                     purchasePolicyLinks
 
-                    if purchases.purchaseError != nil {
-                        Label(copy("购买暂未完成。你可以稍后重试，或使用“恢复购买”。", "The purchase did not complete. You can try again later or restore purchases."), systemImage: "exclamationmark.triangle")
+                    if let notice = purchases.notice {
+                        noticeLabel(notice)
                             .font(.footnote)
-                            .foregroundStyle(.orange)
+                            .accessibilityIdentifier("purchase-notice")
                     }
                 }
                 .padding(24)

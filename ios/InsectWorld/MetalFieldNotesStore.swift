@@ -22,9 +22,7 @@ final class MetalFieldNotesStore {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        guard let data = defaults.data(forKey: Self.storageKey),
-              let saved = try? JSONDecoder().decode([String: MetalFieldNote].self, from: data) else { return }
-        notes = saved
+        notes = ResilientStorage.loadDictionary(MetalFieldNote.self, key: Self.storageKey, defaults: defaults)
     }
 
     var entries: [MetalFieldNote] {

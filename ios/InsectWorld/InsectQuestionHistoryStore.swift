@@ -39,9 +39,8 @@ final class InsectQuestionHistoryStore {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        guard let data = defaults.data(forKey: storageKey),
-              let restored = try? JSONDecoder().decode([InsectQuestionRecord].self, from: data) else { return }
-        records = restored.sorted { $0.createdAt > $1.createdAt }
+        records = ResilientStorage.loadArray(InsectQuestionRecord.self, key: storageKey, defaults: defaults)
+            .sorted { $0.createdAt > $1.createdAt }
     }
 
     func append(_ answer: InsectQuestionAnswerer.Answer) {

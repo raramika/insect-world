@@ -13,6 +13,16 @@ enum PurchaseStoreError: LocalizedError {
     }
 }
 
+/// 付费墙上要告诉用户的结果。原先只有一种「购买暂未完成」：家长审批中（Ask to Buy）
+/// 什么都不说，恢复时没有可恢复的购买也什么都不说，连不上 App Store 却说成购买失败。
+enum PurchaseNotice: Equatable {
+    case pendingApproval
+    case restored
+    case nothingToRestore
+    case storeUnavailable
+    case purchaseFailed
+}
+
 @MainActor
 @Observable
 final class PurchaseStore {
@@ -24,12 +34,15 @@ final class PurchaseStore {
     private(set) var purchasingProductID: String?
     private(set) var productLoadFailed = false
     private(set) var purchaseError: Error?
+    private(set) var notice: PurchaseNotice?
     /// 本地的购买记录至少读过一次。在此之前 isCatalogUnlocked 还是默认的 false，
     /// 不能据此判定「没买」去弹付费墙。
     private(set) var hasLoadedEntitlements = false
 
     @ObservationIgnored private var updatesTask: Task<Void, Never>?
     @ObservationIgnored private var entitlementWaiters: [CheckedContinuation<Void, Never>] = []
+    /// 每次读完购买记录后调用（首次加载、购买、恢复、退款撤销都会走到这里）
+    @ObservationIgnored var onEntitlementsChanged: (() -> Void)?
 
     deinit { updatesTask?.cancel() }
 
@@ -60,6 +73,7 @@ final class PurchaseStore {
         isLoading = true
         purchaseError = nil
         defer { isLoading = false }
+        defer { if productLoadFailed { notice = .storeUnavailable } }
         do {
             let fetched = try await Product.products(for: InsectWorldProductID.all)
             products = Dictionary(uniqueKeysWithValues: fetched.map { ($0.id, $0) })
@@ -77,9 +91,11 @@ final class PurchaseStore {
 
     func purchase(productID: String) async {
         purchaseError = nil
+        notice = nil
         if products[productID] == nil { await loadProducts(force: true) }
         guard let product = products[productID] else {
             purchaseError = PurchaseStoreError.productUnavailable(productID)
+            notice = .storeUnavailable
             return
         }
         purchasingProductID = productID
@@ -91,26 +107,33 @@ final class PurchaseStore {
                 await refreshEntitlements()
             case .success(.unverified(_, let error)):
                 purchaseError = error
-            case .pending, .userCancelled:
+                notice = .purchaseFailed
+            case .pending:
+                notice = .pendingApproval
+            case .userCancelled:
                 break
             @unknown default:
                 break
             }
         } catch {
             purchaseError = error
+            notice = .purchaseFailed
         }
     }
 
     func restore() async {
         purchaseError = nil
+        notice = nil
         isRestoring = true
         defer { isRestoring = false }
         do {
             if products.isEmpty { await loadProducts() }
             try await AppStore.sync()
             await refreshEntitlements()
+            notice = isCatalogUnlocked ? .restored : .nothingToRestore
         } catch {
             purchaseError = error
+            notice = .purchaseFailed
         }
     }
 
@@ -130,6 +153,8 @@ final class PurchaseStore {
             entitlementWaiters = []
             waiters.forEach { $0.resume() }
         }
+        // 放在置位之后：回调里要能把这次当作「已读过」来处理
+        onEntitlementsChanged?()
     }
 
     /// The server verifies this Apple-signed transaction before serving paid online AI.

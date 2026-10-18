@@ -34,7 +34,8 @@ struct MetalExplorerScreen: View {
                     VStack(spacing: 16) {
                         MetalInsectView(
                             species: insect,
-                            spin: spin,
+                            // 工具或对照 sheet 盖住观察台时停转：看不见的标本不该继续 60fps 空转耗电
+                            spin: spin && !showTools && !showCompare,
                             mode: mode,
                             focusedAnchor: selectedHotspotID,
                             zoomToken: zoomToken,
