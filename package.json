@@ -32,11 +32,11 @@
     "test:ai": "npm test --prefix ops/insect-world-ai",
     "verify:ai-catalog": "node scripts/export-ai-catalog.mjs --check",
     "verify:metal-assets": "node scripts/validate-metal-assets.mjs",
-    "ios:test:unit": "cd ios && xcodegen generate && xcodebuild -project InsectWorld.xcodeproj -scheme InsectWorld -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -only-testing:InsectWorldTests test CODE_SIGNING_ALLOWED=NO",
-    "ios:test:paywall": "cd ios && xcodegen generate && xcodebuild -project InsectWorld.xcodeproj -scheme InsectWorld -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -only-testing:InsectWorldUITests/InsectWorldUITests/testCatalogPaywallShowsOnlySubmittedLifetimeProduct test CODE_SIGNING_ALLOWED=NO",
+    "ios:test:unit": "bash scripts/ios-test.sh InsectWorldTests",
+    "ios:test:paywall": "bash scripts/ios-test.sh InsectWorldUITests/InsectWorldUITests/testCatalogPaywallShowsOnlySubmittedLifetimeProduct",
     "ios:release-preflight": "bash scripts/validate-ios-release.sh",
     "ios:archive": "bash scripts/archive-ios-release.sh",
-    "deploy": "npm test && npm run build && npx wrangler pages deploy dist --project-name=insect-world --branch=master --commit-dirty=true"
+    "deploy": "bash scripts/deploy.sh"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",
