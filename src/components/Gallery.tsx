@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useId, useMemo, useRef } from 'react'
 import { useDismiss } from '../hooks/useDismiss'
 import type { Insect, Order } from '../data/types'
 import { useLabels, useT } from '../i18n/useT'
@@ -17,7 +17,9 @@ export function Gallery({
   onSelect: (id: string) => void
   onClose: () => void
 }) {
-  useDismiss(onClose)
+  const sheet = useRef<HTMLDivElement>(null)
+  const titleId = useId()
+  useDismiss(onClose, { dialog: sheet, modal: true })
   const t = useT()
   const { order: orderLabel } = useLabels()
 
@@ -34,10 +36,20 @@ export function Gallery({
 
   return (
     <div className={s.backdrop} onClick={onClose}>
-      <div className={s.sheet} onClick={(e) => e.stopPropagation()}>
+      <div
+        className={s.sheet}
+        onClick={(e) => e.stopPropagation()}
+        ref={sheet}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+      >
         <div className={s.head}>
           <div>
-            <h2 className={s.title}>{t('gallery.title', { n: insects.length })}</h2>
+            <h2 className={s.title} id={titleId}>
+              {t('gallery.title', { n: insects.length })}
+            </h2>
             <div className={s.sub}>{t('gallery.subtitle', { n: groups.length })}</div>
           </div>
           <button className={s.close} onClick={onClose} aria-label={t('common.close')}>

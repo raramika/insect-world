@@ -5,7 +5,7 @@
  * - 讲解分成 3~4 步，每步可以把 3D 镜头移到对应部位上（onFocusAnchor）
  * - 小测是真能作答的，选完给出对错与解释，并统计得分
  */
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useDismiss } from '../hooks/useDismiss'
 import type { Guide, Insect } from '../data/types'
 import { useT } from '../i18n/useT'
@@ -49,7 +49,9 @@ export function Discovery({
     onClose()
   }, [onClose, onFocusAnchor])
 
-  useDismiss(close)
+  const sheet = useRef<HTMLDivElement>(null)
+  // 非模态：讲解开着时台面照样能转，不困住焦点（见 useDismiss）
+  useDismiss(close, { dialog: sheet })
 
   const steps = guide?.lesson ?? []
   const current = steps[step]
@@ -77,7 +79,14 @@ export function Discovery({
     // 这一层不再吃指针事件（见 Discovery.module.css）：讲解开着时台面照样能转，
     // 所以也没有「点遮罩关闭」了 —— 关闭走右上角 × 或 Esc。
     <div className={s.backdrop}>
-      <div className={s.sheet} data-wide={wide}>
+      <div
+        className={s.sheet}
+        data-wide={wide}
+        ref={sheet}
+        role="dialog"
+        aria-label={`${t('discovery.kicker')} · ${insect.name}`}
+        tabIndex={-1}
+      >
         <button className={s.close} onClick={close} aria-label={t('common.close')}>
           ×
         </button>

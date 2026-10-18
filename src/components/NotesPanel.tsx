@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useDismiss } from '../hooks/useDismiss'
 import type { Insect } from '../data/types'
 import type { FieldNotes } from '../hooks/useFieldNotes'
@@ -57,14 +57,26 @@ export function NotesPanel({
     commit()
     onClose()
   }
-  useDismiss(close)
+  const sheet = useRef<HTMLDivElement>(null)
+  const titleId = useId()
+  useDismiss(close, { dialog: sheet, modal: true })
 
   return (
     <div className={s.backdrop} onMouseDown={close}>
-      <div className={`card ${s.sheet}`} onMouseDown={(e) => e.stopPropagation()}>
+      <div
+        className={`card ${s.sheet}`}
+        onMouseDown={(e) => e.stopPropagation()}
+        ref={sheet}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+      >
         <div className={s.head}>
           <div>
-            <div className={s.title}>{t('notes.title')}</div>
+            <div className={s.title} id={titleId}>
+              {t('notes.title')}
+            </div>
             <div className={s.sub}>
               {rows.length > 0
                 ? t('notes.recordedCount', { n: rows.length })
