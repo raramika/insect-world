@@ -17,13 +17,13 @@
  * 若换了旧 Node 跑不动，报错信息会指向这里：升级 Node 或改用
  * `node --experimental-strip-types`。
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const DIST = path.join(ROOT, 'dist')
-const SITE = 'https://insect-world.pages.dev'
+const SITE = 'https://insect-world.xinghebit.com'
 
 const { INSECTS: ZH } = await import('../src/data/insects.zh.ts')
 const { INSECTS: EN } = await import('../src/data/insects.en.ts')
@@ -212,6 +212,8 @@ function urlEntry(loc, zhHref, enHref) {
 const entries = [
   urlEntry(`${SITE}/`, `${SITE}/`, `${SITE}/en/`),
   urlEntry(`${SITE}/en/`, `${SITE}/`, `${SITE}/en/`),
+  ['  <url>', `    <loc>${SITE}/privacy/</loc>`, '  </url>'].join('\n'),
+  ['  <url>', `    <loc>${SITE}/support/</loc>`, '  </url>'].join('\n'),
 ]
 for (const { id } of ZH) {
   entries.push(urlEntry(`${SITE}/s/${id}/`, `${SITE}/s/${id}/`, `${SITE}/en/s/${id}/`))
@@ -226,6 +228,13 @@ const sitemap = [
   '',
 ].join('\n')
 writeFileSync(path.join(DIST, 'sitemap.xml'), sitemap)
+
+// 根域名是原生 iPhone/iPad App 的产品官网。物种壳页必须先从 SPA 模板
+// 生成，再用独立官网覆盖根 index，避免把网页项目本身当作产品首页展示。
+const appHome = path.join(DIST, 'app-home.html')
+assert(existsSync(appHome), 'dist/app-home.html 不存在')
+copyFileSync(appHome, path.join(DIST, 'index.html'))
+copyFileSync(appHome, path.join(DIST, 'en/index.html'))
 
 const speciesOg = ZH.filter(({ id }) =>
   existsSync(path.join(ROOT, 'public/og/species', `${id}.png`)),

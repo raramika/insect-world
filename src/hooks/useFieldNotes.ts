@@ -48,7 +48,7 @@ export function parseNotes(raw: string | null): FieldNotes {
 
 function read(): FieldNotes {
   try {
-    return parseNotes(localStorage.getItem(KEY))
+    return parseNotes(window.localStorage.getItem(KEY))
   } catch {
     // 隐私模式下连 getItem 都会抛
     return {}
@@ -60,7 +60,7 @@ export function useFieldNotes() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(KEY, JSON.stringify(notes))
+      window.localStorage.setItem(KEY, JSON.stringify(notes))
     } catch {
       /* 存不下就算了，本次会话内仍然可用 */
     }

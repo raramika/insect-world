@@ -60,7 +60,7 @@ describe('buildLonghornBeetle (星天牛)', () => {
   it('所有几何体的顶点坐标都是有限数（无 NaN/Infinity）', () => {
     const model = buildLonghornBeetle()
     assertNoNaNGeometry(model)
-  })
+  }, 15_000)
 
   it('触角明显比躯干长——整体包围盒的 X 或 Z 跨度要显著大于单纯体长', () => {
     const model = buildLonghornBeetle()

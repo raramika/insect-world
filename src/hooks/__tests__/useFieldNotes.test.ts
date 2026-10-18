@@ -12,8 +12,9 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { notesToMarkdown, parseNotes, useFieldNotes } from '../useFieldNotes'
 
 const KEY = 'insect-world.field-notes.v1'
+const storage = window.localStorage
 
-afterEach(() => localStorage.clear())
+afterEach(() => storage.clear())
 
 describe('parseNotes：localStorage 是用户能随手改的，坏数据不许拖垮整个图鉴', () => {
   it('空值与非法 JSON 一律回空对象，不抛', () => {
@@ -54,11 +55,11 @@ describe('useFieldNotes：写入与删除', () => {
     act(() => result.current.write('ladybird', '七个黑点数清楚了'))
 
     expect(result.current.notes.ladybird.text).toBe('七个黑点数清楚了')
-    expect(parseNotes(localStorage.getItem(KEY)).ladybird.text).toBe('七个黑点数清楚了')
+    expect(parseNotes(storage.getItem(KEY)).ladybird.text).toBe('七个黑点数清楚了')
   })
 
   it('挂载时从 localStorage 恢复（模拟刷新页面）', () => {
-    localStorage.setItem(KEY, JSON.stringify({ mantis: { text: '前足像镰刀', at: 42 } }))
+    storage.setItem(KEY, JSON.stringify({ mantis: { text: '前足像镰刀', at: 42 } }))
     const { result } = renderHook(() => useFieldNotes())
     expect(result.current.notes.mantis).toEqual({ text: '前足像镰刀', at: 42 })
   })
@@ -76,7 +77,7 @@ describe('useFieldNotes：写入与删除', () => {
 
     act(() => result.current.write('bee', '   '))
     expect(result.current.notes.bee).toBeUndefined()
-    expect(parseNotes(localStorage.getItem(KEY)).bee).toBeUndefined()
+    expect(parseNotes(storage.getItem(KEY)).bee).toBeUndefined()
   })
 
   it('删一条本来就不存在的笔记不产生新状态（避免无谓重渲染）', () => {
@@ -93,7 +94,7 @@ describe('useFieldNotes：写入与删除', () => {
     act(() => result.current.write('b', '二'))
     act(() => result.current.clear())
     expect(result.current.notes).toEqual({})
-    expect(parseNotes(localStorage.getItem(KEY))).toEqual({})
+    expect(parseNotes(storage.getItem(KEY))).toEqual({})
   })
 })
 

@@ -1,0 +1,13 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["2M8LMHZ4BG.com.xinghebit.insectworld"],
+        "components": [
+          { "/": "/s/*" },
+          { "/": "/en/s/*" }
+        ]
+      }
+    ]
+  }
+}

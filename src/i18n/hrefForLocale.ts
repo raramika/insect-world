@@ -1,6 +1,20 @@
 import type { Locale } from './types'
 
 /**
+ * 离线壳不应把自定义 origin 当成可以对外传播的地址：
+ * - `file:` 是早期的本地预览方式；
+ * - `insect-world:` 是 iOS WKWebView 用来加载 ES modules 的同源协议。
+ */
+export function isOfflineDocumentProtocol(protocol: string): boolean {
+  return protocol === 'file:' || protocol === 'insect-world:'
+}
+
+/** 离线壳里的「分享」仍然必须指向可公开访问的静态站。 */
+export function publicWebsiteOrigin(protocol: string, origin: string): string {
+  return isOfflineDocumentProtocol(protocol) ? 'https://insect-world.xinghebit.com' : origin
+}
+
+/**
  * 物种深链的规范路径：中文 `/s/<id>/`，英文 `/en/s/<id>/`。
  *
  * 用路径而不是 `?s=` 查询参数，是为了让构建期能为每个物种生成静态壳页

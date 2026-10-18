@@ -14,7 +14,7 @@ import { TopBar } from './components/TopBar'
 import { IconGrid, IconSparkle } from './components/icons'
 import { isKnownSpecies, prefetchInsectModel } from './three/registry'
 import { THEME_COLOR, THEME_KEY, resolveTheme, type Theme } from './theme'
-import { canonicalPath, isLegacySpeciesUrl, speciesFromUrl } from './i18n/hrefForLocale'
+import { canonicalPath, isLegacySpeciesUrl, isOfflineDocumentProtocol, speciesFromUrl } from './i18n/hrefForLocale'
 import { LanguageHint } from './i18n/LanguageHint'
 
 
@@ -88,6 +88,8 @@ export default function App() {
   const urlSynced = useRef(false)
   useEffect(() => {
     document.title = t('doc.title', { name: insect.name })
+    // 离线预览与 iOS 自定义协议都不能改写为站点路由。
+    if (isOfflineDocumentProtocol(location.protocol)) return
     const firstRun = !urlSynced.current
     urlSynced.current = true
     if (firstRun && !isLegacySpeciesUrl(location.search)) return

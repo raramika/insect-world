@@ -21,17 +21,18 @@ import { THEME_COLOR, THEME_KEY, resolveTheme } from '../theme'
 // 用工作目录定位 —— vitest 从仓库根跑
 const fromRoot = (p: string) => readFileSync(resolve(process.cwd(), p), 'utf8')
 const bootSource = fromRoot('public/theme-boot.js')
+const storage = window.localStorage
 
 /** 在当前 jsdom 文档里跑一遍引导脚本，返回它设进 <html> 的主题 */
 function runBoot(): string | undefined {
   // eslint-disable-next-line no-new-func
-  new Function(bootSource)()
+  new Function('window', 'document', `with (window) { ${bootSource} }`)(window, document)
   return document.documentElement.dataset.theme
 }
 
 describe('theme-boot.js 与 resolveTheme 的契约', () => {
   beforeEach(() => {
-    localStorage.clear()
+    storage.clear()
     delete document.documentElement.dataset.theme
   })
 
@@ -42,7 +43,7 @@ describe('theme-boot.js 与 resolveTheme 的契约', () => {
     ['存过 light', 'light'],
     ['脏值 / 旧版本残留', 'sepia'],
   ])('%s → 引导脚本与 React 侧判定一致', (_label, saved) => {
-    if (saved !== null) localStorage.setItem(THEME_KEY, saved)
+    if (saved !== null) storage.setItem(THEME_KEY, saved)
     expect(runBoot()).toBe(resolveTheme(saved))
   })
 

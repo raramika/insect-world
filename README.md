@@ -8,7 +8,7 @@
 
 可交互的 3D 昆虫图鉴 —— 旋转、缩放、点击标注点，认识 63 种昆虫的身体构造、生活史与生态角色。
 
-**线上：https://insect-world.pages.dev** · **English: https://insect-world.pages.dev/en/**
+**线上：https://insect-world.xinghebit.com** · **English: https://insect-world.xinghebit.com/en/**
 
 **每一只虫都是代码实时生成的，仓库里没有一个模型文件。**
 

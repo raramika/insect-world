@@ -17,7 +17,7 @@ import {
 import { fitName } from './fitName'
 import s from './DetailPanel.module.css'
 import { useT, useLocale } from '../i18n/useT'
-import { canonicalPath } from '../i18n/hrefForLocale'
+import { canonicalPath, publicWebsiteOrigin } from '../i18n/hrefForLocale'
 import { photoUrl } from '../data/external'
 import { pinyinOf } from '../data/pinyin'
 
@@ -46,7 +46,8 @@ export function DetailPanel({
   const copyTimer = useRef<number>()
   useEffect(() => () => window.clearTimeout(copyTimer.current), [])
   const share = () => {
-    const url = location.origin + canonicalPath(locale, insect.id)
+    const origin = publicWebsiteOrigin(location.protocol, location.origin)
+    const url = origin + canonicalPath(locale, insect.id)
     if (canShare) {
       // 用户在系统面板里点了取消会 reject（AbortError），不是故障，安静吞掉
       void navigator.share({ title: insect.name, url }).catch(() => {})

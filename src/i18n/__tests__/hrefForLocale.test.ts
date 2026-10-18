@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { canonicalPath, hrefForLocale, isLegacySpeciesUrl, speciesFromUrl } from '../hrefForLocale'
+import {
+  canonicalPath,
+  hrefForLocale,
+  isLegacySpeciesUrl,
+  isOfflineDocumentProtocol,
+  publicWebsiteOrigin,
+  speciesFromUrl,
+} from '../hrefForLocale'
 
 describe('物种深链的规范路径', () => {
   it('中文是 /s/<id>/', () => {
@@ -22,6 +29,19 @@ describe('语言切换的目标地址', () => {
 
   it('切回中文时带上当前物种', () => {
     expect(hrefForLocale('zh', 'monarch-butterfly')).toBe('/s/monarch-butterfly/')
+  })
+})
+
+describe('离线壳分享地址', () => {
+  it('iOS 自定义协议与 file: 都回落到公开站点', () => {
+    expect(isOfflineDocumentProtocol('insect-world:')).toBe(true)
+    expect(isOfflineDocumentProtocol('file:')).toBe(true)
+    expect(publicWebsiteOrigin('insect-world:', 'insect-world://app')).toBe('https://insect-world.xinghebit.com')
+  })
+
+  it('浏览器仍保留当前站点的 origin', () => {
+    expect(isOfflineDocumentProtocol('https:')).toBe(false)
+    expect(publicWebsiteOrigin('https:', 'https://preview.example.com')).toBe('https://preview.example.com')
   })
 })
 
