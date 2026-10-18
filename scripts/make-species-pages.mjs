@@ -231,10 +231,21 @@ writeFileSync(path.join(DIST, 'sitemap.xml'), sitemap)
 
 // 根域名是原生 iPhone/iPad App 的产品官网。物种壳页必须先从 SPA 模板
 // 生成，再用独立官网覆盖根 index，避免把网页项目本身当作产品首页展示。
-const appHome = path.join(DIST, 'app-home.html')
-assert(existsSync(appHome), 'dist/app-home.html 不存在')
-copyFileSync(appHome, path.join(DIST, 'index.html'))
-copyFileSync(appHome, path.join(DIST, 'en/index.html'))
+// /en/ 用英文版：sitemap 与各页 hreflang 都声明它是英文首页，端出中文页
+// 等于对搜索引擎和英文访客各撒一次谎。
+const appHomes = [
+  { from: 'app-home.html', to: 'index.html', canonical: `${SITE}/` },
+  { from: 'app-home.en.html', to: 'en/index.html', canonical: `${SITE}/en/` },
+]
+for (const { from, to, canonical } of appHomes) {
+  const src = path.join(DIST, from)
+  assert(existsSync(src), `dist/${from} 不存在`)
+  assert(
+    readFileSync(src, 'utf8').includes(`<link rel="canonical" href="${canonical}" />`),
+    `${from} 的 canonical 应为 ${canonical}`,
+  )
+  copyFileSync(src, path.join(DIST, to))
+}
 
 const speciesOg = ZH.filter(({ id }) =>
   existsSync(path.join(ROOT, 'public/og/species', `${id}.png`)),

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Insect World is a native Metal 3D insect field guide for iPhone and iPad, with 63 specimens, offline Q&amp;A, lessons, quizzes and field notes." />
+    <meta name="theme-color" content="#f3eddf" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b120e" media="(prefers-color-scheme: dark)" />
+    <link rel="canonical" href="https://insect-world.xinghebit.com/en/" />
+    <link rel="alternate" hreflang="zh-Hans" href="https://insect-world.xinghebit.com/" />
+    <link rel="alternate" hreflang="en" href="https://insect-world.xinghebit.com/en/" />
+    <link rel="alternate" hreflang="x-default" href="https://insect-world.xinghebit.com/" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Insect World · 3D insect field guide for iPhone and iPad" />
+    <meta property="og:description" content="Explore 63 native Metal 3D insect specimens. Lessons, quizzes, Q&amp;A and field notes all work offline." />
+    <meta property="og:url" content="https://insect-world.xinghebit.com/en/" />
+    <meta property="og:image" content="https://insect-world.xinghebit.com/og-en.png" />
+    <title>Insect World · 3D insect field guide for iPhone and iPad</title>
+    <style>
+      :root { color-scheme: light dark; --canvas:#f3eddf; --paper:#fbf7ed; --ink:#18231d; --muted:#667068; --line:rgba(28,47,37,.14); --green:#173e2d; --brass:#a56b21; --glass:rgba(251,247,237,.76); --ease:cubic-bezier(.23,1,.32,1); font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif; background:var(--canvas); color:var(--ink); }
+      * { box-sizing:border-box; }
+      html { scroll-behavior:smooth; }
+      body { margin:0; background:radial-gradient(circle at 76% 8%,rgba(182,128,55,.14),transparent 28rem),var(--canvas); }
+      a { color:inherit; }
+      .nav { position:sticky; top:0; z-index:10; display:flex; align-items:center; justify-content:space-between; max-width:1120px; margin:auto; padding:14px 24px; background:var(--glass); backdrop-filter:blur(16px) saturate(145%); border-bottom:1px solid var(--line); }
+      .brand { display:flex; align-items:center; gap:10px; font-weight:750; letter-spacing:-.02em; text-decoration:none; }
+      .brand img { width:34px; height:34px; border-radius:9px; box-shadow:0 5px 14px rgba(22,48,34,.16); }
+      .navlinks { display:flex; align-items:center; gap:20px; color:var(--muted); font-size:.9rem; }
+      .navlinks a { text-decoration:none; }
+      main { overflow:hidden; }
+      .hero { max-width:1120px; min-height:680px; margin:auto; padding:92px 24px 70px; display:grid; grid-template-columns:minmax(0,1.08fr) minmax(330px,.92fr); align-items:center; gap:64px; }
+      .eyebrow { color:var(--brass); font-size:.78rem; font-weight:750; letter-spacing:.12em; text-transform:uppercase; }
+      h1 { max-width:720px; margin:16px 0 24px; font-size:clamp(3.3rem,7vw,6.6rem); line-height:.94; letter-spacing:-.065em; font-weight:780; }
+      .lead { max-width:640px; margin:0; color:var(--muted); font-size:clamp(1.08rem,2vw,1.34rem); line-height:1.65; }
+      .actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:34px; }
+      .button { min-height:48px; display:inline-flex; align-items:center; justify-content:center; padding:0 20px; border-radius:999px; text-decoration:none; font-weight:700; transition:transform 150ms var(--ease),background-color 180ms ease,color 180ms ease; }
+      .button:active { transform:scale(.97); }
+      .primary { background:var(--green); color:#fff; box-shadow:0 12px 28px rgba(23,62,45,.18); }
+      .secondary { border:1px solid var(--line); background:var(--glass); }
+      .device { position:relative; width:min(390px,84vw); aspect-ratio:.53; margin:auto; padding:10px; border-radius:54px; background:#111612; box-shadow:0 40px 90px rgba(15,30,21,.24),inset 0 0 0 1px rgba(255,255,255,.12); transform:rotate(3deg); }
+      .screen { height:100%; border-radius:45px; overflow:hidden; position:relative; background:radial-gradient(circle at 50% 25%,#335d43 0,#13251b 42%,#07100b 100%); color:#f4ebd8; padding:34px 24px; }
+      .island { width:96px; height:25px; margin:0 auto 44px; border-radius:99px; background:#050705; }
+      .specimen { width:230px; height:230px; margin:44px auto 30px; display:grid; place-items:center; border-radius:50%; background:radial-gradient(circle,rgba(221,173,89,.28),rgba(221,173,89,.04) 62%,transparent 64%); font-size:9.5rem; filter:drop-shadow(0 18px 20px rgba(0,0,0,.35)); }
+      .screen small { color:#d6b979; font-weight:750; letter-spacing:.1em; }
+      .screen h2 { margin:8px 0; font-size:2rem; letter-spacing:-.04em; }
+      .screen p { color:#b9c7bd; line-height:1.55; }
+      .grid { max-width:1120px; margin:auto; padding:72px 24px 100px; display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+      .section-head { grid-column:1/-1; max-width:760px; margin-bottom:22px; }
+      .section-head h2 { margin:12px 0; font-size:clamp(2.2rem,4vw,4rem); line-height:1.02; letter-spacing:-.05em; }
+      .section-head p { color:var(--muted); line-height:1.7; }
+      .card { min-height:250px; padding:28px; border:1px solid var(--line); border-radius:26px; background:rgba(251,247,237,.58); box-shadow:0 14px 34px rgba(28,43,34,.045); }
+      .card .icon { font-size:2rem; }
+      .card h3 { margin:28px 0 9px; font-size:1.3rem; letter-spacing:-.025em; }
+      .card p { margin:0; color:var(--muted); line-height:1.65; }
+      .privacy { max-width:1072px; margin:0 auto 100px; padding:42px; border-radius:30px; color:#edf4ee; background:linear-gradient(135deg,#173e2d,#0d2418); display:flex; justify-content:space-between; align-items:center; gap:30px; }
+      .privacy h2 { margin:0 0 10px; font-size:clamp(1.8rem,3vw,3rem); letter-spacing:-.04em; }
+      .privacy p { margin:0; max-width:700px; color:#bccbc0; line-height:1.65; }
+      .privacy .button { background:#f1d69d; color:#193326; flex:none; }
+      footer { max-width:1072px; margin:auto; padding:28px 0 46px; border-top:1px solid var(--line); display:flex; justify-content:space-between; gap:20px; color:var(--muted); font-size:.9rem; }
+      footer nav { display:flex; gap:18px; }
+      @media (hover:hover) and (pointer:fine) { .navlinks a:hover,footer a:hover { color:var(--ink); } .button:hover { transform:translateY(-1px); } }
+      @media (max-width:800px) { .navlinks a:first-child { display:none; } .hero { grid-template-columns:1fr; padding-top:62px; text-align:center; gap:48px; } .hero .lead { margin:auto; } .actions { justify-content:center; } .device { width:min(330px,82vw); } .grid { grid-template-columns:1fr; } .privacy { margin-inline:24px; align-items:flex-start; flex-direction:column; } footer { margin-inline:24px; flex-direction:column; } }
+      @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } *,*::before,*::after { transition-duration:.01ms!important; } .device { transform:none; } }
+      @media (prefers-reduced-transparency:reduce) { .nav,.secondary { backdrop-filter:none; background:var(--paper); } }
+      @media (prefers-color-scheme:dark) { :root { --canvas:#09100c; --paper:#121b15; --ink:#f0ede4; --muted:#a8b3aa; --line:rgba(226,235,226,.13); --green:#d5ad63; --brass:#e1b665; --glass:rgba(13,22,16,.82); } body { background:radial-gradient(circle at 76% 8%,rgba(163,108,41,.13),transparent 28rem),var(--canvas); } .primary { color:#15241a; } .card { background:rgba(18,27,21,.72); } }
+    </style>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/en/"><img src="/apple-touch-icon.png" alt="" />Insect World</a>
+      <nav class="navlinks"><a href="#features">Features</a><a href="/support/">Support</a><a href="/privacy/">Privacy</a><a href="/" hreflang="zh-Hans" lang="zh-Hans">中文</a></nav>
+    </header>
+    <main>
+      <section class="hero">
+        <div>
+          <p class="eyebrow">Made for iPhone and iPad</p>
+          <h1>A natural history museum in your hand.</h1>
+          <p class="lead">Study 63 insects as native Metal 3D specimens. Rotate, zoom in and learn their anatomy, with lessons, quizzes, Q&amp;A and field notes that keep working without a connection.</p>
+          <div class="actions"><a class="button primary" href="#features">Discover Insect World</a><a class="button secondary" href="/support/">Help &amp; support</a></div>
+        </div>
+        <div class="device" aria-label="Illustration of the Insect World app">
+          <div class="screen"><div class="island"></div><small>COLEOPTERA · Beetles</small><div class="specimen" aria-hidden="true">🪲</div><h2>Japanese Rhinoceros Beetle</h2><p>Drag to rotate · Pinch to zoom · Tap a marker</p></div>
+        </div>
+      </section>
+      <section class="grid" id="features">
+        <div class="section-head"><p class="eyebrow">A complete offline learning experience</p><h2>Observation goes beyond looking.</h2><p>From 3D anatomy to ecology, practice and record-keeping, every step is built around how real observation works.</p></div>
+        <article class="card"><div class="icon">🪲</div><h3>63 Metal specimens</h3><p>Native GPU rendering with rotate, zoom, anatomy markers and view reset. On iPad, compare two insects side by side.</p></article>
+        <article class="card"><div class="icon">✦</div><h3>Lessons, quizzes and Q&amp;A</h3><p>Step-by-step lessons and quick quizzes reinforce what you learn. Offline Q&amp;A draws on the built-in guide for clues about form, diet, habitat and life cycle.</p></article>
+        <article class="card"><div class="icon">⌑</div><h3>Field notes</h3><p>Save specimens, write observations, add photos you choose, and export a learning record built to last.</p></article>
+        <article class="card"><div class="icon">A</div><h3>Chinese and English</h3><p>Full species entries in both languages, searchable by group, favorites, notes or pinyin, with layouts that adapt to iPhone and iPad.</p></article>
+        <article class="card"><div class="icon">◐</div><h3>Light and dark</h3><p>Switch between a paper field guide and a museum at night. The interface follows system settings, larger text and Reduce Motion.</p></article>
+        <article class="card"><div class="icon">⌁</div><h3>Offline first</h3><p>The guide, models, lessons, Q&amp;A and notes need no network. You only leave the app when you choose to view outside photos.</p></article>
+      </section>
+      <section class="privacy"><div><h2>Local first, with online answers you control.</h2><p>No account, no ads, no analytics SDKs. Favorites, progress, Q&amp;A history, notes and photos stay on your device. Online AI answers send only your current question and the matching species&#8217; built-in guide text.</p></div><a class="button" href="/privacy/">Read the privacy policy</a></section>
+    </main>
+    <footer><span>Insect World © 2026</span><nav><a href="/support/">Help &amp; support</a><a href="/privacy/">Privacy policy</a></nav></footer>
+  </body>
+</html>
