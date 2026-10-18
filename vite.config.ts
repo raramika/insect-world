@@ -28,22 +28,27 @@ export default defineConfig({
     // three 本体约 690KB（177KB gzip）且无法再拆，已经懒加载；阈值抬到它之上，
     // 告警留给真正新冒出来的大块。
     chunkSizeWarningLimit: 750,
-    rollupOptions: {
+    rolldownOptions: {
       // preview.html 是模型调试台，与主站一起构建以免它悄悄失效
       input: { main: 'index.html', en: 'en/index.html', preview: 'preview.html' },
       output: {
         // 第三方库按发版节奏分包：业务代码天天改，three/r3f/react 半年不动，
         // 拆开后发版只让访客重下业务 chunk。postprocessing 不列 —— 它只跟着
         // 懒加载的 PostFX 走，并进 vendor 反而会被提前拉下来。
-        manualChunks(id) {
-          // Vite 的懒加载辅助函数：不钉住的话 rollup 会把它塞进第一个用到它的
-          // vendor-r3f，入口为了调它就得把 r3f 连同 three 一起提前拉下来。
-          if (id.includes('vite/preload-helper')) return 'vendor-react'
-          if (!id.includes('/node_modules/')) return
-          if (/\/node_modules\/three\//.test(id)) return 'vendor-three'
-          if (/\/node_modules\/(react|react-dom|scheduler)\//.test(id)) return 'vendor-react'
-          if (/\/node_modules\/(@react-three\/(fiber|drei)|three-stdlib|camera-controls|maath|troika-[^/]+|zustand|its-fine|suspend-react|@monogrid|meshline|stats-gl|three-mesh-bvh|@use-gesture)\//.test(id))
-            return 'vendor-r3f'
+        codeSplitting: {
+          // 默认会把组内模块的依赖一并吸进来：r3f 组就会吞掉 react 与 three，
+          // 入口为了 react 被迫预载整个 3D 栈。关掉后各组只收自己 test 命中的模块。
+          includeDependenciesRecursively: false,
+          groups: [
+            // Vite 的懒加载辅助函数也钉在这里，否则它会落进第一个用到它的 r3f 组
+            { name: 'vendor-react', test: /\/node_modules\/(react|react-dom|scheduler)\/|vite\/preload-helper/, priority: 30 },
+            { name: 'vendor-three', test: /\/node_modules\/three\//, priority: 20 },
+            {
+              name: 'vendor-r3f',
+              test: /\/node_modules\/(@react-three\/(fiber|drei)|three-stdlib|camera-controls|maath|troika-[^/]+|zustand|its-fine|suspend-react|@monogrid|meshline|stats-gl|three-mesh-bvh|@use-gesture|react-reconciler|react-use-measure|@pmndrs)\//,
+              priority: 10,
+            },
+          ],
         },
       },
     },

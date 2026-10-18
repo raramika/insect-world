@@ -206,7 +206,7 @@ function App() {
             构建中…
           </div>
         )}
-        <Canvas shadows dpr={[1, 2]} camera={{ fov: 34 }} gl={{ antialias: true, alpha: true }}
+        <Canvas shadows="percentage" dpr={[1, 2]} camera={{ fov: 34 }} gl={{ antialias: true, alpha: true }}
           onCreated={({ gl }) => {
             gl.toneMapping = THREE.ACESFilmicToneMapping
             gl.toneMappingExposure = 1.02

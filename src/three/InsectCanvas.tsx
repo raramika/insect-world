@@ -283,7 +283,7 @@ function Framing({
   groupRef,
 }: {
   radius: number
-  controls: React.RefObject<OrbitControlsImpl>
+  controls: React.RefObject<OrbitControlsImpl | null>
   zoomNonce: number
   resetNonce: number
   /** 聚焦模式要凑近看的那个部位（模型**局部**坐标）；null 表示回到全身取景 */
@@ -544,7 +544,7 @@ function Scene({
   spin: boolean
   openHotspot: string | null
   onToggleHotspot: (id: string | null) => void
-  controls: React.RefObject<OrbitControlsImpl>
+  controls: React.RefObject<OrbitControlsImpl | null>
   zoomNonce: number
   resetNonce: number
   focusAnchor: string | null
@@ -768,7 +768,9 @@ export const InsectCanvas = memo(function InsectCanvas({
 
   return (
     <Canvas
-      shadows
+      // three r18x 移除了 PCFSoftShadowMap（r3f 的 shadows=true 默认值），会退回 PCF 并刷警告；
+      // 显式写 percentage 就是同一种阴影，升级前后已逐种目视比对。
+      shadows="percentage"
       dpr={[1, COARSE ? 1.5 : 2]}
       /**
        * demand：没有动静就不出帧（参考站 dirty-flag 循环的 r3f 等价物）。

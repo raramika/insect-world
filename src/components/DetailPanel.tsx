@@ -43,7 +43,7 @@ export function DetailPanel({
    */
   const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function'
   const [copied, setCopied] = useState(false)
-  const copyTimer = useRef<number>()
+  const copyTimer = useRef<number | undefined>(undefined)
   useEffect(() => () => window.clearTimeout(copyTimer.current), [])
   const share = () => {
     const origin = publicWebsiteOrigin(location.protocol, location.origin)
