@@ -2,7 +2,6 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App'
 import { INSECTS } from './data/insects.en'
-import { getGuide } from './data/guides.en'
 import { LocaleProvider } from './i18n/LocaleProvider'
 import { en } from './i18n/en'
 import './styles/global.css'
@@ -15,12 +14,14 @@ import './styles/global.css'
  * 看到的是一张真正的英文页；顺带 Rollup 会按入口分包，中文访客一个
  * 字节的英文数据都不下载。
  */
+const loadGuide = (id: string) => import('./data/guides.en').then((m) => m.getGuide(id))
+
 const el = document.getElementById('root')
 if (!el) throw new Error('missing #root')
 
 createRoot(el).render(
   <StrictMode>
-    <LocaleProvider value={{ locale: 'en', dict: en, insects: INSECTS, getGuide }}>
+    <LocaleProvider value={{ locale: 'en', dict: en, insects: INSECTS, loadGuide }}>
       <App />
     </LocaleProvider>
   </StrictMode>,

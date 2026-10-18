@@ -10,7 +10,11 @@ export interface LocaleBundle {
   locale: Locale
   dict: Dict
   insects: Insect[]
-  getGuide: (id: string) => Guide | undefined
+  /**
+   * 讲解与测验只在打开课程面板时才用得到，却比物种数据本身还大（中文 ~67KB gzip），
+   * 所以按需拉取：入口把动态 import 包成这个函数，首屏不再为它付费。
+   */
+  loadGuide: (id: string) => Promise<Guide | undefined>
 }
 
 const Ctx = createContext<LocaleBundle | null>(null)

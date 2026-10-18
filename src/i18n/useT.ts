@@ -22,8 +22,8 @@ export function useLocale() {
 
 /** 当前语言下的物种数据与讲解 —— 组件不再直接 import 数据模块 */
 export function useSpecies() {
-  const { insects, getGuide } = useBundle()
-  return { insects, getGuide }
+  const { insects, loadGuide } = useBundle()
+  return { insects, loadGuide }
 }
 
 /** 目名与变态类型的显示名，跟随当前语言 */

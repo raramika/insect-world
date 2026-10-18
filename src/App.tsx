@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Order } from './data/types'
 import { useLabels, useLocale, useSpecies, useT } from './i18n/useT'
 import { notesToMarkdown, useFieldNotes } from './hooks/useFieldNotes'
+import { useLazyGuide } from './hooks/useLazyGuide'
 import { NotesPanel } from './components/NotesPanel'
 import { BottomCards } from './components/BottomCards'
 import { Discovery, type DiscoveryKind } from './components/Discovery'
@@ -33,7 +34,7 @@ export default function App() {
    * 物种。`three/__tests__/integration.test.ts` 会在开发期把不一致
    * 大声报出来，这里是生产环境的兜底。
    */
-  const { insects: ALL, getGuide } = useSpecies()
+  const { insects: ALL, loadGuide } = useSpecies()
   const SPECIES = useMemo(() => ALL.filter((i) => isKnownSpecies(i.id)), [ALL])
   /**
    * 初始物种可由地址指定：规范路径 /s/<id>/（或 /en/s/<id>/），旧格式
@@ -211,6 +212,8 @@ export default function App() {
     select(SPECIES[(idx * 5 + 3) % SPECIES.length].id)
   }, [activeId, select, SPECIES])
 
+  const lesson = useLazyGuide(loadGuide, insect.id, discovery !== null)
+
   return (
     <div className="app">
       <LanguageHint speciesId={activeId} />
@@ -294,11 +297,11 @@ export default function App() {
         />
       )}
 
-      {discovery && (
+      {discovery && lesson.ready && (
         <Discovery
           kind={discovery}
           insect={insect}
-          guide={getGuide(insect.id)}
+          guide={lesson.guide}
           onClose={() => setDiscovery(null)}
           onFocusAnchor={setFocusAnchor}
         />

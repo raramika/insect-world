@@ -13,9 +13,12 @@ import { zh } from './zh'
  * 放在 i18n/ 而不是 __tests__/ 下：它是被测试用的工具，不是测试本身，
  * 搁进 __tests__ 容易让人以为里面有用例。
  */
+/** 测试里讲解直接同步可得，包成已决议的 Promise 满足异步接口 */
+const loadGuide = async (id: string) => getGuide(id)
+
 export function renderZh(ui: ReactElement) {
   const wrap = (node: ReactElement) => (
-    <LocaleProvider value={{ locale: 'zh', dict: zh, insects: INSECTS, getGuide }}>{node}</LocaleProvider>
+    <LocaleProvider value={{ locale: 'zh', dict: zh, insects: INSECTS, loadGuide }}>{node}</LocaleProvider>
   )
   const result = render(wrap(ui))
   return {
@@ -36,6 +39,6 @@ export function renderZh(ui: ReactElement) {
  */
 export function renderEn(ui: ReactElement) {
   return render(
-    <LocaleProvider value={{ locale: 'en', dict: en, insects: INSECTS, getGuide }}>{ui}</LocaleProvider>,
+    <LocaleProvider value={{ locale: 'en', dict: en, insects: INSECTS, loadGuide }}>{ui}</LocaleProvider>,
   )
 }
