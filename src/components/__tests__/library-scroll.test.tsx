@@ -1,37 +1,66 @@
 /**
  * @vitest-environment jsdom
  *
- * 左栏名录：选中项必须留在视野里。
+ * 左栏名录：选中项必须留在视野里，而且只许滚列表自己。
  *
- * 这条 bug 的形态很有欺骗性 —— 方向键**是**生效的，activeId 一路在变，
+ * 第一条 bug 的形态很有欺骗性 —— 方向键**是**生效的，activeId 一路在变，
  * 3D 展台也跟着换标本；只有左栏那个高亮悄悄滑出了可视区。实测按 9 下
  * 之后选中项在列表下边缘之外 143px 处，用户看到的是「列表纹丝不动」，
  * 于是以为方向键坏了。
  *
- * jsdom 没有布局，量不了「滚没滚到」，所以这里守的是**契约**：
- * 选中项换了就得调 scrollIntoView，且参数必须是 nearest。
- * nearest 不是风格偏好 —— 它是「已经可见就别动」的唯一取值，换成
- * center/start 会让每一次点击都把列表（乃至整页）拽一下。
+ * 第二条是修第一条时留下的：原生 scrollIntoView 连整页一起滚。手机上名录
+ * 排在展台下面，一打开物种页整页就被拽下去 113px，顶栏滚出视野。
+ *
+ * jsdom 没有布局，这里给列表和选中项装上假的几何尺寸，量列表自己的
+ * scrollTop / scrollLeft；同时给 scrollIntoView 装探针，确认它一次都没被调用。
  */
 import { cleanup } from '@testing-library/react'
 import { renderZh } from '../../i18n/testing'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { LibraryPanel } from '../LibraryPanel'
+import { nearestScroll } from '../scrollWithin'
 import { INSECTS } from '../../data/insects.zh'
 
 afterEach(cleanup)
 
+type Rect = { top: number; bottom: number; left: number; right: number }
+const rect = (top: number, bottom: number, left = 0, right = 100): Rect => ({ top, bottom, left, right })
+
+describe('nearestScroll：nearest 语义，只算容器自己的滚动量', () => {
+  const view = rect(100, 400, 0, 300)
+
+  it('已经完全可见：一动不动', () => {
+    expect(nearestScroll({ top: 50, left: 20 }, view, rect(150, 200, 10, 90))).toEqual({ top: 50, left: 20 })
+  })
+
+  it('在下方看不见：滚到刚好贴住下边缘', () => {
+    expect(nearestScroll({ top: 0, left: 0 }, view, rect(543, 600, 10, 90)).top).toBe(200)
+  })
+
+  it('在上方看不见：滚到刚好贴住上边缘', () => {
+    expect(nearestScroll({ top: 300, left: 0 }, view, rect(40, 90, 10, 90)).top).toBe(240)
+  })
+
+  it('横轴同理（手机上名录是横向滑条）', () => {
+    expect(nearestScroll({ top: 0, left: 0 }, view, rect(150, 200, 320, 406)).left).toBe(106)
+    expect(nearestScroll({ top: 0, left: 500 }, view, rect(150, 200, -86, 0)).left).toBe(414)
+  })
+
+  it('项比视口还大：对齐起点，至少名字那头看得见', () => {
+    expect(nearestScroll({ top: 0, left: 0 }, view, rect(450, 900, 10, 90)).top).toBe(350)
+  })
+})
+
 /**
- * jsdom 不实现 scrollIntoView，装个探针把调用录下来。
- * 记的是元素本身而不是它的文字 —— jsdom 同样不实现 innerText（取到的是
- * 空串），拿文字断言会得到一条「实现明明对了却红着」的假失败。
+ * 原生 scrollIntoView 的探针：调用一次就是「整页被拽了」。
+ * 记的是元素本身而不是它的文字 —— jsdom 不实现 innerText（取到的是空串）。
  */
-let calls: { el: HTMLElement; opts: ScrollIntoViewOptions | undefined }[]
+let pageScrolls: HTMLElement[]
 
 beforeEach(() => {
-  calls = []
-  Element.prototype.scrollIntoView = function (opts?: boolean | ScrollIntoViewOptions) {
-    calls.push({ el: this as HTMLElement, opts: typeof opts === 'object' ? opts : undefined })
+  pageScrolls = []
+  Element.prototype.scrollIntoView = function () {
+    pageScrolls.push(this as HTMLElement)
   }
 })
 
@@ -47,47 +76,48 @@ const props = {
   noteCount: 0,
 }
 
+/**
+ * 给列表装上「视口 0–300 高」、每行 50 高的假几何，行的位置随列表 scrollTop 变化。
+ * 返回列表元素，供断言它自己的 scrollTop。
+ */
+function fakeLayout(container: HTMLElement): HTMLElement {
+  // 顶上的书签按钮也带 data-active，从选中行往上找才是列表
+  const list = container.querySelector('button[data-active="true"]')!.parentElement as HTMLElement
+  // jsdom 的 scrollTop / scrollLeft 写了也不记，换成普通可写属性
+  for (const key of ['scrollTop', 'scrollLeft']) {
+    Object.defineProperty(list, key, { value: 0, writable: true, configurable: true })
+  }
+  list.getBoundingClientRect = () => ({ ...rect(0, 300, 0, 260), x: 0, y: 0, width: 260, height: 300, toJSON() {} })
+  const rows = [...list.querySelectorAll<HTMLElement>(':scope > button')]
+  rows.forEach((row, i) => {
+    row.getBoundingClientRect = () => {
+      const top = i * 50 - list.scrollTop
+      return { ...rect(top, top + 50, 0, 260), x: 0, y: top, width: 260, height: 50, toJSON() {} }
+    }
+  })
+  return list
+}
+
 describe('左栏名录的选中项跟随', () => {
-  it('选中项换到列表深处时，把它滚进视野', () => {
-    const { rerender } = renderZh(<LibraryPanel {...props} activeId={INSECTS[0].id} />)
-    calls = []
-    // 方向键连按的效果：activeId 一路往下
+  it('选中项换到列表深处时，滚列表把它带进视野', () => {
+    const { container, rerender } = renderZh(<LibraryPanel {...props} activeId={INSECTS[0].id} />)
+    const list = fakeLayout(container)
+    // 方向键连按的效果：activeId 一路往下（第 12 行在 550–600，视口只到 300）
     rerender(<LibraryPanel {...props} activeId={INSECTS[11].id} />)
-    expect(calls.length, '选中项变了却没滚').toBeGreaterThan(0)
+    expect(list.scrollTop, '选中项变了却没滚').toBe(300)
   })
 
-  it('滚的是新的选中项本身，不是别的行', () => {
-    const { rerender } = renderZh(<LibraryPanel {...props} activeId={INSECTS[0].id} />)
-    calls = []
-    rerender(<LibraryPanel {...props} activeId={INSECTS[11].id} />)
-    const el = calls.at(-1)?.el
-    expect(el?.dataset.active, '滚到的不是选中行').toBe('true')
-    expect(el?.textContent).toContain(INSECTS[11].name)
+  it('已经可见时不许动', () => {
+    const { container, rerender } = renderZh(<LibraryPanel {...props} activeId={INSECTS[0].id} />)
+    const list = fakeLayout(container)
+    rerender(<LibraryPanel {...props} activeId={INSECTS[2].id} />)
+    expect(list.scrollTop).toBe(0)
   })
 
-  /**
-   * 两个轴都要给：桌面端这个列表竖着滚，手机上被 CSS 改成横向滑条
-   * （LibraryPanel.module.css 的 max-width:900px 分支），只给 block
-   * 的话手机上选中项照样看不见。
-   */
-  it('block 与 inline 都用 nearest —— 已经可见时不许动', () => {
+  it('从不调用原生 scrollIntoView —— 它会连整页一起滚，手机上顶栏被拽出视野', () => {
     const { rerender } = renderZh(<LibraryPanel {...props} activeId={INSECTS[0].id} />)
-    calls = []
     rerender(<LibraryPanel {...props} activeId={INSECTS[11].id} />)
-    expect(calls.at(-1)?.opts?.block).toBe('nearest')
-    expect(calls.at(-1)?.opts?.inline).toBe('nearest')
-  })
-
-  /**
-   * 别改回 smooth。实测：平滑滚动由 rAF 驱动，后台标签页里 1.5 秒纹丝不动，
-   * 同一刻 auto 立刻到位；连按方向键时动画还会被反复打断重启，列表追不上
-   * 高亮 —— 那正是这条 bug 的原始症状。「选中项可见」是正确性属性，
-   * 不该架在动画上。
-   */
-  it('用瞬时滚动，不依赖动画', () => {
-    const { rerender } = renderZh(<LibraryPanel {...props} activeId={INSECTS[0].id} />)
-    calls = []
-    rerender(<LibraryPanel {...props} activeId={INSECTS[11].id} />)
-    expect(calls.at(-1)?.opts?.behavior).not.toBe('smooth')
+    rerender(<LibraryPanel {...props} activeId={INSECTS[30].id} />)
+    expect(pageScrolls).toEqual([])
   })
 })

@@ -3,6 +3,7 @@ import type { Insect } from '../data/types'
 import { InsectGlyph } from './InsectGlyph'
 import { IconArrowRight, IconBookmark, IconLeafSolid } from './icons'
 import { fitName } from './fitName'
+import { scrollIntoViewWithin } from './scrollWithin'
 import s from './LibraryPanel.module.css'
 import { useLabels, useLocale, useT } from '../i18n/useT'
 import { pinyinOf } from '../data/pinyin'
@@ -44,21 +45,24 @@ export function LibraryPanel({
    * 3D 展台照常换标本。于是症状看起来像「方向键坏了」，其实是列表没跟上。
    *
    * nearest 是关键：已经可见就一动不动，只在真的看不见时滚最小距离。
-   * 换成 center/start 会让每一次点击都把列表（连带整页）拽一下。
-   * block 管桌面端的竖列，inline 管手机上那条横向滑条，两个轴都得给。
+   * 竖轴管桌面端的竖列，横轴管手机上那条横向滑条，两个轴都得算。
    *
-   * behavior 用 auto（瞬时）而不是 smooth，是实测之后改回来的：
+   * 不用原生 scrollIntoView：它连整页一起滚。手机上名录排在展台下面，
+   * 一打开物种页整页就被拽下去，顶栏滚出视野。scrollIntoViewWithin 只动列表自己。
+   *
+   * 滚动必须瞬时而不是 smooth（直接写 scrollTop/scrollLeft 就是瞬时的），是实测之后改回来的：
    * 平滑滚动由 rAF 驱动，在后台标签页里一次都不跑（实测 1.5 秒纹丝不动，
    * 同一刻 auto 立刻到位）；连按方向键时动画又会被反复打断重启，列表
    * 追不上高亮 —— 正好复现用户报的那个症状。「选中项可见」是正确性，
    * 不该架在动画上。顺带也就天然合了 prefers-reduced-motion。
    */
   const activeRef = useRef<HTMLButtonElement>(null)
+  const listRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     // 选中项被筛掉时没有这个节点，不滚 —— 展台仍显示它，但列表里没有它的位置
-    if (!activeRef.current) return
-    activeRef.current.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'auto' })
+    if (!activeRef.current || !listRef.current) return
+    scrollIntoViewWithin(listRef.current, activeRef.current)
   }, [activeId, insects])
 
   return (
@@ -83,7 +87,7 @@ export function LibraryPanel({
         </button>
       )}
 
-      <div className={s.list}>
+      <div className={s.list} ref={listRef}>
         {insects.length === 0 && (
           <div className={s.none}>
             {notedOnly ? t('library.emptyNoted') : t('library.emptyFiltered')}
