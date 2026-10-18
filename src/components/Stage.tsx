@@ -138,19 +138,37 @@ export function Stage({
     <section className={`card stage-height ${s.stage}`}>
       {/* 无障碍名挂在包装层：r3f v8 的 Canvas 会把未知 props 当 root 配置吞掉，
           挂上去整个 3D 子树都不渲染（实测踩过）。
-          剪影兜底时不挂 role="img"：那个 aria-label 承诺「可拖动可缩放」，
-          兜底页做不到，让可见文字自己说话。 */}
+          剪影兜底时不挂：那个 aria-label 承诺「可拖动可缩放」，兜底页做不到，
+          让可见文字自己说话。
+          用 group 而不是 img：img 的子孙在无障碍树里一律按装饰处理，画布里的
+          标注点按钮会整排消失，读屏和键盘用户就摸不到任何部位说明。 */}
       <div
         className={s.canvasWrap}
         ref={wrapRef}
         {...(webglDead
           ? {}
-          : { role: 'img', 'aria-label': t('stage.canvasLabel', { name: insect.name }) })}
+          : { role: 'group', 'aria-label': t('stage.canvasLabel', { name: insect.name }) })}
       >
         {webglDead ? (
           <div className={s.glyphFallback}>
             <InsectGlyph id={insect.id} size={120} color={insect.accent} />
             <p className={s.fallbackNote}>{t('stage.noWebgl')}</p>
+            {/* 3D 里靠点圆点才看得到的部位说明，兜底时直接摊成文字，不跟着画布一起丢 */}
+            {insect.hotspots.length > 0 && (
+              <section className={s.fallbackParts} aria-labelledby="stage-parts-heading">
+                <h3 id="stage-parts-heading" className={s.fallbackPartsTitle}>
+                  {t('stage.partsHeading')}
+                </h3>
+                <dl>
+                  {insect.hotspots.map((h) => (
+                    <div key={h.id} className={s.fallbackPart}>
+                      <dt>{h.label}</dt>
+                      <dd>{h.note}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            )}
           </div>
         ) : (
           <CanvasBoundary onFail={() => setWebglDead(true)}>

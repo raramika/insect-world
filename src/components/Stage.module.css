@@ -201,9 +201,11 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  /* safe：部位说明一长就从顶部开始排，不会两头溢出、顶上那截滚不到 */
+  justify-content: safe center;
   gap: 16px;
   padding: 24px;
+  overflow-y: auto;
   text-align: center;
 }
 
@@ -211,6 +213,40 @@
   max-width: 300px;
   font-size: 12.5px;
   line-height: 1.7;
+  color: var(--muted);
+}
+
+/* 兜底时摊开的部位说明 */
+.fallbackParts {
+  width: 100%;
+  max-width: 420px;
+  text-align: left;
+}
+
+.fallbackPartsTitle {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.fallbackParts dl {
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.fallbackPart dt {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.fallbackPart dd {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  line-height: 1.65;
   color: var(--muted);
 }
 

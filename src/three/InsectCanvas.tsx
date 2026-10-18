@@ -6,7 +6,7 @@
  * 甲虫的鞘翅靠 Environment 里的几片 lightformer 出高光，没有它们
  * clearcoat 材质会显得像塑料。
  */
-import { Suspense, lazy, memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, lazy, memo, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Environment, Html, Lightformer, OrbitControls } from '@react-three/drei'
 import * as THREE from 'three'
@@ -206,6 +206,7 @@ function Hotspot({
   groupRef: React.MutableRefObject<THREE.Group | null>
 }) {
   const color = TONE_VAR[tone] ?? TONE_VAR.coral
+  const cardId = useId()
   const wrap = useRef<HTMLDivElement>(null)
   const fade = useRef(1)
   const scratch = useRef({ world: new THREE.Vector3(), center: new THREE.Vector3(), toCam: new THREE.Vector3() })
@@ -251,11 +252,13 @@ function Hotspot({
             onToggle()
           }}
           aria-label={label}
+          aria-expanded={open}
+          aria-controls={open ? cardId : undefined}
         >
           <span className="hotspot-ring" />
         </button>
         {open && (
-          <div className="hotspot-card">
+          <div className="hotspot-card" id={cardId}>
             <div className="hotspot-title">
               <span className="hotspot-swatch" style={{ background: color }} />
               {label}

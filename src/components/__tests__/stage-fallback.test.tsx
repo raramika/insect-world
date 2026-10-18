@@ -89,6 +89,16 @@ describe('WebGL 建不起来：剪影兜底', () => {
     expect(screen.getByText(ladybird.latin)).toBeTruthy()
   })
 
+  it('3D 里靠圆点才看得到的部位说明摊成文字，不跟着画布一起丢', () => {
+    h.webglOk = false
+    mount()
+    const parts = screen.getByRole('region', { name: '身体部位' })
+    for (const spot of ladybird.hotspots) {
+      expect(parts.textContent).toContain(spot.label)
+      expect(parts.textContent).toContain(spot.note)
+    }
+  })
+
   it('不转加载圈 —— canvas 没挂载，loading 永远等不来', () => {
     h.webglOk = false
     mount()
@@ -103,6 +113,13 @@ describe('WebGL 可用：正常挂 canvas', () => {
     expect(screen.getByTestId('canvas-stub')).toBeTruthy()
     expect(screen.queryByText(/WebGL 不可用/)).toBeNull()
     expect(screen.getByText('旋转')).toBeTruthy()
+  })
+
+  it('画布包装层是 group 而非 img —— img 会把里面的标注点按钮从无障碍树里整排抹掉', () => {
+    h.webglOk = true
+    mount()
+    expect(screen.queryByRole('img', { name: /三维标本/ })).toBeNull()
+    expect(screen.getByRole('group', { name: /三维标本/ })).toBeTruthy()
   })
 })
 

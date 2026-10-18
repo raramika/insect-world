@@ -22,6 +22,7 @@ export const PART = definePart(
     'stage.noWebgl': '这台设备开不了 3D 视图（WebGL 不可用），先用剪影代替。图鉴的文字内容不受影响。',
     'stage.glLost': '3D 视图中断了（图形上下文丢失）。通常会自己恢复；一直没动静就重新加载。',
     'stage.reload': '重新加载',
+    'stage.partsHeading': '身体部位',
     'detail.eyebrow': '本期标本',
     'detail.facts': '关键数据',
     'detail.ecology': '生态角色',
@@ -57,6 +58,7 @@ export const PART = definePart(
     'stage.glLost':
       'The 3D view was interrupted (graphics context lost). It usually recovers by itself; reload if nothing happens.',
     'stage.reload': 'Reload',
+    'stage.partsHeading': 'Body parts',
     'detail.eyebrow': 'Featured specimen',
     'detail.facts': 'Key facts',
     'detail.ecology': 'Ecological role',

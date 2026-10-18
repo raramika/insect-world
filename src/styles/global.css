@@ -402,8 +402,19 @@ button {
   box-shadow: 0 2px 7px #26302840;
 }
 
-.hotspot-dot:hover {
+.hotspot-dot:hover,
+.hotspot-dot:focus-visible {
   transform: scale(1.28);
+}
+
+.hotspot-dot:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* 键盘 Tab 到转在背面的点时要看得见焦点在哪：压过 InsectCanvas 逐帧写的内联透明度 */
+.hotspot:has(.hotspot-dot:focus-visible) {
+  opacity: 1 !important;
 }
 
 /* 转到背面淡出的点不该还能点到（透明度由 InsectCanvas 逐帧写入） */
