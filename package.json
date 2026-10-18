@@ -25,7 +25,7 @@
     "build:ios": "tsc --noEmit && INSECT_IOS_BUILD=1 vite build --outDir ios/WebApp",
     "build:metal-assets": "vite-node scripts/export-metal-assets.ts && node scripts/export-ai-catalog.mjs",
     "export:ai-catalog": "node scripts/export-ai-catalog.mjs",
-    "postbuild": "node scripts/make-species-pages.mjs",
+    "postbuild": "node scripts/make-species-pages.mjs && node scripts/stamp-sw.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "NODE_OPTIONS=--localstorage-file=/tmp/insect-world-vitest-localstorage vitest run",

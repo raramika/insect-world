@@ -4,6 +4,7 @@ import App from './App'
 import { INSECTS } from './data/insects.en'
 import { LocaleProvider } from './i18n/LocaleProvider'
 import { en } from './i18n/en'
+import { registerServiceWorker } from './registerServiceWorker'
 import './styles/global.css'
 
 /**
@@ -26,3 +27,5 @@ createRoot(el).render(
     </LocaleProvider>
   </StrictMode>,
 )
+
+registerServiceWorker()

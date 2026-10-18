@@ -4,6 +4,7 @@ import App from './App'
 import { INSECTS } from './data/insects.zh'
 import { LocaleProvider } from './i18n/LocaleProvider'
 import { zh } from './i18n/zh'
+import { registerServiceWorker } from './registerServiceWorker'
 import './styles/global.css'
 
 const loadGuide = (id: string) => import('./data/guides.zh').then((m) => m.getGuide(id))
@@ -18,3 +19,5 @@ createRoot(el).render(
     </LocaleProvider>
   </StrictMode>,
 )
+
+registerServiceWorker()

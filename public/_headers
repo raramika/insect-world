@@ -34,6 +34,11 @@
 /en/s/*
   Cache-Control: public, max-age=0, must-revalidate
 
+# Service Worker 脚本必须每次回源：浏览器靠比对它的字节决定要不要升级缓存，
+# 被 CDN 或浏览器缓存住，访客就会一直挂在旧版本的离线缓存上
+/sw.js
+  Cache-Control: no-cache
+
 /.well-known/apple-app-site-association
   Content-Type: application/json
   Cache-Control: public, max-age=3600, must-revalidate
