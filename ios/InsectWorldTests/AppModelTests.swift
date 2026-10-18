@@ -131,6 +131,19 @@ final class AppModelTests: XCTestCase {
         XCTAssertEqual(AppStrings.text("图鉴", "Catalog"), "圖鑑")
     }
 
+    /// 语言包里带插值的键（如「版本 \\(version) · …」）要在运行时匹配已经代入数值的字符串。
+    func testInterpolatedStringsResolveInLanguagePacks() {
+        let original = AppStrings.language
+        defer { AppStrings.setLanguage(original) }
+
+        AppStrings.setLanguage(.ja)
+        let version = "1.0.0"
+        XCTAssertEqual(
+            AppStrings.text("版本 \(version) · 63 种昆虫 · 14 个目", "Version \(version) · 63 insects · 14 orders"),
+            "バージョン 1.0.0 · 63種の昆虫 · 14目"
+        )
+    }
+
     func testQuestionAnswererCitesBundledMonarchMigrationFacts() {
         let catalog = MetalInsectCatalog.load(bundle: Bundle(for: AppModel.self))
         let answer = InsectQuestionAnswerer(catalog: catalog).answer(to: "帝王蝶迁徙到哪里？")

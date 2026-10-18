@@ -12,7 +12,10 @@ struct FrameUniforms {
     float4 keyLightDirection;
     float4 fillLightDirection;
     uint mode;
-    float3 padding;
+    // 标注圆环的直径（drawable 像素）。由 CPU 按 contentScale 换算好再传进来：
+    // 写死像素的话，3x 屏上只剩 6pt，几乎点不中也看不清。
+    float markerPointSize;
+    float2 padding;
 };
 
 struct MaterialUniforms {
@@ -142,7 +145,7 @@ vertex MarkerOut hotspotVertex(
     MarkerOut out;
     out.position = frame.viewProjectionMatrix * float4(vertices[vertexID].position, 1.0);
     out.color = vertices[vertexID].color;
-    out.pointSize = 18.0;
+    out.pointSize = frame.markerPointSize;
     return out;
 }
 

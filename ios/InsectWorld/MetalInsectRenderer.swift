@@ -29,13 +29,21 @@ private struct MetalMarkerVertex {
     var color: SIMD4<Float>
 }
 
-private struct MetalFrameUniforms {
+struct MetalFrameUniforms {
     var viewProjectionMatrix: simd_float4x4
     var cameraPosition: SIMD4<Float>
     var keyLightDirection: SIMD4<Float>
     var fillLightDirection: SIMD4<Float>
     var mode: UInt32
-    var padding = SIMD3<UInt32>(repeating: 0)
+    /// 与 Metal 端 FrameUniforms 逐字段对齐（共 128 字节）：mode 之后是 float + float2。
+    var markerPointSize: Float
+    var padding = SIMD2<Float>(repeating: 0)
+}
+
+/// 标注圆环的视觉直径与点击半径，单位是点（pt），绘制/命中时再乘屏幕缩放。
+private enum MarkerMetrics {
+    static let diameterPoints: Float = 16
+    static let hitRadiusPoints: Float = 22
 }
 
 /// Camera data is normalized to the specimen radius, so two differently sized
@@ -484,7 +492,8 @@ final class MetalInsectRenderer: NSObject, MTKViewDelegate {
                 (1 - ndc.y) * 0.5 * Float(latestDrawableSize.height)
             )
             let distance = simd_length(screen - touch)
-            if distance < 30, result.map({ distance < $0.distance }) ?? true {
+            // 命中半径按点换算成 drawable 像素：原先写死 30 像素，3x 屏上只有 10pt
+            if distance < MarkerMetrics.hitRadiusPoints * Float(scaleX), result.map({ distance < $0.distance }) ?? true {
                 result = (name, distance)
             }
         }
@@ -545,7 +554,8 @@ final class MetalInsectRenderer: NSObject, MTKViewDelegate {
             cameraPosition: SIMD4(eye, 1),
             keyLightDirection: SIMD4(keyLight, 0),
             fillLightDirection: SIMD4(fillLight, 0),
-            mode: mode.rawValue
+            mode: mode.rawValue,
+            markerPointSize: MarkerMetrics.diameterPoints * Float(view.drawableSize.width / max(view.bounds.width, 1))
         )
         latestViewProjection = frame.viewProjectionMatrix
         latestDrawableSize = view.drawableSize

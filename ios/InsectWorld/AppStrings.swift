@@ -112,7 +112,7 @@ enum AppStrings {
         // key (for example, "未找到 \\(query)"). At runtime the expression has
         // already been resolved, so match its surrounding text and reinsert the
         // captured values into the translated template.
-        for (template, value) in dictionary.merging(bundleDictionary, uniquingKeysWith: { current, _ in current }) where template.contains("\\\\(") {
+        for (template, value) in dictionary.merging(bundleDictionary, uniquingKeysWith: { current, _ in current }) where template.contains("\\(") {
             if let resolved = resolveInterpolation(template: template, translation: value, runtime: zh) {
                 return resolved
             }
@@ -121,7 +121,10 @@ enum AppStrings {
     }
 
     private static func resolveInterpolation(template: String, translation: String, runtime: String) -> String? {
-        let placeholderPattern = #"\\\\\([^)]*\)"#
+        // 语言包的键是 Swift 源码里的插值表达式原文：一个反斜杠加括号，如 "版本 \\(version)"。
+        // 原先这里与上面的 contains 都按两个反斜杠匹配，于是所有带插值的文案在
+        // 日/韩/西/阿语下一律回退成英文。
+        let placeholderPattern = #"\\\([^)]*\)"#
         guard let placeholderRegex = try? NSRegularExpression(pattern: placeholderPattern) else { return nil }
         let templateRange = NSRange(template.startIndex..., in: template)
         let templatePlaceholders = placeholderRegex.matches(in: template, range: templateRange)

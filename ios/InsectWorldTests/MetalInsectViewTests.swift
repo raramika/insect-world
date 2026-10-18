@@ -16,6 +16,13 @@ final class MetalInsectViewTests: XCTestCase {
         XCTAssertTrue(inputs.contains("+"))
         XCTAssertTrue(inputs.contains("-"))
         XCTAssertTrue(inputs.contains("0"))
+        XCTAssertTrue(canvas.keyCommands?.allSatisfy(\.wantsPriorityOverSystemBehavior) ?? false,
+                      "inside a ScrollView the system would otherwise take the arrow keys")
+    }
+
+    func testMetalCanvasOffersVoiceOverActionsForGestures() {
+        let canvas = MetalCanvasView(frame: .zero, device: MTLCreateSystemDefaultDevice())
+        XCTAssertEqual(canvas.accessibilityCustomActions?.count, 7)
     }
 }
 
@@ -43,5 +50,16 @@ final class MetalInsectRendererSelectionTests: XCTestCase {
             guard ContinuousClock.now < deadline else { return XCTFail("condition not met in time") }
             try await Task.sleep(for: .milliseconds(50))
         }
+    }
+}
+
+final class MetalFrameUniformsLayoutTests: XCTestCase {
+    /// 必须与 MetalInsectShaders.metal 的 FrameUniforms 逐字节一致：
+    /// float4x4 + 3×float4 = 112，随后 uint mode、float markerPointSize、float2 padding。
+    func testLayoutMatchesShaderStruct() {
+        XCTAssertEqual(MemoryLayout<MetalFrameUniforms>.stride, 128)
+        XCTAssertEqual(MemoryLayout<MetalFrameUniforms>.offset(of: \.mode), 112)
+        XCTAssertEqual(MemoryLayout<MetalFrameUniforms>.offset(of: \.markerPointSize), 116)
+        XCTAssertEqual(MemoryLayout<MetalFrameUniforms>.offset(of: \.padding), 120)
     }
 }

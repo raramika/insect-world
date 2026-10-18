@@ -47,6 +47,10 @@ jobs:
       - name: AI 目录一致性
         run: npm run verify:ai-catalog
 
+      # 新加的 iOS 文案没补译时，日/韩/西/阿语界面会静默回退成英文
+      - name: iOS 文案译文齐全
+        run: npm run verify:ios-strings
+
   ios:
     runs-on: macos-15
     steps:

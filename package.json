@@ -37,7 +37,8 @@
     "ios:release-preflight": "bash scripts/validate-ios-release.sh",
     "ios:archive": "bash scripts/archive-ios-release.sh",
     "deploy": "bash scripts/deploy.sh",
-    "lint": "oxlint src scripts public/sw.js ops/insect-world-ai"
+    "lint": "oxlint src scripts public/sw.js ops/insect-world-ai",
+    "verify:ios-strings": "node scripts/check-ios-strings.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

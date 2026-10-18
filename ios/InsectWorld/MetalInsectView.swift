@@ -26,7 +26,31 @@ final class MetalCanvasView: MTKView {
     private func command(_ input: String, title: String) -> UIKeyCommand {
         let command = UIKeyCommand(input: input, modifierFlags: [], action: #selector(handleKeyCommand(_:)))
         command.discoverabilityTitle = title
+        // 标本放在 ScrollView 里：不声明优先，方向键会被系统拿去滚动页面
+        command.wantsPriorityOverSystemBehavior = true
         return command
+    }
+
+    /// VoiceOver 用户没法拖拽旋转或双指缩放：把同样的操作做成转子里的自定义动作。
+    override var accessibilityCustomActions: [UIAccessibilityCustomAction]? {
+        get {
+            let actions: [(String, String, () -> Void)] = [
+                ("向左旋转标本", "Rotate specimen left", { [weak self] in self?.insectRenderer?.rotate(by: CGPoint(x: -22, y: 0)) }),
+                ("向右旋转标本", "Rotate specimen right", { [weak self] in self?.insectRenderer?.rotate(by: CGPoint(x: 22, y: 0)) }),
+                ("向上旋转标本", "Rotate specimen up", { [weak self] in self?.insectRenderer?.rotate(by: CGPoint(x: 0, y: -18)) }),
+                ("向下旋转标本", "Rotate specimen down", { [weak self] in self?.insectRenderer?.rotate(by: CGPoint(x: 0, y: 18)) }),
+                ("放大标本", "Zoom in", { [weak self] in self?.insectRenderer?.zoom(by: 1.18) }),
+                ("缩小标本", "Zoom out", { [weak self] in self?.insectRenderer?.zoom(by: 0.85) }),
+                ("复位观察角度", "Reset observation angle", { [weak self] in self?.insectRenderer?.resetCamera() }),
+            ]
+            return actions.map { zh, en, perform in
+                UIAccessibilityCustomAction(name: AppStrings.text(zh, en)) { _ in
+                    perform()
+                    return true
+                }
+            }
+        }
+        set {}
     }
 
     @objc private func handleKeyCommand(_ command: UIKeyCommand) {
@@ -100,6 +124,8 @@ struct MetalInsectView: UIViewRepresentable {
         let view = MetalCanvasView(frame: .zero, device: MTLCreateSystemDefaultDevice())
         view.isOpaque = true
         view.backgroundColor = .clear
+        // 不设 isAccessibilityElement，上面的标签与提示 VoiceOver 一句都不会读
+        view.isAccessibilityElement = true
         view.accessibilityLabel = AppStrings.text("可旋转、缩放和点按部位的三维昆虫标本", "A 3D insect specimen you can rotate, zoom, and inspect by tapping parts")
         view.accessibilityHint = AppStrings.text("可用方向键旋转，加减键缩放，数字零复位观察角度。", "Use arrow keys to rotate, plus and minus to zoom, and zero to reset the view.")
         view.accessibilityIdentifier = accessibilityIdentifier
