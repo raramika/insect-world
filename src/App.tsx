@@ -70,7 +70,7 @@ export default function App() {
 
   const insect = useMemo(
     () => SPECIES.find((i) => i.id === activeId) ?? SPECIES[0],
-    [activeId],
+    [activeId, SPECIES],
   )
 
   /**
@@ -98,8 +98,7 @@ export default function App() {
     url.pathname = canonicalPath(locale, insect.id)
     url.searchParams.delete('s')
     history.replaceState(null, '', url)
-    // t 是每次渲染新建的闭包，不进依赖 —— 它实际只随 locale 变
-  }, [insect.id, insect.name, locale])
+  }, [insect.id, insect.name, locale, t])
 
   /**
    * 左栏列表按「分类」与书签两个条件过滤。

@@ -114,6 +114,8 @@ function InsectMesh({
 
     const box = new THREE.Box3().setFromObject(model.group)
     onReady(box)
+    // ref 是父组件传下来的稳定 ref 对象，这里读写的是它当下挂着的那个 group
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [model, onReady])
 
   // 剖切：用裁剪平面把虫体从矢状面切开，看内部结构关系

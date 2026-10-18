@@ -447,7 +447,7 @@ export function segmentedAbdomen(opts: SegmentedAbdomenOptions): THREE.BufferGeo
     // 额外收一口——不加采样点、不碰长度和包络，50 个既有调用点零改动就直接吃到这个效果。
     const atInternalJoint = membraneOn && i % perSeg === 0 && i !== 0 && i !== total
     const ripple =
-      1 - groove * Math.pow(Math.sin(local * Math.PI), 6) * 0 - groove * smoothstepDip(local) - (atInternalJoint ? 1 - membraneRatio : 0)
+      1 - groove * smoothstepDip(local) - (atInternalJoint ? 1 - membraneRatio : 0)
     const r = Math.max(env * ripple, 1e-4)
     sections.push({
       at: new THREE.Vector3().lerpVectors(a, b, t),

@@ -1,0 +1,20 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  // 用 oxlint 而不是 ESLint：typescript-eslint 只支持 TypeScript < 6.1，
+  // 本项目用的 TypeScript 7（原生编译器）不再提供它依赖的 JS API。
+  "plugins": ["react", "typescript", "oxc"],
+  "categories": { "correctness": "error" },
+  "rules": {
+    // 审计里查出的好几个 bug 都是 effect 依赖写错（闭包里拿着旧值）
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    // 以下是 React Compiler 的约束。本项目不用 Compiler，而 react-three-fiber 的
+    // 惯用写法（在 useFrame 里改 camera / controls、渲染期读 ref）正好与之相左，
+    // 开着只会把正常的 r3f 代码全标红。
+    "react/immutability": "off",
+    "react/refs": "off",
+    "react/purity": "off",
+    "react/set-state-in-effect": "off"
+  },
+  "ignorePatterns": ["dist/**", "ios/**", "node_modules/**", "ops/**/node_modules/**"]
+}

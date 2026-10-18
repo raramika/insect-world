@@ -30,6 +30,7 @@ export function useLazyGuide(
     const h = window.setTimeout(warm, 2000)
     return () => window.clearTimeout(h)
     // 只在挂载时预热一次，见上方注释
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loadGuide])
 
   const ready = loaded?.id === id

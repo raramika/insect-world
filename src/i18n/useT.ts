@@ -1,3 +1,4 @@
+import { useCallback } from 'react'
 import { useBundle, type Dict } from './LocaleProvider'
 import { METAMORPHOSIS_LABEL, ORDER_LABEL } from './orders'
 
@@ -6,14 +7,20 @@ import { METAMORPHOSIS_LABEL, ORDER_LABEL } from './orders'
  *
  * 找不到键时返回键名本身而不是空串 —— 界面上出现 'notes.title' 这样的
  * 字样一眼就能看见，空白则会被当成排版问题查上半天。
+ *
+ * 按字典 memo：同一语言下 t 是同一个函数，才能正大光明地写进 effect / memo 的依赖，
+ * 不必再「故意漏掉 t」并在注释里解释。
  */
 export function useT() {
   const { dict } = useBundle()
-  return (key: keyof Dict, vars?: Record<string, string | number>) => {
-    let s: string = dict[key] ?? (key as string)
-    if (vars) for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, String(v))
-    return s
-  }
+  return useCallback(
+    (key: keyof Dict, vars?: Record<string, string | number>) => {
+      let s: string = dict[key] ?? (key as string)
+      if (vars) for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, String(v))
+      return s
+    },
+    [dict],
+  )
 }
 
 export function useLocale() {
