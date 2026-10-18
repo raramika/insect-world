@@ -31,6 +31,7 @@ function mount(overrides: Partial<Parameters<typeof TopBar>[0]> = {}) {
       onLibrary={vi.fn()}
       onNotes={vi.fn()}
       onExplore={vi.fn()}
+      section="explore"
       orderFilter={null}
       onOrderFilter={vi.fn()}
       noteCount={0}
@@ -105,6 +106,7 @@ describe('拼音进第一档 —— 打不出「黾」「䗛」的人打得出�
         onLibrary={vi.fn()}
         onNotes={vi.fn()}
         onExplore={vi.fn()}
+        section="explore"
         orderFilter={null}
         onOrderFilter={vi.fn()}
         noteCount={0}
@@ -195,5 +197,45 @@ describe('主题切换钮', () => {
     mount({ onToggleTheme })
     fireEvent.click(screen.getByLabelText('切换到深色主题'))
     expect(onToggleTheme).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('顶栏高亮跟着实际打开的面板走', () => {
+  const bar = (section: 'explore' | 'lessons' | 'library' | 'notes') => (
+    <TopBar
+      insects={INSECTS}
+      activeId={INSECTS[0].id}
+      onPick={vi.fn()}
+      onLessons={vi.fn()}
+      onLibrary={vi.fn()}
+      onNotes={vi.fn()}
+      onExplore={vi.fn()}
+      section={section}
+      orderFilter={null}
+      onOrderFilter={vi.fn()}
+      noteCount={0}
+      onCopyNotes={vi.fn()}
+      onClearNotes={vi.fn()}
+      theme="light"
+      onToggleTheme={vi.fn()}
+    />
+  )
+  const nav = (label: string) => screen.getByRole('button', { name: new RegExp(`^${label}`) })
+
+  it('面板用 ×/Esc 关掉、App 回到 explore 时，「笔记」的高亮跟着撤（原先一直亮着）', () => {
+    const { rerender } = renderZh(bar('notes'))
+    expect(nav('笔记').dataset.active).toBe('true')
+    expect(nav('笔记').getAttribute('aria-current')).toBe('true')
+    expect(nav('探索').dataset.active).toBe('false')
+    rerender(bar('explore'))
+    expect(nav('笔记').dataset.active).toBe('false')
+    expect(nav('探索').dataset.active).toBe('true')
+  })
+
+  it('展开「分类」下拉时只有它亮', () => {
+    renderZh(bar('lessons'))
+    fireEvent.click(nav('分类'))
+    expect(nav('分类').dataset.active).toBe('true')
+    expect(nav('课程').dataset.active).toBe('false')
   })
 })

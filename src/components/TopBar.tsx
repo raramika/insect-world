@@ -27,6 +27,9 @@ const NAV = [
   { key: 'notes', labelKey: 'nav.notes', Icon: IconNote },
 ] as const
 
+/** 当前打开的是哪块：由 App 按实际打开的面板算出来，不在顶栏里自己记 */
+export type TopBarSection = 'explore' | 'lessons' | 'library' | 'notes'
+
 export function TopBar({
   insects,
   activeId,
@@ -35,6 +38,7 @@ export function TopBar({
   onLibrary,
   onNotes,
   onExplore,
+  section,
   orderFilter,
   onOrderFilter,
   noteCount,
@@ -55,6 +59,7 @@ export function TopBar({
   onNotes: () => void
   /** 「探索」收起所有浮层，回到干净的观察状态 */
   onExplore: () => void
+  section: TopBarSection
   /** 「分类」当前选中的目，null 表示不过滤 */
   orderFilter: Order | null
   onOrderFilter: (order: Order | null) => void
@@ -67,7 +72,6 @@ export function TopBar({
   const t = useT()
   const labels = useLabels()
   const locale = useLocale()
-  const [active, setActive] = useState<string>('explore')
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
   /** 同一时刻只允许一个下拉展开：分类、头像菜单 */
@@ -152,9 +156,11 @@ export function TopBar({
           <button
             key={key}
             className={s.navItem}
-            data-active={active === key}
+            // 高亮跟着实际打开的面板走。原先顶栏自己记「点过哪个」，面板用 ×、Esc
+            // 或点遮罩关掉后没人通知它，高亮就一直停在「课程」「笔记」上
+            data-active={key === 'orders' ? menu === 'orders' : menu !== 'orders' && section === key}
+            aria-current={key !== 'orders' && section === key ? 'true' : undefined}
             onClick={() => {
-              setActive(key)
               setMenu(null)
               if (key === 'explore') {
                 onOrderFilter(null)

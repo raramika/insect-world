@@ -233,6 +233,7 @@ export default function App() {
         onLibrary={() => setGalleryOpen(true)}
         onNotes={() => setNotesOpen(true)}
         onExplore={backToExplore}
+        section={discovery ? 'lessons' : galleryOpen ? 'library' : notesOpen ? 'notes' : 'explore'}
         orderFilter={orderFilter}
         onOrderFilter={setOrderFilter}
         noteCount={noteCount}
