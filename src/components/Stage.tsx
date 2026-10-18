@@ -1,6 +1,6 @@
-import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { Component, Suspense, lazy, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Insect } from '../data/types'
-import { InsectCanvas, type ViewMode } from '../three/InsectCanvas'
+import type { ViewMode } from '../three/InsectCanvas'
 import { webglAvailable } from '../three/webgl'
 import { CompareBar } from './CompareBar'
 import { InsectGlyph } from './InsectGlyph'
@@ -14,6 +14,14 @@ import {
   IconZoom,
 } from './icons'
 import s from './Stage.module.css'
+
+/**
+ * three / r3f / drei 合计近 300KB gzip，是首屏最重的一块。懒加载后面板、文字与
+ * 剪影先出来，3D 随后接上；chunk 拉取失败会被 CanvasBoundary 接住，走剪影兜底。
+ */
+const InsectCanvas = lazy(() =>
+  import('../three/InsectCanvas').then((m) => ({ default: m.InsectCanvas })),
+)
 import { useLabels, useT } from '../i18n/useT'
 
 /**
@@ -146,6 +154,13 @@ export function Stage({
           </div>
         ) : (
           <CanvasBoundary onFail={() => setWebglDead(true)}>
+            <Suspense
+              fallback={
+                <div className={s.glyphFallback} aria-hidden="true">
+                  <InsectGlyph id={insect.id} size={120} color={insect.accent} />
+                </div>
+              }
+            >
             <InsectCanvas
               active={inView}
               insect={insect}
@@ -160,6 +175,7 @@ export function Stage({
               onStatus={onStatus}
               onContextLoss={setGlLost}
             />
+            </Suspense>
           </CanvasBoundary>
         )}
       </div>

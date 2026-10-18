@@ -48,6 +48,16 @@ beforeAll(() => {
   }
 })
 
+// Stage 懒加载 InsectCanvas：先挂一次等 lazy 解析完，后面各条用例才能同步断言，
+// 也不会因执行顺序不同而时绿时红。
+beforeAll(async () => {
+  h.webglOk = true
+  mount()
+  await screen.findByTestId('canvas-stub')
+  cleanup()
+  h.webglOk = false
+})
+
 afterEach(() => {
   cleanup()
   h.webglOk = false
