@@ -752,6 +752,7 @@ struct MetalAskScreen: View {
     private let answerer = InsectQuestionAnswerer()
     private let deepSeek = DeepSeekQuestionService()
     private let catalog = MetalInsectCatalog.load()
+    private static let resultCardID = "ask-result-card"
 
     private var english: Bool { catalog.language == .en }
     private func copy(_ zh: String, _ en: String) -> String { AppStrings.text(zh, en) }
@@ -770,6 +771,7 @@ struct MetalAskScreen: View {
     }
 
     var body: some View {
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 8) {
@@ -864,9 +866,9 @@ struct MetalAskScreen: View {
                 }
 
                 if let answer {
-                    answerCard(answer)
+                    answerCard(answer).id(Self.resultCardID)
                 } else if didNotFindAnswer {
-                    noAnswerCard
+                    noAnswerCard.id(Self.resultCardID)
                 } else {
                     VStack(alignment: .leading, spacing: 10) {
                         Label(copy("从这些问题开始", "Start with these questions"), systemImage: "bubble.left.and.bubble.right")
@@ -921,6 +923,17 @@ struct MetalAskScreen: View {
                 }
             }
             .padding()
+        }
+        // 回答卡出现在建议问题之上，竖屏 iPhone 上它的主按钮常落在悬浮标签栏后面；
+        // 把卡片底边滚到标签栏上方，让主按钮完整露出，免得用户点到标签栏。
+        .onChange(of: answer?.text) { _, text in
+            guard text != nil else { return }
+            withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo(Self.resultCardID, anchor: .bottom) }
+        }
+        .onChange(of: didNotFindAnswer) { _, notFound in
+            guard notFound else { return }
+            withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo(Self.resultCardID, anchor: .bottom) }
+        }
         }
         .background(AppTheme.paper)
         .navigationTitle(copy("问答", "Ask"))
