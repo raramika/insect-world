@@ -5,7 +5,7 @@
  * 顶部出现「在 App 中打开」，已装 App 的访客点一下直接跳到同一只虫（壳页地址就是
  * Universal Link）。留空则不加横幅 —— App 还没上架时加了横幅只会显示一条打不开的空条。
  */
-export const APP_STORE_ID = ''
+export const APP_STORE_ID = '6802111841'
 
 /** Smart App Banner 的 meta 标签；没有 ID 时返回 null */
 export function smartAppBannerTag(pageUrl) {
