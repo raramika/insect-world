@@ -9,6 +9,9 @@ struct InsectFieldPhoto: Codable, Identifiable, Hashable {
     let filename: String
     let caption: String?
     let createdAt: Date
+    /// 属于哪一次观察（InsectSighting.id）。旧版本存下的照片没有这个字段，解码为 nil，
+    /// 仍按物种归档，照常显示。
+    var sightingID: UUID? = nil
 }
 
 enum InsectFieldPhotoError: LocalizedError {
@@ -58,17 +61,34 @@ final class InsectFieldPhotoStore {
         photos.filter { $0.speciesID == speciesID }.sorted { $0.createdAt > $1.createdAt }
     }
 
-    func add(data: Data, speciesID: String) throws {
+    @discardableResult
+    func add(data: Data, speciesID: String, sightingID: UUID? = nil) throws -> InsectFieldPhoto {
         guard data.count <= maximumPhotoBytes else { throw InsectFieldPhotoError.tooLarge }
         let photo = InsectFieldPhoto(
             id: UUID(),
             speciesID: speciesID,
             filename: "\(UUID().uuidString).image",
             caption: nil,
-            createdAt: .now
+            createdAt: .now,
+            sightingID: sightingID
         )
         try data.write(to: url(for: photo), options: .atomic)
         photos.insert(photo, at: 0)
+        persistNow()
+        return photo
+    }
+
+    /// 某一次观察下的照片，按拍摄导入时间排列
+    func photos(forSighting sightingID: UUID) -> [InsectFieldPhoto] {
+        photos.filter { $0.sightingID == sightingID }.sorted { $0.createdAt < $1.createdAt }
+    }
+
+    /// 删除一次观察时连同它的照片一起删（文件和记录）
+    func removeAll(forSighting sightingID: UUID) {
+        let doomed = photos.filter { $0.sightingID == sightingID }
+        guard !doomed.isEmpty else { return }
+        for photo in doomed { try? FileManager.default.removeItem(at: url(for: photo)) }
+        photos.removeAll { $0.sightingID == sightingID }
         persistNow()
     }
 
@@ -84,7 +104,8 @@ final class InsectFieldPhotoStore {
             speciesID: photo.speciesID,
             filename: photo.filename,
             caption: trimmed.isEmpty ? nil : trimmed,
-            createdAt: photo.createdAt
+            createdAt: photo.createdAt,
+            sightingID: photo.sightingID
         )
         persistImmediately ? persistNow() : schedulePersist()
     }
@@ -97,7 +118,8 @@ final class InsectFieldPhotoStore {
             speciesID: photo.speciesID,
             filename: photo.filename,
             caption: caption.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : caption,
-            createdAt: photo.createdAt
+            createdAt: photo.createdAt,
+            sightingID: photo.sightingID
         )
         schedulePersist()
     }

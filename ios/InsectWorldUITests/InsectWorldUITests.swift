@@ -580,6 +580,47 @@ final class InsectWorldUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["笔记"].waitForExistence(timeout: 3))
     }
 
+    func testLoggingASightingAddsItUnderTheSpeciesAndCancelDiscards() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
+        app.launch()
+        XCTAssertTrue(app.otherElements["metal-canvas"].waitForExistence(timeout: 8))
+        navigate(to: "notes", in: app)
+
+        let place = "测试池塘边-\(Int.random(in: 1000...9999))"
+        let add = app.buttons["add-sighting"]
+        for _ in 0..<4 where !add.isHittable { app.swipeUp() }
+        XCTAssertTrue(add.waitForExistence(timeout: 3))
+
+        // 取消：什么都不留下
+        add.tap()
+        let placeField = app.textFields["sighting-place"]
+        XCTAssertTrue(placeField.waitForExistence(timeout: 3))
+        placeField.tap()
+        placeField.typeText("不该被保存")
+        app.buttons["sighting-cancel"].tap()
+        XCTAssertFalse(app.staticTexts["不该被保存"].waitForExistence(timeout: 1))
+
+        // 保存：列表里出现这条观察
+        add.tap()
+        XCTAssertTrue(placeField.waitForExistence(timeout: 3))
+        placeField.tap()
+        placeField.typeText(place)
+        app.buttons["sighting-save"].tap()
+        XCTAssertTrue(app.staticTexts[place].waitForExistence(timeout: 3))
+
+        // 再删掉，避免影响其他测试
+        app.staticTexts[place].tap()
+        let delete = app.buttons["sighting-delete"]
+        for _ in 0..<3 where !delete.isHittable { app.swipeUp() }
+        delete.tap()
+        let confirm = app.buttons["删除"].firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 3))
+        confirm.tap()
+        XCTAssertFalse(app.staticTexts[place].waitForExistence(timeout: 2))
+    }
+
     private func navigate(to destination: String, in app: XCUIApplication) {
         let compactTab = app.buttons["tab-\(destination)"]
         if compactTab.exists {

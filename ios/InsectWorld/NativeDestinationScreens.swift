@@ -24,7 +24,8 @@ struct MetalGalleryScreen: View {
     private var visibleSpecies: [MetalInsectCatalog.Species] {
         catalog.insects.filter { species in
             guard orderFilter == nil || species.order == orderFilter else { return false }
-            guard !notedOnly || model.fieldNotes.contains(species.id) else { return false }
+            // 写过笔记或记过观察都算「有笔记」
+            guard !notedOnly || model.fieldNotes.contains(species.id) || model.sightings.speciesIDs.contains(species.id) else { return false }
             guard !favoritesOnly || model.favorites.contains(species.id) else { return false }
             guard !query.isEmpty else { return true }
             return species.name.localizedStandardContains(query)
@@ -411,7 +412,7 @@ struct MetalLessonScreen: View {
     }
 }
 
-private enum PhotoImportError: Error { case invalidImage }
+enum PhotoImportError: Error { case invalidImage }
 
 struct MetalNotesScreen: View {
     @Bindable var model: AppModel
@@ -421,6 +422,7 @@ struct MetalNotesScreen: View {
     @State private var inspectedPhoto: InsectFieldPhoto?
     @State private var photoError: String?
     @State private var isConfirmingClearNote = false
+    @State private var editingSighting: InsectSighting?
 
     private var english: Bool { catalog.language == .en }
     private func copy(_ zh: String, _ en: String) -> String { AppStrings.text(zh, en) }
@@ -495,6 +497,31 @@ struct MetalNotesScreen: View {
                         ))
                             .frame(minHeight: 220)
                             .accessibilityLabel(copy("\(species.name) 的田野笔记", "Field notes for \(species.name)"))
+                    }
+                    let sightings = model.sightings.sightings(for: species.id)
+                    Section {
+                        Button {
+                            editingSighting = InsectSighting(speciesID: species.id)
+                        } label: {
+                            Label(copy("记一次观察", "Log a sighting"), systemImage: "plus.circle")
+                        }
+                        .accessibilityIdentifier("add-sighting")
+                        if sightings.isEmpty {
+                            Text(copy("每次在野外看到它，都可以单独记一笔：时间、地点、天气和照片。", "Log each time you see it in the field: when, where, the weather, and photos."))
+                                .font(.subheadline).foregroundStyle(.secondary)
+                        }
+                        ForEach(sightings) { sighting in
+                            Button { editingSighting = sighting } label: {
+                                SightingRow(
+                                    sighting: sighting,
+                                    photoCount: model.fieldPhotos.photos(forSighting: sighting.id).count,
+                                    language: catalog.language.appLanguage
+                                )
+                            }
+                            .accessibilityIdentifier("sighting-\(sighting.id.uuidString)")
+                        }
+                    } header: {
+                        Text(copy("观察记录（\(sightings.count)）", "Sightings (\(sightings.count))"))
                     }
                     Section(copy("观察照片（\(model.fieldPhotos.photos(for: species.id).count)）", "Observation photos (\(model.fieldPhotos.photos(for: species.id).count))")) {
                         PhotosPicker(selection: $selectedPhotoItem, matching: .images) {
@@ -588,20 +615,47 @@ struct MetalNotesScreen: View {
         .sheet(item: $inspectedPhoto) { photo in
             FieldPhotoViewer(photo: photo, store: model.fieldPhotos, language: catalog.language.appLanguage)
         }
+        .sheet(item: $editingSighting) { sighting in
+            SightingEditor(
+                model: model,
+                sighting: sighting,
+                speciesName: catalog.insects.first(where: { $0.id == sighting.speciesID })?.name ?? sighting.speciesID,
+                isNew: model.sightings.sighting(id: sighting.id) == nil,
+                language: catalog.language.appLanguage
+            )
+        }
         .alert(copy("照片导入失败", "Photo import failed"), isPresented: Binding(
             get: { photoError != nil }, set: { if !$0 { photoError = nil } }
         )) { Button(copy("好", "OK"), role: .cancel) { photoError = nil } } message: { Text(photoError ?? "") }
     }
 
     private func exportText(for species: MetalInsectCatalog.Species) -> String {
-        let note = model.fieldNotes.text(for: species.id)
-        return "# \(species.name)\n\n\(note.isEmpty ? copy("（暂无笔记）", "(No notes yet)") : note)\n\n— \(copy("昆虫世界 Metal 图鉴", "Insect World Metal Catalog"))"
+        let note = model.fieldNotes.text(for: species.id).trimmingCharacters(in: .whitespacesAndNewlines)
+        var text = "# \(species.name)\n\n\(note.isEmpty ? copy("（暂无笔记）", "(No notes yet)") : note)\n\n"
+        if let sightings = sightingsMarkdown(onlyFor: species.id) {
+            text += "## " + copy("观察记录", "Sightings") + "\n\n" + sightings + "\n"
+        }
+        return text + "— \(copy("昆虫世界 Metal 图鉴", "Insect World Metal Catalog"))"
     }
 
     private var exportAllText: String {
-        model.fieldNotes.exportMarkdown(nameForSpeciesID: { id in
+        var text = model.fieldNotes.exportMarkdown(nameForSpeciesID: { id in
             catalog.insects.first(where: { $0.id == id })?.name
         }, language: catalog.language)
+        if let sightings = sightingsMarkdown(onlyFor: nil) {
+            text += "\n## " + copy("观察记录", "Sightings") + "\n\n" + sightings
+        }
+        return text
+    }
+
+    /// 观察记录的 Markdown；onlyFor 给定时只导出该物种
+    private func sightingsMarkdown(onlyFor speciesID: String?) -> String? {
+        model.sightings.markdown(
+            nameForSpeciesID: { id in catalog.insects.first(where: { $0.id == id })?.name },
+            photoCount: { model.fieldPhotos.photos(forSighting: $0).count },
+            language: catalog.language.appLanguage,
+            speciesFilter: speciesID
+        )
     }
 
     private var exportLearningProfile: String {
@@ -611,12 +665,13 @@ struct MetalNotesScreen: View {
             notes: model.fieldNotes,
             progress: model.learningProgress,
             questionHistory: model.questionHistory,
-            fieldPhotos: model.fieldPhotos
+            fieldPhotos: model.fieldPhotos,
+            sightings: model.sightings
         ).markdown()
     }
 }
 
-private struct FieldPhotoThumbnail: View {
+struct FieldPhotoThumbnail: View {
     let photo: InsectFieldPhoto
     let store: InsectFieldPhotoStore
     let language: AppLanguage
@@ -675,7 +730,7 @@ private struct FieldPhotoThumbnail: View {
     }
 }
 
-private struct FieldPhotoViewer: View {
+struct FieldPhotoViewer: View {
     let photo: InsectFieldPhoto
     let store: InsectFieldPhotoStore
     let language: AppLanguage

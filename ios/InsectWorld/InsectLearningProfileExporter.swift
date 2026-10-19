@@ -9,6 +9,7 @@ struct InsectLearningProfileExporter {
     let progress: InsectLearningProgressStore
     let questionHistory: InsectQuestionHistoryStore
     let fieldPhotos: InsectFieldPhotoStore
+    var sightings: InsectSightingStore? = nil
 
     func markdown() -> String {
         let copy: (String, String) -> String = { AppStrings.text($0, $1, language: catalog.language.appLanguage) }
@@ -78,6 +79,13 @@ struct InsectLearningProfileExporter {
         lines.append("")
 
         lines += ["## " + copy("田野笔记", "Field notes"), "", notes.exportMarkdown(nameForSpeciesID: { names[$0]?.name }, language: catalog.language)]
+        if let section = sightings?.markdown(
+            nameForSpeciesID: { names[$0]?.name },
+            photoCount: { fieldPhotos.photos(forSighting: $0).count },
+            language: catalog.language.appLanguage
+        ) {
+            lines += ["## " + copy("观察记录", "Sightings"), "", section]
+        }
         return lines.joined(separator: "\n")
     }
 

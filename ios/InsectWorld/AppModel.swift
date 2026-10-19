@@ -72,6 +72,7 @@ final class AppModel {
     let dailyObservations: InsectDailyObservationStore
     let purchases: PurchaseStore
     let onlineAIConsent: OnlineAIConsentStore
+    let sightings: InsectSightingStore
 
     init(defaults: UserDefaults = .standard, purchases: PurchaseStore = PurchaseStore()) {
         self.defaults = defaults
@@ -81,6 +82,7 @@ final class AppModel {
         learningProgress = InsectLearningProgressStore(defaults: defaults)
         favorites = InsectFavoritesStore(defaults: defaults)
         fieldPhotos = InsectFieldPhotoStore(defaults: defaults)
+        sightings = InsectSightingStore(defaults: defaults)
         dailyObservations = InsectDailyObservationStore(defaults: defaults)
         onlineAIConsent = OnlineAIConsentStore(defaults: defaults)
         appearance = AppAppearance(rawValue: defaults.string(forKey: appearanceKey) ?? "") ?? .paper
