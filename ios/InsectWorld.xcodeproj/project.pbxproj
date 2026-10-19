@@ -10,6 +10,7 @@
 		0190C9EDB0F4A6A7E747B27E /* assassin-bug.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 25E6C312FCEA49D9C623A154 /* assassin-bug.iwm */; };
 		02286810AA240913F255AFAC /* InsectDailyObservationStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9586667A7BF75FD2503E70B /* InsectDailyObservationStore.swift */; };
 		030A6122E89127C948B86B59 /* robber-fly.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 086C00069F78978DA070317C /* robber-fly.iwm */; };
+		0425D073EB581907FF8D8301 /* CollectionViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = B259F75576B9E1490F215CB4 /* CollectionViews.swift */; };
 		071881827C7CCCDBB6D81747 /* ResilienceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A0BDE2A9A9C2A9645551405 /* ResilienceTests.swift */; };
 		0C39080E6CB110CADE4C6D8D /* whirligig-beetle.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 2C075C63A4BE4BF66265B4BA /* whirligig-beetle.iwm */; };
 		0D58C4203828CA5A3A5A4E40 /* catalog.es.json in Resources */ = {isa = PBXBuildFile; fileRef = D2755300EA88C00FE3555FB2 /* catalog.es.json */; };
@@ -43,6 +44,7 @@
 		47A89939D7771FE05DF0B707 /* DeepSeekQuestionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD9A95C76D23968C2AFEFF56 /* DeepSeekQuestionService.swift */; };
 		4829EBA3EE4BE8DEEB2960E3 /* stag-beetle.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 930FA47421685E94284357DE /* stag-beetle.iwm */; };
 		48F82E43325E766B684CFA76 /* catalog.ar.json in Resources */ = {isa = PBXBuildFile; fileRef = 050081C7BE049B4151D25202 /* catalog.ar.json */; };
+		4BE424D5DBC5FC902668570C /* ObservationCollection.swift in Sources */ = {isa = PBXBuildFile; fileRef = B34EE95F70B5ED8A66743E3A /* ObservationCollection.swift */; };
 		4CD5621EB4F103AB94DEDD5C /* MetalInsectRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E7C38AF51E7C7F537734996 /* MetalInsectRenderer.swift */; };
 		5098E32649F666D87EB91BD2 /* dragonfly.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 7FECF2BB2172D413C9329C5B /* dragonfly.iwm */; };
 		519960E82DD3DFF4467C3D55 /* MetalInsectViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9246F66130CE2DBECEDC3D32 /* MetalInsectViewTests.swift */; };
@@ -98,6 +100,7 @@
 		C4BAC8B3FBE9AA5EF70928A8 /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12FF690C5C21862EFA2983D5 /* AppTheme.swift */; };
 		C56836D0FF695510D1DAB249 /* MetalInsectAsset.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C3E820FE33D63E695CB9984 /* MetalInsectAsset.swift */; };
 		CA7DD632C240F84D92749341 /* damselfly.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 9E44A21AC8E695DBF2614F9F /* damselfly.iwm */; };
+		CB4C077778721EAE60CF9313 /* ObservationCollectionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7850E7C5512927616F1BDDD3 /* ObservationCollectionTests.swift */; };
 		CED35B543F6AC24D199F3BEE /* leaf-beetle.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 065ABBAF0A2CC0EAFF795CB0 /* leaf-beetle.iwm */; };
 		CEED73F9F86570BBE28AAC8A /* InsectFavoritesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EEA7F7AF62C150AF0CDF8E4 /* InsectFavoritesStore.swift */; };
 		CF03C86C46E682DDF770CA6A /* bombardier-beetle.iwm in Resources */ = {isa = PBXBuildFile; fileRef = BF55D54B5378ACEDCAE5B2CD /* bombardier-beetle.iwm */; };
@@ -208,6 +211,7 @@
 		68BB10FFB26CD4D608EB833E /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 		6E7C38AF51E7C7F537734996 /* MetalInsectRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalInsectRenderer.swift; sourceTree = "<group>"; };
 		726C353FED6EE58DE73AC807 /* water-scavenger.iwm */ = {isa = PBXFileReference; path = "water-scavenger.iwm"; sourceTree = "<group>"; };
+		7850E7C5512927616F1BDDD3 /* ObservationCollectionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ObservationCollectionTests.swift; sourceTree = "<group>"; };
 		78F59C470BC27D860F4053B7 /* ResilientStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResilientStorage.swift; sourceTree = "<group>"; };
 		79349DB5FECD3EEFF21ADCBC /* MetalAssetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalAssetTests.swift; sourceTree = "<group>"; };
 		7949EF3FE8DB60761CF330E2 /* InsectSightingStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsectSightingStore.swift; sourceTree = "<group>"; };
@@ -246,7 +250,9 @@
 		AF0EB522146383FBF27220C0 /* lacewing.iwm */ = {isa = PBXFileReference; path = lacewing.iwm; sourceTree = "<group>"; };
 		B01057CE26AF583C5982747A /* click-beetle.iwm */ = {isa = PBXFileReference; path = "click-beetle.iwm"; sourceTree = "<group>"; };
 		B04909198718F00B755287A3 /* InsectQuestionAnswerer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsectQuestionAnswerer.swift; sourceTree = "<group>"; };
+		B259F75576B9E1490F215CB4 /* CollectionViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionViews.swift; sourceTree = "<group>"; };
 		B33D026C2E73B1231DA394B3 /* OnlineAIConsentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnlineAIConsentView.swift; sourceTree = "<group>"; };
+		B34EE95F70B5ED8A66743E3A /* ObservationCollection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ObservationCollection.swift; sourceTree = "<group>"; };
 		B7E1C4CB0D8442D35A758923 /* MetalFieldNotesStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalFieldNotesStoreTests.swift; sourceTree = "<group>"; };
 		B9099CDB2D4CAB9E8F08E18E /* firefly.iwm */ = {isa = PBXFileReference; path = firefly.iwm; sourceTree = "<group>"; };
 		BB6A56BB06E88DAD585A5B84 /* MetalInsectView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalInsectView.swift; sourceTree = "<group>"; };
@@ -283,6 +289,7 @@
 				CCDEA92D232A2F7C640C1B06 /* AppStrings.swift */,
 				12FF690C5C21862EFA2983D5 /* AppTheme.swift */,
 				2B61BFE80985502956B8F236 /* AppView.swift */,
+				B259F75576B9E1490F215CB4 /* CollectionViews.swift */,
 				AD9A95C76D23968C2AFEFF56 /* DeepSeekQuestionService.swift */,
 				44CC41991F25C36879C633EC /* Info.plist */,
 				C9586667A7BF75FD2503E70B /* InsectDailyObservationStore.swift */,
@@ -306,6 +313,7 @@
 				13D650F44C33A030E7D6E911 /* MetalInsectShaders.metal */,
 				BB6A56BB06E88DAD585A5B84 /* MetalInsectView.swift */,
 				59B387F0ECD036A2B757C254 /* NativeDestinationScreens.swift */,
+				B34EE95F70B5ED8A66743E3A /* ObservationCollection.swift */,
 				143D2254443FBB875F3A6CCD /* OnlineAIConsentStore.swift */,
 				B33D026C2E73B1231DA394B3 /* OnlineAIConsentView.swift */,
 				01BF43CBD720717D50AA5620 /* PremiumEntitlements.swift */,
@@ -457,6 +465,7 @@
 				79349DB5FECD3EEFF21ADCBC /* MetalAssetTests.swift */,
 				B7E1C4CB0D8442D35A758923 /* MetalFieldNotesStoreTests.swift */,
 				9246F66130CE2DBECEDC3D32 /* MetalInsectViewTests.swift */,
+				7850E7C5512927616F1BDDD3 /* ObservationCollectionTests.swift */,
 				4A0BDE2A9A9C2A9645551405 /* ResilienceTests.swift */,
 			);
 			path = InsectWorldTests;
@@ -670,6 +679,7 @@
 				13E2CA74D1412FE40F5DD8BF /* AppStrings.swift in Sources */,
 				C4BAC8B3FBE9AA5EF70928A8 /* AppTheme.swift in Sources */,
 				7212CF4B899744481BF8A9D7 /* AppView.swift in Sources */,
+				0425D073EB581907FF8D8301 /* CollectionViews.swift in Sources */,
 				47A89939D7771FE05DF0B707 /* DeepSeekQuestionService.swift in Sources */,
 				02286810AA240913F255AFAC /* InsectDailyObservationStore.swift in Sources */,
 				CEED73F9F86570BBE28AAC8A /* InsectFavoritesStore.swift in Sources */,
@@ -690,6 +700,7 @@
 				4547C0B9C36B5E447AF5C169 /* MetalInsectShaders.metal in Sources */,
 				3672C03ED82778872EAF9A34 /* MetalInsectView.swift in Sources */,
 				D558BD1DDF42E778757D3BDA /* NativeDestinationScreens.swift in Sources */,
+				4BE424D5DBC5FC902668570C /* ObservationCollection.swift in Sources */,
 				15AD9D9477804FA6CD60CD59 /* OnlineAIConsentStore.swift in Sources */,
 				8DD1B7C3444371D1822AA9A7 /* OnlineAIConsentView.swift in Sources */,
 				D0FAF6C174C882DB58E289F9 /* PremiumEntitlements.swift in Sources */,
@@ -712,6 +723,7 @@
 				DA654961FAA8E157100AFF92 /* MetalAssetTests.swift in Sources */,
 				903A73D55831C08EACE6FA90 /* MetalFieldNotesStoreTests.swift in Sources */,
 				519960E82DD3DFF4467C3D55 /* MetalInsectViewTests.swift in Sources */,
+				CB4C077778721EAE60CF9313 /* ObservationCollectionTests.swift in Sources */,
 				071881827C7CCCDBB6D81747 /* ResilienceTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

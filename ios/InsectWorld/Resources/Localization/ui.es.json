@@ -300,5 +300,18 @@
   "删除这次观察？": "¿Eliminar este avistamiento?",
   "这次观察的记录和照片都会删除，无法撤销。": "Se eliminarán sus notas y fotos. Esta acción no se puede deshacer.",
   "新的观察": "Nuevo avistamiento",
-  "保存": "Guardar"
+  "保存": "Guardar",
+  "收集册": "Colección",
+  "已在野外见过 \\(collection.collectedCount) / \\(collection.total) 种": "Vistos en el campo: \\(collection.collectedCount) de \\(collection.total)",
+  "在笔记里记下一次观察，这只虫就会被点亮。": "Registra un avistamiento en Notas y esa especie se iluminará aquí.",
+  "视图": "Vista",
+  "时间线": "Cronología",
+  "季节日历": "Estaciones",
+  "还没有观察记录": "Aún no hay avistamientos",
+  "在笔记里为看到的虫记一次观察，就会出现在这里。": "Registra un avistamiento desde Notas y aparecerá aquí.",
+  "不分年份，把每个月见过的物种放在一起：明年同一时候该去找谁，一目了然。": "Todos los años combinados por mes, para saber qué buscar en la misma época el próximo año.",
+  "\\(ids.count) 种": "\\(ids.count) especies",
+  "、": ", ",
+  "我的观察": "Mis avistamientos",
+  "已在野外见过": "Visto en el campo"
 }

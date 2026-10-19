@@ -11,9 +11,14 @@ struct MetalGalleryScreen: View {
     @State private var notedOnly = false
     @State private var favoritesOnly = false
     @State private var orderFilter: String?
+    @State private var isShowingJournal = false
 
     private var english: Bool { catalog.language == .en }
     private func copy(_ zh: String, _ en: String) -> String { AppStrings.text(zh, en) }
+
+    private var collection: ObservationCollection {
+        ObservationCollection(sightings: model.sightings.sightings, species: catalog.insects.map { ($0.id, $0.order) })
+    }
 
     private var orderOptions: [String] {
         catalog.insects.map(\.order).reduce(into: []) { orders, order in
@@ -54,6 +59,11 @@ struct MetalGalleryScreen: View {
                 .padding(.horizontal)
                 .padding(.top, 8)
             }
+            if query.isEmpty, orderFilter == nil, !notedOnly, !favoritesOnly {
+                CollectionCard(collection: collection, language: catalog.language) { isShowingJournal = true }
+                    .padding(.horizontal)
+                    .padding(.top, 8)
+            }
             if let orderFilter {
                 HStack {
                     Label(MetalInsectPresentation.orderName(for: orderFilter, language: catalog.language), systemImage: "line.3.horizontal.decrease.circle.fill")
@@ -73,7 +83,12 @@ struct MetalGalleryScreen: View {
                             model.navigate(to: .explore)
                         }
                     } label: {
-                        SpeciesTile(species: species, language: catalog.language.appLanguage, isLocked: locked)
+                        SpeciesTile(
+                            species: species,
+                            language: catalog.language.appLanguage,
+                            isLocked: locked,
+                            isCollected: model.sightings.speciesIDs.contains(species.id)
+                        )
                     }
                     .buttonStyle(PressableButtonStyle())
                     .accessibilityIdentifier("species-\(species.id)")
@@ -83,6 +98,9 @@ struct MetalGalleryScreen: View {
             .padding()
         }
         .background(AppTheme.paper)
+        .sheet(isPresented: $isShowingJournal) {
+            ObservationJournalScreen(model: model, catalog: catalog)
+        }
         .navigationTitle(copy("图鉴", "Catalog"))
         .accessibilityIdentifier("screen-gallery")
         .searchable(text: $query, prompt: copy("搜索中文名、学名或拼音", "Search common name, scientific name, or pinyin"))
@@ -198,6 +216,7 @@ private struct SpeciesTile: View {
     let species: MetalInsectCatalog.Species
     let language: AppLanguage
     let isLocked: Bool
+    var isCollected = false
 
     private func copy(_ zh: String, _ en: String) -> String { AppStrings.text(zh, en, language: language) }
 
@@ -223,6 +242,15 @@ private struct SpeciesTile: View {
                         .background(AppTheme.bronze, in: Circle())
                         .padding(9)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                }
+                // 收集册：在野外记过观察的物种点亮
+                if isCollected {
+                    Image(systemName: "checkmark.seal.fill")
+                        .font(.title3)
+                        .foregroundStyle(AppTheme.bronze)
+                        .padding(8)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                        .accessibilityLabel(copy("已在野外见过", "Seen in the field"))
                 }
             }
             .frame(height: 102)
