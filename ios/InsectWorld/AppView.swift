@@ -6,6 +6,8 @@ struct AppView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var presentedSheet: AppSheet?
 
+    @State private var isKeyboardVisible = false
+
     private var layoutDirection: LayoutDirection {
         model.language.resolved.isRightToLeft ? .rightToLeft : .leftToRight
     }
@@ -25,7 +27,28 @@ struct AppView: View {
                 NavigationStack {
                     DestinationScreen(model: model, onAbout: { presentedSheet = .about })
                         .safeAreaInset(edge: .bottom, spacing: 0) {
-                            CompactNavigation(model: model)
+                            // 键盘弹出时收起标签栏：否则它被顶到键盘上方，压住正在写的笔记，只剩一行可见
+                            if !isKeyboardVisible {
+                                CompactNavigation(model: model)
+                            }
+                        }
+                        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+                            isKeyboardVisible = true
+                        }
+                        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+                            isKeyboardVisible = false
+                        }
+                        // 标签栏收起后得有路收起键盘，否则写笔记时被困在这一页：
+                        // 拖动页面即可收起，键盘上方也给一个「完成」
+                        .scrollDismissesKeyboard(.interactively)
+                        .toolbar {
+                            ToolbarItemGroup(placement: .keyboard) {
+                                Spacer()
+                                Button(AppStrings.text("完成", "Done")) {
+                                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                                }
+                                .accessibilityIdentifier("keyboard-done")
+                            }
                         }
                 }
             }

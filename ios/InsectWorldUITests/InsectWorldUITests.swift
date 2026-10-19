@@ -12,7 +12,8 @@ final class InsectWorldUITests: XCTestCase {
         capture(app, named: "01-3d-observation")
 
         navigate(to: "gallery", in: app)
-        XCTAssertTrue(app.navigationBars["图鉴"].waitForExistence(timeout: 3))
+        // 首屏 Metal 标本刚建好时切页偶尔超过 3 秒（全量跑时实测一次 3.04s 超时）
+        XCTAssertTrue(app.navigationBars["图鉴"].waitForExistence(timeout: 6))
         capture(app, named: "02-catalog-search")
 
         app.buttons["species-monarch-butterfly"].tap()
