@@ -85,3 +85,27 @@ describe('theme-boot.js 与 resolveTheme 的契约', () => {
     expect(tag![0], '引导脚本不能带 defer/async').not.toMatch(/\b(defer|async)\b/)
   })
 })
+
+describe('字体样式表的异步切换（CSP 不放行内联事件处理器）', () => {
+  it.each(['index.html', 'en/index.html'])('%s 不含内联 on* 事件处理器，字体 link 带 data-async-font', (file) => {
+    const html = fromRoot(file)
+    expect(html).not.toMatch(/<[a-z][^>]*\son[a-z]+\s*=/i)
+    expect(html).toMatch(/<link\s+href="https:\/\/fonts\.googleapis\.com[^>]*media="print"[^>]*data-async-font/)
+  })
+
+  it('引导脚本在 link 加载完成后把 media 切回 all', () => {
+    runBoot()
+    const link = document.createElement('link')
+    link.media = 'print'
+    link.setAttribute('data-async-font', '')
+    const other = document.createElement('link')
+    other.media = 'print'
+    document.head.append(link, other)
+    link.dispatchEvent(new Event('load'))
+    other.dispatchEvent(new Event('load'))
+    expect(link.media).toBe('all')
+    expect(other.media).toBe('print')
+    link.remove()
+    other.remove()
+  })
+})

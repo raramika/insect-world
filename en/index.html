@@ -26,7 +26,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <!--
-      字体样式表必须异步加载（media="print" 先旁路渲染，onload 再切回 all）。
+      字体样式表必须异步加载（media="print" 先旁路渲染，加载完由 /theme-boot.js 切回 all；
+      不能写 onload="..." —— CSP 不放行内联事件处理器）。
 
       原先是普通的 <link rel="stylesheet">，属于渲染阻塞资源 —— 而
       fonts.googleapis.com 在中国大陆无法访问，访客的浏览器会卡在这一行
@@ -38,7 +39,7 @@
       href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap"
       rel="stylesheet"
       media="print"
-      onload="this.media='all'"
+      data-async-font
     />
     <noscript>
       <link
