@@ -111,7 +111,7 @@ final class InsectWorldUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["帝王蝶"].exists)
     }
 
-    func testOfflineQuestionDoesNotAdvertiseUnavailableAIPro() {
+    func testOfflineAnswerOffersAIProWhenNotSubscribed() {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
@@ -123,10 +123,11 @@ final class InsectWorldUITests: XCTestCase {
         XCTAssertTrue(suggestion.waitForExistence(timeout: 3))
         suggestion.tap()
         XCTAssertTrue(app.descendants(matching: .any)["ask-offline-fallback"].waitForExistence(timeout: 5))
-        XCTAssertFalse(app.buttons["ask-show-ai-paywall"].exists)
+        // 未订阅：照常给离线回答，并在下方提供 AI Pro 入口（自 1.1 起开放）
+        XCTAssertTrue(app.buttons["ask-show-ai-paywall"].waitForExistence(timeout: 3))
     }
 
-    func testCatalogPaywallShowsOnlySubmittedLifetimeProduct() {
+    func testPaywallOffersLifetimeCatalogAndAIProSubscriptions() {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
@@ -140,11 +141,18 @@ final class InsectWorldUITests: XCTestCase {
 
         XCTAssertTrue(app.navigationBars["Insect World Membership"].waitForExistence(timeout: 3))
         XCTAssertTrue(app.buttons["purchase-com.xinghebit.insectworld.catalog.lifetime"].waitForExistence(timeout: 5))
-        XCTAssertFalse(app.segmentedControls["purchase-category-picker"].exists)
-        XCTAssertFalse(app.buttons["purchase-com.xinghebit.insectworld.ai.monthly"].exists)
-        XCTAssertFalse(app.buttons["purchase-com.xinghebit.insectworld.ai.yearly"].exists)
         XCTAssertTrue(app.staticTexts["purchase-one-time-disclosure"].waitForExistence(timeout: 2))
-        XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "auto-renewable")).firstMatch.exists)
+        XCTAssertFalse(app.buttons["purchase-com.xinghebit.insectworld.ai.monthly"].exists, "catalog tab lists only the lifetime unlock")
+
+        // AI Pro：两档自动续订、续订说明，以及审核要求的隐私政策与服务条款链接
+        let picker = app.segmentedControls["purchase-category-picker"]
+        XCTAssertTrue(picker.waitForExistence(timeout: 2))
+        picker.buttons["AI Pro"].tap()
+        XCTAssertTrue(app.buttons["purchase-com.xinghebit.insectworld.ai.monthly"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["purchase-com.xinghebit.insectworld.ai.yearly"].exists)
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "auto-renewable")).firstMatch.exists)
+        XCTAssertTrue(app.descendants(matching: .any)["purchase-privacy-policy"].exists)
+        XCTAssertTrue(app.descendants(matching: .any)["purchase-terms-of-use"].exists)
     }
 
     func testEnglishSystemLanguageLoadsEnglishCatalogAndQuestionSuggestions() {
@@ -300,7 +308,9 @@ final class InsectWorldUITests: XCTestCase {
         navigate(to: "gallery", in: app)
         let honeyBee = app.buttons["species-honeybee"]
         XCTAssertTrue(honeyBee.waitForExistence(timeout: 3))
+        scrollAboveTabBar(honeyBee, in: app)
         honeyBee.tap()
+        XCTAssertTrue(app.otherElements["metal-canvas"].waitForExistence(timeout: 5))
         app.swipeUp()
         app.swipeUp()
         app.swipeUp()
@@ -619,6 +629,47 @@ final class InsectWorldUITests: XCTestCase {
         XCTAssertTrue(confirm.waitForExistence(timeout: 3))
         confirm.tap()
         XCTAssertFalse(app.staticTexts[place].waitForExistence(timeout: 2))
+    }
+
+    func testFieldKeyNarrowsDownToALadybird() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
+        app.launch()
+        XCTAssertTrue(app.otherElements["metal-canvas"].waitForExistence(timeout: 8))
+        navigate(to: "gallery", in: app)
+        let entry = app.buttons["open-field-key"]
+        XCTAssertTrue(entry.waitForExistence(timeout: 3))
+        entry.tap()
+
+        // 按七星瓢虫作答：每一步回答当前题目里属于瓢虫的那个选项，跳过拿不准的
+        let ladybird: [String: String] = [
+            "wings": "hard", "size": "tiny", "antenna": "clubbed", "mouth": "chewing", "special": "warning",
+        ]
+        XCTAssertTrue(app.staticTexts["key-question"].waitForExistence(timeout: 3))
+        for _ in 0..<6 {
+            guard app.staticTexts["key-question"].exists else { break }
+            let answered = ladybird.values.contains { value in
+                let option = app.buttons["key-option-\(value)"]
+                guard option.exists else { return false }
+                option.tap()
+                return true
+            }
+            if !answered { app.buttons["key-skip"].tap() }
+        }
+        XCTAssertTrue(app.buttons["key-candidate-ladybird"].waitForExistence(timeout: 3))
+        XCTAssertFalse(app.staticTexts["key-question"].exists, "the key should have finished")
+    }
+
+    /// 图鉴顶部有收集册与检索表卡片，网格落在首屏之下。整页 swipeUp 一次滚太多，卡片常停在
+    /// 悬浮标签栏下面：isHittable 仍为真，点下去却落在标签栏上。每次小幅拖动，直到它完整露出。
+    private func scrollAboveTabBar(_ element: XCUIElement, in app: XCUIApplication) {
+        let tabBarTop = app.buttons["tab-gallery"].exists ? app.buttons["tab-gallery"].frame.minY - 8 : app.frame.maxY
+        for _ in 0..<12 where element.frame.maxY > tabBarTop || element.frame.minY < 120 {
+            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
+            let distance: CGFloat = element.frame.maxY > tabBarTop ? -220 : 220
+            start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: distance)))
+        }
     }
 
     private func navigate(to destination: String, in app: XCUIApplication) {

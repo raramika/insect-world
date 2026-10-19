@@ -26,6 +26,16 @@ if grep -q 'static let aiSubscriptionsEnabled = false' "$release_features"; then
     echo "Disabled AI Pro release still contains AI Pro review material" >&2
     exit 1
   fi
+else
+  # AI Pro is on: the store copy, privacy manifest and StoreKit config must say so too.
+  grep -q 'auto-renew' "$metadata" || { echo "AI Pro is enabled but metadata lacks auto-renewal terms" >&2; exit 1; }
+  manifest="$ROOT_DIR/ios/InsectWorld/Resources/PrivacyInfo.xcprivacy"
+  for type in NSPrivacyCollectedDataTypeOtherUserContent NSPrivacyCollectedDataTypePurchaseHistory; do
+    grep -q "$type" "$manifest" || { echo "AI Pro is enabled but PrivacyInfo.xcprivacy does not declare $type" >&2; exit 1; }
+  done
+  for product in com.xinghebit.insectworld.ai.monthly com.xinghebit.insectworld.ai.yearly; do
+    grep -q "$product" "$ROOT_DIR/ios/InsectWorld/InsectWorld.storekit" || { echo "StoreKit config is missing $product" >&2; exit 1; }
+  done
 fi
 
 if [[ -n "$ARCHIVE_PATH" ]]; then

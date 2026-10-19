@@ -1,9 +1,10 @@
 import Foundation
 
 enum InsectWorldReleaseFeatures {
-    /// AI Pro remains implemented, but is not offered in the initial App Store release.
-    /// Enable only after physical-device Sandbox purchase verification is complete.
-    static let aiSubscriptionsEnabled = false
+    /// AI Pro（DeepSeek 在线讲解的月/年自动续订订阅）自 1.1 起开放。
+    /// 提交前必须完成：App Store Connect 里两档订阅商品与本版本一起提交审核、服务器配好
+    /// Apple 根证书与 APP_APPLE_ID（ops/insect-world-ai/DEPLOYMENT.md）、真机 Sandbox 购买验证。
+    static let aiSubscriptionsEnabled = true
 }
 
 enum InsectWorldProductID {

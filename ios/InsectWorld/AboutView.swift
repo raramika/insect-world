@@ -123,6 +123,7 @@ private struct PrivacyPolicyView: View {
                 Section(copy("在线 AI 讲解", "Online AI explanations")) {
                     Label(copy("仅当你在“问答”中提交以自动匹配或你选择的内置物种为依据的问题时，问题文本、App 语言和该物种的内置图鉴资料会发送到发布者服务器，再由 DeepSeek V4 Flash 生成讲解。", "Only when you submit an Ask question grounded in an automatically matched or user-selected bundled species are the question text, app language, and that species' bundled catalog record sent to the publisher's server and then to DeepSeek V4 Flash."), systemImage: "sparkles")
                     Label(copy("收藏、学习进度、问答历史、田野笔记和观察照片不会随请求发送；在线服务不可用时自动显示本地回答。", "Favorites, learning progress, question history, field notes, and observation photos are not included. A local answer is shown automatically when the online service is unavailable."), systemImage: "lock.shield")
+                    Label(copy("为确认 AI Pro 订阅有效，Apple 签名的交易凭证会发送到发布者服务器校验；服务器只保存其哈希值用于用量配额，不用于识别或追踪你。", "To confirm your AI Pro subscription, the Apple-signed transaction is sent to the publisher’s server for verification; the server keeps only a hash of it for usage limits and does not use it to identify or track you."), systemImage: "checkmark.shield")
                     if model.onlineAIConsent.hasConsented {
                         Button(role: .destructive) {
                             model.onlineAIConsent.withdraw()

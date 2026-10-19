@@ -33,7 +33,7 @@
     "verify:ai-catalog": "node scripts/export-ai-catalog.mjs --check",
     "verify:metal-assets": "node scripts/validate-metal-assets.mjs",
     "ios:test:unit": "bash scripts/ios-test.sh InsectWorldTests",
-    "ios:test:paywall": "bash scripts/ios-test.sh InsectWorldUITests/InsectWorldUITests/testCatalogPaywallShowsOnlySubmittedLifetimeProduct",
+    "ios:test:paywall": "bash scripts/ios-test.sh InsectWorldUITests/InsectWorldUITests/testPaywallOffersLifetimeCatalogAndAIProSubscriptions",
     "ios:release-preflight": "bash scripts/validate-ios-release.sh",
     "ios:archive": "bash scripts/archive-ios-release.sh",
     "deploy": "bash scripts/deploy.sh",
@@ -63,7 +63,8 @@
     "typescript": "^7.0.2",
     "vite": "^8.3.4",
     "vite-node": "^6.0.0",
-    "vitest": "^5.0.5"
+    "vitest": "^5.0.5",
+    "wrangler": "^4.151.2"
   },
   "homepage": "https://insect-world.xinghebit.com"
 }

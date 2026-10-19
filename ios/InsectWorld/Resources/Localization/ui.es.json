@@ -378,5 +378,6 @@
   "还可能是": "Aún posibles",
   "点一下在 3D 观察台里对照细节。检索只覆盖本图鉴收录的 63 种。": "Toca uno para comparar detalles en 3D. La clave solo cubre las 63 especies de este catálogo.",
   "这是什么虫？": "¿Qué insecto es?",
-  "回答几个看得见的问题，从 63 种里找出它": "Responde unas preguntas sobre lo que ves para acotar entre las 63 especies"
+  "回答几个看得见的问题，从 63 种里找出它": "Responde unas preguntas sobre lo que ves para acotar entre las 63 especies",
+  "为确认 AI Pro 订阅有效，Apple 签名的交易凭证会发送到发布者服务器校验；服务器只保存其哈希值用于用量配额，不用于识别或追踪你。": "Para confirmar tu suscripción AI Pro, la transacción firmada por Apple se envía al servidor del editor para verificarla; el servidor solo guarda un hash para los límites de uso y no lo usa para identificarte ni rastrearte."
 }

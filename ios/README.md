@@ -20,5 +20,5 @@ cd .. && npm run ios:release-preflight
 
 - 在 Apple Developer 账户中为 `com.xinghebit.insectworld` 配置发布团队和 Distribution 证书；仓库不保存证书或私钥，`project.yml` 中的团队 ID 仍需按发布者账号核对。
 - 使用真机完成 Metal 性能、暗色模式、照片选择与分享验证；模拟器不能替代该项。
-- 在 App Store Connect 填写真实、公开可访问的隐私政策 URL 与支持 URL；当前 Build 3 不提供在线问答，因此 App Privacy 必须与“本地内容和照片留在设备上”的实际行为一致。未来重新启用在线问答时，再按实际处理方式披露“用户内容/其他用户内容（App 功能、未用于追踪）”。
+- 在 App Store Connect 填写真实、公开可访问的隐私政策 URL 与支持 URL；自 1.1.0 (4) 起开放 AI Pro 在线讲解（`InsectWorldReleaseFeatures.aiSubscriptionsEnabled = true`），App Privacy 须按 `AppStore/metadata.md` 末尾的说明申报“其他用户内容”和“购买记录”（均为 App 功能、未关联身份、未用于追踪），与 `PrivacyInfo.xcprivacy` 保持一致。提交前须完成两档订阅商品配置、服务器部署与真机 Sandbox 验证。
 - 上传前检查最终图标、截图、年龄分级、版权/内容授权和审核备注。iNaturalist 只在用户主动点按后于浏览器打开，不能表述为 App 内托管照片。
