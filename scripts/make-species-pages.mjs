@@ -17,8 +17,9 @@
  * 若换了旧 Node 跑不动，报错信息会指向这里：升级 Node 或改用
  * `node --experimental-strip-types`。
  */
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
+import { smartAppBannerTag } from './app-store.mjs'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -105,6 +106,14 @@ for (const t of Object.values(templates)) {
 
 // ---------- 生成壳页 ----------
 
+/** 有 App Store ID 时在 </head> 前插入 Smart App Banner（见 scripts/app-store.mjs） */
+function withSmartAppBanner(html, pageUrl) {
+  const tag = smartAppBannerTag(pageUrl)
+  if (!tag) return html
+  assert(!html.includes('apple-itunes-app'), '模板里已经有 apple-itunes-app，别重复插入')
+  return replaceOnce(html, /\s*<\/head>/, `\n    ${tag}\n  </head>`, 'smart app banner')
+}
+
 /** og:image：有逐物种分享卡就用它（中英共用一套），没有回落到全站卡 */
 function ogImageFor(id, locale) {
   if (existsSync(path.join(ROOT, 'public/og/species', `${id}.png`)))
@@ -177,6 +186,8 @@ function buildPage(locale, insect) {
     'og:image',
   )
 
+  html = withSmartAppBanner(html, self)
+
   const dir =
     locale === 'zh' ? path.join(DIST, 's', insect.id) : path.join(DIST, 'en/s', insect.id)
   mkdirSync(dir, { recursive: true })
@@ -244,7 +255,10 @@ for (const { from, to, canonical } of appHomes) {
     readFileSync(src, 'utf8').includes(`<link rel="canonical" href="${canonical}" />`),
     `${from} 的 canonical 应为 ${canonical}`,
   )
-  copyFileSync(src, path.join(DIST, to))
+  writeFileSync(path.join(DIST, to), withSmartAppBanner(readFileSync(src, 'utf8'), canonical))
+}
+if (!smartAppBannerTag(SITE)) {
+  console.log('ℹ scripts/app-store.mjs 未填 APP_STORE_ID：本次构建不加 Smart App Banner')
 }
 
 const speciesOg = ZH.filter(({ id }) =>
