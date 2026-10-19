@@ -12,6 +12,7 @@ struct MetalGalleryScreen: View {
     @State private var favoritesOnly = false
     @State private var orderFilter: String?
     @State private var isShowingJournal = false
+    @State private var isShowingKey = false
 
     private var english: Bool { catalog.language == .en }
     private func copy(_ zh: String, _ en: String) -> String { AppStrings.text(zh, en) }
@@ -63,6 +64,26 @@ struct MetalGalleryScreen: View {
                 CollectionCard(collection: collection, language: catalog.language) { isShowingJournal = true }
                     .padding(.horizontal)
                     .padding(.top, 8)
+                Button { isShowingKey = true } label: {
+                    HStack(spacing: 12) {
+                        Image(systemName: "questionmark.circle.fill")
+                            .font(.title2)
+                            .foregroundStyle(AppTheme.bronze)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(copy("这是什么虫？", "What insect is this?"))
+                                .font(AppTheme.display(.headline)).foregroundStyle(AppTheme.ink)
+                            Text(copy("回答几个看得见的问题，从 63 种里找出它", "Answer a few questions about what you see to narrow down the 63 species"))
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                    }
+                    .padding(16)
+                    .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                }
+                .buttonStyle(PressableButtonStyle())
+                .accessibilityIdentifier("open-field-key")
+                .padding(.horizontal)
             }
             if let orderFilter {
                 HStack {
@@ -100,6 +121,9 @@ struct MetalGalleryScreen: View {
         .background(AppTheme.paper)
         .sheet(isPresented: $isShowingJournal) {
             ObservationJournalScreen(model: model, catalog: catalog)
+        }
+        .sheet(isPresented: $isShowingKey) {
+            FieldKeyScreen(model: model, catalog: catalog)
         }
         .navigationTitle(copy("图鉴", "Catalog"))
         .accessibilityIdentifier("screen-gallery")
