@@ -112,12 +112,22 @@ enum AppStrings {
         // key (for example, "未找到 \\(query)"). At runtime the expression has
         // already been resolved, so match its surrounding text and reinsert the
         // captured values into the translated template.
+        // 取字面文字最长的那个模板：宽泛的 "\\(n) 种" 也能匹配 "已在野外见过 0 / 63 种"，
+        // 字典遍历顺序又不固定，先匹配先赢时会把中文前半截原样留在日文界面里。
+        var best: (literalLength: Int, text: String)?
         for (template, value) in dictionary.merging(bundleDictionary, uniquingKeysWith: { current, _ in current }) where template.contains("\\(") {
-            if let resolved = resolveInterpolation(template: template, translation: value, runtime: zh) {
-                return resolved
+            guard let resolved = resolveInterpolation(template: template, translation: value, runtime: zh) else { continue }
+            let literalLength = literalCharacterCount(template)
+            if best == nil || literalLength > best!.literalLength {
+                best = (literalLength, resolved)
             }
         }
-        return nil
+        return best?.text
+    }
+
+    /// 模板里除插值占位符以外的字符数，用来衡量模板有多具体。
+    static func literalCharacterCount(_ template: String) -> Int {
+        template.replacingOccurrences(of: #"\\\([^)]*\)"#, with: "", options: .regularExpression).count
     }
 
     private static func resolveInterpolation(template: String, translation: String, runtime: String) -> String? {
@@ -187,7 +197,7 @@ enum AppStrings {
             "观察室": "観察室", "随机发现": "ランダム発見", "关于昆虫世界": "昆虫ワールドについて", "关于": "このアプリについて",
             "博物馆之夜": "博物館ナイト", "纸感图鉴": "ペーパー図鑑", "三维标本": "3D標本", "标本操作": "標本操作",
             "收藏标本": "標本をお気に入りに追加", "取消收藏": "お気に入りを解除", "问虫": "昆虫に聞く", "分享": "共有",
-            "图鉴资源不可用": "図鑑の資料を利用できません", "搜索中文名、学名或拼音": "名前・学名・ピンインを検索",
+            "图鉴资源不可用": "図鑑の資料を利用できません", "搜索中文名、学名或拼音": "和名・学名で検索",
             "按目筛选": "目で絞り込む", "全部": "すべて", "仅看收藏标本": "お気に入りのみ", "仅看有笔记的标本": "ノート付きのみ",
             "沉浸式讲解": "没入型レッスン", "逐步观察": "ステップ観察", "快速测验": "クイッククイズ",
             "田野笔记": "フィールドノート", "学习足迹": "学習の記録", "添加观察照片": "観察写真を追加", "问虫 AI": "昆虫AI質問",
@@ -201,7 +211,7 @@ enum AppStrings {
             "观察室": "관찰실", "随机发现": "무작위 발견", "关于昆虫世界": "곤충 세계 정보", "关于": "정보",
             "博物馆之夜": "박물관의 밤", "纸感图鉴": "종이 도감", "三维标本": "3D 표본", "标本操作": "표본 도구",
             "收藏标本": "표본 즐겨찾기", "取消收藏": "즐겨찾기 해제", "问虫": "곤충에게 묻기", "分享": "공유",
-            "图鉴资源不可用": "도감 자료를 사용할 수 없습니다", "搜索中文名、学名或拼音": "이름, 학명 또는 병음 검색",
+            "图鉴资源不可用": "도감 자료를 사용할 수 없습니다", "搜索中文名、学名或拼音": "이름 또는 학명으로 검색",
             "按目筛选": "목으로 필터", "全部": "전체", "仅看收藏标本": "즐겨찾기만", "仅看有笔记的标本": "노트만",
             "沉浸式讲解": "몰입형 학습", "逐步观察": "단계별 관찰", "快速测验": "빠른 퀴즈",
             "田野笔记": "필드 노트", "学习足迹": "학습 기록", "添加观察照片": "관찰 사진 추가", "问虫 AI": "곤충 AI 질문",
@@ -215,7 +225,7 @@ enum AppStrings {
             "观察室": "Sala de observación", "随机发现": "Descubrimiento aleatorio", "关于昆虫世界": "Acerca de Mundo de Insectos", "关于": "Acerca de",
             "博物馆之夜": "Noche de museo", "纸感图鉴": "Catálogo en papel", "三维标本": "Espécimen 3D", "标本操作": "Herramientas del espécimen",
             "收藏标本": "Guardar espécimen", "取消收藏": "Quitar de guardados", "问虫": "Preguntar al insecto", "分享": "Compartir",
-            "图鉴资源不可用": "Los recursos del catálogo no están disponibles", "搜索中文名、学名或拼音": "Buscar nombre, nombre científico o pinyin",
+            "图鉴资源不可用": "Los recursos del catálogo no están disponibles", "搜索中文名、学名或拼音": "Buscar por nombre común o científico",
             "按目筛选": "Filtrar por orden", "全部": "Todos", "仅看收藏标本": "Solo guardados", "仅看有笔记的标本": "Solo con notas",
             "沉浸式讲解": "LECCIÓN INMERSIVA", "逐步观察": "Observación paso a paso", "快速测验": "Cuestionario rápido",
             "田野笔记": "Notas de campo", "学习足迹": "Progreso de aprendizaje", "添加观察照片": "Añadir foto de observación", "问虫 AI": "Preguntar a IA",

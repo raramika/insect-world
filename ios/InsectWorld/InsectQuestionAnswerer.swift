@@ -89,7 +89,7 @@ struct InsectQuestionAnswerer {
         }
         if includes(normalized, catalog.language == .en ? ["where", "range", "habitat", "live", "winter"] : ["哪里", "分布", "栖息", "住", "越冬"]) {
             let habitat = guide.map { "\($0.habitat.title)\(separator)\($0.habitat.body)" } ?? ""
-            return ("\(species.range)\(fullStop)\(habitat)", catalog.language == .en ? ["Range", "Habitat and ecology"] : ["分布范围", "栖境与生态"])
+            return (sentences(species.range, habitat, fullStop: fullStop), catalog.language == .en ? ["Range", "Habitat and ecology"] : ["分布范围", "栖境与生态"])
         }
         if includes(normalized, catalog.language == .en ? ["migrat", "navigat", "flight", "fly"] : ["迁徙", "导航", "飞", "飞行"]) {
             let navigation = species.facts.first(where: { catalog.language == .en ? $0.key.localizedCaseInsensitiveContains("navigation") || $0.key.localizedCaseInsensitiveContains("flight") : $0.key.contains("导航") || $0.key.contains("飞") })?.value
@@ -111,6 +111,14 @@ struct InsectQuestionAnswerer {
             return (text, [catalog.language == .en ? "Life cycle" : "生命周期"])
         }
         return ("\(species.summary) \(species.ecology)", catalog.language == .en ? ["Overview", "Ecological role"] : ["概览", "生态角色"])
+    }
+
+    /// 两句拼接：前一句已有句末标点就不再补；英文句号后补空格，避免 "Peninsula.From"。
+    private func sentences(_ first: String, _ second: String, fullStop: String) -> String {
+        guard !second.isEmpty else { return first }
+        let ended = first.last.map { ".。!！?？".contains($0) } ?? true
+        let joiner = catalog.language == .en ? (ended ? " " : "\(fullStop) ") : (ended ? "" : fullStop)
+        return first + joiner + second
     }
 
     private func includes(_ text: String, _ terms: [String]) -> Bool {

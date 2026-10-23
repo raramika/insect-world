@@ -4,13 +4,16 @@ import SwiftUI
 struct FieldKeyScreen: View {
     @Bindable var model: AppModel
     let catalog: MetalInsectCatalog
-    @Environment(\.dismiss) private var dismiss
-    @State private var key: FieldKey
+    /// 作答进度在 model.fieldKey 里：iPhone Duo 折叠/展开重建视图树后，重新弹出的检索表接着答。
+    /// 关闭（完成、选中结果）时置 nil，下次打开从头开始。
+    private var key: FieldKey {
+        get { model.fieldKey ?? FieldKey(speciesIDs: catalog.insects.map(\.id)) }
+        nonmutating set { model.fieldKey = newValue }
+    }
 
     init(model: AppModel, catalog: MetalInsectCatalog) {
         self.model = model
         self.catalog = catalog
-        _key = State(initialValue: FieldKey(speciesIDs: catalog.insects.map(\.id)))
     }
 
     private var language: AppLanguage { catalog.language.appLanguage }
@@ -111,14 +114,15 @@ struct FieldKeyScreen: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(copy("完成", "Done")) { dismiss() }
+                    Button(copy("完成", "Done")) { model.closeFieldKey() }
+                        .accessibilityIdentifier("key-done")
                 }
             }
         }
     }
 
     private func open(_ species: MetalInsectCatalog.Species) {
-        dismiss()
+        model.closeFieldKey()
         // 付费标本会在 selectSpecies 里弹出付费墙；先关掉检索表，免得两个 sheet 打架
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
             if model.selectSpecies(id: species.id, name: species.name) {

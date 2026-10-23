@@ -144,6 +144,28 @@ final class AppModelTests: XCTestCase {
         )
     }
 
+    /// 宽泛模板（如 "\\(n) 种"）也能匹配更长的句子，必须选最具体的模板，否则中文前半截会留在译文里。
+    func testInterpolationPrefersTheMostSpecificTemplate() {
+        let original = AppStrings.language
+        defer { AppStrings.setLanguage(original) }
+        let seen = 0, total = 63
+
+        AppStrings.setLanguage(.ja)
+        XCTAssertEqual(AppStrings.text("已在野外见过 \(seen) / \(total) 种", "Seen in the field: \(seen) of \(total)"), "野外で見た種：0 / 63")
+        AppStrings.setLanguage(.es)
+        XCTAssertEqual(AppStrings.text("已在野外见过 \(seen) / \(total) 种", "Seen in the field: \(seen) of \(total)"), "Vistos en el campo: 0 de 63")
+        XCTAssertGreaterThan(AppStrings.literalCharacterCount("已在野外见过 \\(a) / \\(b) 种"), AppStrings.literalCharacterCount("\\(n) 种"))
+    }
+
+    func testEnglishRangeAnswerSeparatesSentences() throws {
+        let original = AppStrings.language
+        defer { AppStrings.setLanguage(original) }
+        AppStrings.setLanguage(.en)
+        let catalog = MetalInsectCatalog.load(bundle: Bundle(for: AppModel.self))
+        let answer = try XCTUnwrap(InsectQuestionAnswerer(catalog: catalog).answer(to: "Where does the monarch butterfly live?"))
+        XCTAssertNil(answer.text.range(of: #"[a-z]\.[A-Z]"#, options: .regularExpression), answer.text)
+    }
+
     func testQuestionAnswererCitesBundledMonarchMigrationFacts() {
         let catalog = MetalInsectCatalog.load(bundle: Bundle(for: AppModel.self))
         let answer = InsectQuestionAnswerer(catalog: catalog).answer(to: "帝王蝶迁徙到哪里？")
@@ -288,16 +310,18 @@ final class AppModelTests: XCTestCase {
         XCTAssertNil(model.takeLessonReviewQuestionID(for: "monarch-butterfly"))
     }
 
-    func testUnansweredQuestionCanMoveToTheCatalogSearchOnce() {
+    func testUnansweredQuestionMovesToTheCatalogSearchAndClearsOtherFilters() {
         let suite = "AppModelCatalogSearchTests.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suite)!
         defer { defaults.removePersistentDomain(forName: suite) }
         let model = AppModel(defaults: defaults)
+        model.catalogFilter.favoritesOnly = true
+        model.catalogFilter.order = "coleoptera"
 
         model.searchCatalog(for: "  unknown beetle  ")
 
         XCTAssertEqual(model.destination, .gallery)
-        XCTAssertEqual(model.takeCatalogSearchDraft(), "unknown beetle")
-        XCTAssertNil(model.takeCatalogSearchDraft())
+        XCTAssertEqual(model.catalogFilter, CatalogFilter(query: "unknown beetle"))
+        XCTAssertTrue(model.catalogFilter.isFiltering)
     }
 }

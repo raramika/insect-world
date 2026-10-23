@@ -97,6 +97,16 @@ insects,3D catalog,natural history,biology,education,beetles,butterflies,field n
 - New AI Pro subscription for online explanations grounded in the bundled catalog.
 - Fixes and improvements for note editing, Arabic layout, photo performance, VoiceOver and translations.
 
+## 欧美日商店页（en-US、en-GB、ja、de-DE、fr-FR、es-ES）
+
+逐字段文案与内购本地化见 `localizations.json`，以它为准（上面的 English (U.S.) 是旧版，保留作对照）。改完运行 `node scripts/check-appstore-metadata.mjs` 校验长度与关键词。
+
+- 德语、法语商店页对应的 App 界面是英语，描述里已写明，避免差评“不是德语/法语”。
+- 截图：英、日、西各用本语言界面截图（`LocalizedStoreScreenshotsUITests`，`TEST_RUNNER_SCREENSHOT_LANGUAGE=en|ja|es`）；en-GB、de-DE、fr-FR 用英语截图。
+- 内购与订阅的显示名称、描述也要按语言补齐，否则付费墙在这些语言里回退成主语言。
+- 欧盟上架需在 App Store Connect 完成数字服务法（DSA）交易者身份声明，否则欧盟商店不展示。
+- 价格：订阅建议按地区定价（日本按日元整数价位，欧元区含增值税），不要只用美元自动换算。
+
 ## Review notes
 
 - No login or account creation is required.

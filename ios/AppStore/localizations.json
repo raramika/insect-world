@@ -1,0 +1,135 @@
+{
+  "version": "1.1.0",
+  "note": "App Store Connect 欧美日商店页文案。逐字段粘贴到 App Store Connect → 版本 → 对应语言。改完运行 node scripts/check-appstore-metadata.mjs 校验长度与关键词。德语、法语商店页对应的 App 界面为英语。",
+  "locales": {
+    "en-US": {
+      "name": "Insect World: 3D Bug Guide",
+      "subtitle": "Explore & identify 63 insects",
+      "keywords": "entomology,beetle,butterfly,bee,ladybug,dragonfly,nature,science,biology,specimen,journal,kids,field",
+      "promotionalText": "New: answer a few simple questions to name the insect in front of you, then log every sighting with the date, place, weather and photos.",
+      "description": "Hold a museum's insect drawer in your hand. Insect World is an interactive 3D field guide to 63 insects, from the Hercules beetle and monarch butterfly to the honey bee, praying mantis and firefly.\n\nEXPLORE IN 3D\n• Rotate and zoom real-time 3D specimens built for iPhone and iPad.\n• Tap the markers to study horns, wings, antennae, compound eyes and mouthparts.\n• Cut-away and layered views show what is under the shell.\n• On iPad, compare two specimens side by side with a synced camera.\n\nIDENTIFY WHAT YOU FOUND\n• \"What insect is this?\" asks about things you can see — wings, size, antennae, mouth — and narrows the 63 species down in a few taps.\n• Skip any question you're not sure about. It works completely offline.\n\nKEEP A FIELD JOURNAL\n• Log each sighting with the date, place, weather and your own photos.\n• Your collection book lights up every species you have seen in the wild.\n• A timeline and seasonal calendar show what to look for next year.\n\nLEARN AS YOU GO\n• Short guided lessons and quizzes for every specimen, with progress that remembers what you missed.\n• Clear facts on size, diet, habitat, range and conservation status.\n• Great for curious kids, homeschool nature study, science class and amateur naturalists.\n\nPRIVATE BY DESIGN\n• No account, no ads, no analytics or tracking SDKs.\n• Notes, sightings and photos stay on your device.\n• The catalog and offline Q&A work without a connection.\n\nFULL CATALOG AND AI PRO\nA selection of specimens is free. Full Catalog · Lifetime is a one-time purchase that unlocks every specimen, lesson and quiz.\nAI Pro (monthly or yearly auto-renewing subscription) adds online explanations grounded in the built-in catalog. Only your question, the app language and that species' catalog entry are sent — to the developer's server and the DeepSeek model — and only after you agree the first time. Payment is charged to your Apple Account. Subscriptions renew automatically unless cancelled at least 24 hours before the end of the current period; manage or cancel them in your Apple Account settings.\n\nInsect World is for learning and curiosity. It is not a substitute for professional identification, medical or pest-control advice.\n\nPrivacy Policy: https://insect-world.xinghebit.com/privacy/\nTerms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/",
+      "whatsNew": "• New \"What insect is this?\" key: answer a few questions you can check by eye to identify the insect, fully offline.\n• New sighting log: record the date, place, weather and photos for every observation.\n• New collection book, sightings timeline and seasonal calendar.\n• New AI Pro subscription for online explanations grounded in the built-in catalog.\n• Better layouts on large and foldable screens, plus fixes for notes, photos and VoiceOver."
+    },
+    "en-GB": {
+      "name": "Insect World: 3D Field Guide",
+      "subtitle": "Explore & identify 63 insects",
+      "keywords": "entomology,beetle,butterfly,bee,ladybird,minibeast,dragonfly,nature,science,biology,bug,journal",
+      "promotionalText": "New: answer a few simple questions to name the insect in front of you, then log every sighting with the date, place, weather and photos.",
+      "description": "Hold a museum's insect drawer in your hand. Insect World is an interactive 3D field guide to 63 insects, from the stag beetle and seven-spot ladybird to the honey bee, praying mantis and firefly.\n\nEXPLORE IN 3D\n• Rotate and zoom real-time 3D specimens built for iPhone and iPad.\n• Tap the markers to study horns, wings, antennae, compound eyes and mouthparts.\n• Cut-away and layered views show what is under the shell.\n• On iPad, compare two specimens side by side with a synced camera.\n\nIDENTIFY WHAT YOU FOUND\n• \"What insect is this?\" asks about things you can see — wings, size, antennae, mouth — and narrows the 63 species down in a few taps.\n• Skip any question you're not sure about. It works completely offline.\n\nKEEP A FIELD JOURNAL\n• Log each sighting with the date, place, weather and your own photos.\n• Your collection book lights up every species you have seen in the wild.\n• A timeline and seasonal calendar show what to look for next year.\n\nLEARN AS YOU GO\n• Short guided lessons and quizzes for every specimen, with progress that remembers what you missed.\n• Clear facts on size, diet, habitat, range and conservation status.\n• Great for curious children, home education, science lessons and amateur naturalists.\n\nPRIVATE BY DESIGN\n• No account, no adverts, no analytics or tracking SDKs.\n• Notes, sightings and photos stay on your device.\n• The catalogue and offline Q&A work without a connection.\n\nFULL CATALOGUE AND AI PRO\nA selection of specimens is free. Full Catalogue · Lifetime is a one-off purchase that unlocks every specimen, lesson and quiz.\nAI Pro (monthly or yearly auto-renewing subscription) adds online explanations grounded in the built-in catalogue. Only your question, the app language and that species' catalogue entry are sent — to the developer's server and the DeepSeek model — and only after you agree the first time. Payment is charged to your Apple Account. Subscriptions renew automatically unless cancelled at least 24 hours before the end of the current period; manage or cancel them in your Apple Account settings.\n\nInsect World is for learning and curiosity. It is not a substitute for professional identification, medical or pest-control advice.\n\nPrivacy Policy: https://insect-world.xinghebit.com/privacy/\nTerms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/",
+      "whatsNew": "• New \"What insect is this?\" key: answer a few questions you can check by eye to identify the insect, fully offline.\n• New sighting log: record the date, place, weather and photos for every observation.\n• New collection book, sightings timeline and seasonal calendar.\n• New AI Pro subscription for online explanations grounded in the built-in catalogue.\n• Better layouts on large and foldable screens, plus fixes for notes, photos and VoiceOver."
+    },
+    "ja": {
+      "name": "昆虫ワールド：3D昆虫図鑑",
+      "subtitle": "63種の標本を回して観察・名前調べ",
+      "keywords": "ムシ,カブトムシ,クワガタ,チョウ,テントウムシ,トンボ,セミ,自由研究,夏休み,生き物,理科,子供,観察日記,判別,学習,博物館,3D図鑑",
+      "promotionalText": "新機能：見た目の質問に答えるだけで、目の前の虫の名前がわかる。見つけた虫は日時・場所・天気・写真といっしょに記録して、コレクションを集めよう。",
+      "description": "博物館の標本箱を手のひらに。昆虫ワールドは、カブトムシやヘラクレスオオカブト、ナナホシテントウ、オオカマキリ、ハナカマキリなど63種を収めた、動かして観察できる3D昆虫図鑑です。\n\n■ 3Dで観察\n・iPhone と iPad 向けに作った立体標本を、指で回して拡大。\n・色つきのマーカーをタップすると、角・翅・触角・複眼・口などの部位を解説。\n・断面表示やレイヤー表示で、からだの内側もわかります。\n・iPad では2種を並べて、同じ角度から見くらべられます。\n\n■ この虫はなに？\n・翅の形、大きさ、触角、口など、見てわかる質問に答えるだけで63種から絞り込み。\n・自信のない質問はスキップOK。通信なしで使えます。\n\n■ 観察記録とコレクション\n・見つけた虫を、日時・場所・天気・写真といっしょに何度でも記録。\n・野外で見た種がコレクション帳に増えていきます。\n・タイムラインと季節カレンダーで、来年いつ何を探せばいいかがわかります。\n\n■ 学ぶ\n・標本ごとのステップ解説とクイズ。間違えた問題はあとで復習できます。\n・大きさ、食べもの、すみか、分布、保全状況をわかりやすく紹介。\n・夏休みの自由研究、理科の予習・復習、親子の自然観察にもぴったりです。\n\n■ プライバシー\n・アカウント登録なし、広告なし、分析・トラッキングSDKなし。\n・メモ、観察記録、写真は端末の中だけに保存されます。\n・図鑑とオフライン回答は通信なしで使えます。\n\n■ 完全版と AI Pro\n一部の標本は無料で観察できます。「完全図鑑・買い切り」は一度の購入で、すべての標本・解説・クイズを利用できます。\nAI Pro（月額または年額の自動更新サブスクリプション）では、内蔵図鑑にもとづくオンライン解説を利用できます。送信されるのは質問、アプリの言語、該当する種の図鑑データだけで、初回に同意したあと、開発元のサーバーと DeepSeek のモデルに送られます。お支払いは Apple アカウントに請求されます。サブスクリプションは、現在の期間が終わる24時間前までに解約しない限り自動更新されます。管理・解約は Apple アカウントの設定から行えます。\n\n昆虫ワールドは学習と好奇心のためのアプリです。専門家による同定や、医療・害虫駆除の判断の代わりにはなりません。\n\nプライバシーポリシー：https://insect-world.xinghebit.com/privacy/\n利用規約：https://www.apple.com/legal/internet-services/itunes/dev/stdeula/",
+      "whatsNew": "・新機能「この虫はなに？」：見た目の質問に答えるだけで虫の名前を調べられます（オフライン対応）。\n・観察記録：日時・場所・天気・写真を、観察のたびに記録できます。\n・コレクション帳、観察タイムライン、季節カレンダーを追加。\n・AI Pro：内蔵図鑑にもとづくオンライン解説のサブスクリプションを追加。\n・日本語の種名を見直し、和名で検索できるようにしました。\n・大画面・折りたたみ画面のレイアウト改善と、メモ・写真・VoiceOver の修正。"
+    },
+    "de-DE": {
+      "name": "Insect World: Insekten in 3D",
+      "subtitle": "63 Arten drehen und bestimmen",
+      "keywords": "Käfer,Schmetterling,Biene,Libelle,Marienkäfer,Bestimmung,Naturkunde,Biologie,Entomologie,Natur",
+      "promotionalText": "Neu: Ein paar einfache Fragen beantworten und herausfinden, welches Insekt vor dir sitzt – und jede Beobachtung mit Datum, Ort, Wetter und Fotos festhalten.",
+      "description": "Ein Insektenkasten aus dem Museum, direkt in deiner Hand. Insect World ist ein interaktiver 3D-Naturführer mit 63 Insekten – vom Herkuleskäfer und Monarchfalter bis zu Honigbiene, Gottesanbeterin und Glühwürmchen.\n\nSprache der App: Englisch (außerdem Japanisch, Spanisch, Koreanisch, Arabisch und Chinesisch).\n\nIN 3D ENTDECKEN\n• Echtzeit-3D-Präparate für iPhone und iPad drehen und vergrößern.\n• Markierungen antippen und Hörner, Flügel, Fühler, Facettenaugen und Mundwerkzeuge kennenlernen.\n• Schnitt- und Schichtansichten zeigen, was unter dem Panzer steckt.\n• Auf dem iPad zwei Arten nebeneinander vergleichen.\n\nBESTIMMEN, WAS DU GEFUNDEN HAST\n• „What insect is this?“ fragt nach sichtbaren Merkmalen – Flügel, Größe, Fühler, Mund – und grenzt die 63 Arten in wenigen Schritten ein.\n• Unsichere Fragen einfach überspringen. Funktioniert komplett offline.\n\nFELDTAGEBUCH\n• Jede Beobachtung mit Datum, Ort, Wetter und eigenen Fotos speichern.\n• Das Sammelbuch zeigt jede Art, die du draußen gesehen hast.\n• Zeitleiste und Jahreskalender zeigen, wann du wonach suchen kannst.\n\nLERNEN\n• Kurze Lektionen und Quizfragen zu jedem Präparat, mit Wiederholung falscher Antworten.\n• Fakten zu Größe, Nahrung, Lebensraum, Verbreitung und Schutzstatus.\n• Ideal für neugierige Kinder, Sachunterricht, Biologie und Hobby-Naturforscher.\n\nDATENSCHUTZ\n• Kein Konto, keine Werbung, keine Analyse- oder Tracking-SDKs.\n• Notizen, Beobachtungen und Fotos bleiben auf deinem Gerät.\n• Katalog und Offline-Antworten funktionieren ohne Internet.\n\nVOLLSTÄNDIGER KATALOG UND AI PRO\nEinige Präparate sind kostenlos. „Vollständiger Katalog“ ist ein einmaliger Kauf, der alle Präparate, Lektionen und Quizfragen freischaltet.\nAI Pro (monatliches oder jährliches Abo mit automatischer Verlängerung) bietet Online-Erklärungen auf Grundlage des eingebauten Katalogs. Gesendet werden nur deine Frage, die App-Sprache und der Katalogeintrag der Art – an den Server des Entwicklers und das Modell DeepSeek – und erst nach deiner Zustimmung beim ersten Mal. Die Zahlung erfolgt über deinen Apple Account. Abos verlängern sich automatisch, wenn sie nicht mindestens 24 Stunden vor Ende des Zeitraums gekündigt werden; verwalten und kündigen kannst du sie in den Einstellungen deines Apple Accounts.\n\nInsect World dient dem Lernen und Entdecken und ersetzt keine fachliche Bestimmung, medizinische Beratung oder Schädlingsbekämpfung.\n\nDatenschutzerklärung: https://insect-world.xinghebit.com/privacy/\nNutzungsbedingungen: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/",
+      "whatsNew": "• Neu: Bestimmungsschlüssel „What insect is this?“ – ein paar Fragen zu sichtbaren Merkmalen beantworten, komplett offline.\n• Neu: Beobachtungen mit Datum, Ort, Wetter und Fotos festhalten.\n• Neu: Sammelbuch, Zeitleiste und Jahreskalender.\n• Neu: AI Pro-Abo für Online-Erklärungen auf Grundlage des eingebauten Katalogs.\n• Bessere Layouts auf großen und faltbaren Bildschirmen sowie Korrekturen bei Notizen, Fotos und VoiceOver."
+    },
+    "fr-FR": {
+      "name": "Insect World : insectes en 3D",
+      "subtitle": "63 espèces à observer",
+      "keywords": "scarabée,papillon,abeille,coccinelle,libellule,coléoptère,entomologie,nature,biologie,identifier",
+      "promotionalText": "Nouveau : répondez à quelques questions simples pour nommer l'insecte devant vous, puis notez chaque observation avec la date, le lieu, la météo et vos photos.",
+      "description": "Le tiroir d'insectes d'un muséum, dans votre main. Insect World est un guide nature interactif en 3D consacré à 63 insectes, du scarabée Hercule et du monarque à l'abeille, la mante religieuse et la luciole.\n\nLangue de l'app : anglais (également japonais, espagnol, coréen, arabe et chinois).\n\nEXPLORER EN 3D\n• Faites pivoter et zoomez sur des spécimens 3D en temps réel, conçus pour iPhone et iPad.\n• Touchez les repères pour étudier cornes, ailes, antennes, yeux composés et pièces buccales.\n• Les vues en coupe et par couches montrent ce qui se cache sous la carapace.\n• Sur iPad, comparez deux espèces côte à côte.\n\nIDENTIFIER VOTRE TROUVAILLE\n• « What insect is this? » pose des questions sur ce qui se voit — ailes, taille, antennes, bouche — et réduit les 63 espèces en quelques touches.\n• Passez les questions dont vous n'êtes pas sûr. Fonctionne entièrement hors ligne.\n\nCARNET DE TERRAIN\n• Notez chaque observation avec la date, le lieu, la météo et vos photos.\n• Votre carnet de collection s'illumine pour chaque espèce vue dans la nature.\n• Une chronologie et un calendrier des saisons indiquent quoi chercher l'an prochain.\n\nAPPRENDRE\n• Leçons guidées et quiz pour chaque spécimen, avec révision des erreurs.\n• Taille, régime alimentaire, habitat, répartition et statut de conservation.\n• Idéal pour les enfants curieux, l'école à la maison, les cours de SVT et les naturalistes amateurs.\n\nRESPECT DE LA VIE PRIVÉE\n• Pas de compte, pas de publicité, aucun SDK d'analyse ou de suivi.\n• Notes, observations et photos restent sur votre appareil.\n• Le catalogue et les réponses hors ligne fonctionnent sans connexion.\n\nCATALOGUE COMPLET ET AI PRO\nUne sélection de spécimens est gratuite. « Catalogue complet à vie » est un achat unique qui débloque tous les spécimens, leçons et quiz.\nAI Pro (abonnement mensuel ou annuel à renouvellement automatique) ajoute des explications en ligne fondées sur le catalogue intégré. Seuls votre question, la langue de l'app et la fiche de l'espèce sont envoyés — au serveur du développeur et au modèle DeepSeek — et seulement après votre accord la première fois. Le paiement est débité de votre compte Apple. L'abonnement se renouvelle automatiquement sauf résiliation au moins 24 heures avant la fin de la période en cours ; gérez-le ou résiliez-le dans les réglages de votre compte Apple.\n\nInsect World est conçu pour apprendre et s'émerveiller ; il ne remplace pas une identification par un spécialiste, un avis médical ou un traitement antiparasitaire.\n\nPolitique de confidentialité : https://insect-world.xinghebit.com/privacy/\nConditions d'utilisation : https://www.apple.com/legal/internet-services/itunes/dev/stdeula/",
+      "whatsNew": "• Nouveau : clé d'identification « What insect is this? » — quelques questions sur ce qui se voit, entièrement hors ligne.\n• Nouveau : journal d'observations avec date, lieu, météo et photos.\n• Nouveau : carnet de collection, chronologie et calendrier des saisons.\n• Nouveau : abonnement AI Pro pour des explications en ligne fondées sur le catalogue intégré.\n• Mise en page améliorée sur grands écrans et écrans pliables, corrections pour les notes, les photos et VoiceOver."
+    },
+    "es-ES": {
+      "name": "Insect World: insectos en 3D",
+      "subtitle": "Explora y descubre 63 especies",
+      "keywords": "escarabajo,mariposa,abeja,mariquita,libélula,entomología,naturaleza,biología,guía,identificar",
+      "promotionalText": "Novedad: responde a unas preguntas sencillas para saber qué insecto tienes delante y anota cada avistamiento con fecha, lugar, tiempo y fotos.",
+      "description": "El cajón de insectos de un museo, en tu mano. Insect World es una guía de campo interactiva en 3D con 63 insectos, desde el escarabajo hércules y la mariposa monarca hasta la abeja, la mantis religiosa y la luciérnaga. La app está disponible en español.\n\nEXPLORA EN 3D\n• Gira y amplía especímenes 3D en tiempo real, creados para iPhone y iPad.\n• Toca los marcadores para estudiar cuernos, alas, antenas, ojos compuestos y piezas bucales.\n• Las vistas de corte y por capas muestran lo que hay bajo el caparazón.\n• En iPad, compara dos especies una al lado de la otra.\n\nIDENTIFICA LO QUE HAS ENCONTRADO\n• «¿Qué insecto es?» pregunta por lo que se ve —alas, tamaño, antenas, boca— y reduce las 63 especies en pocos toques.\n• Salta las preguntas de las que no estés seguro. Funciona sin conexión.\n\nCUADERNO DE CAMPO\n• Anota cada avistamiento con fecha, lugar, tiempo y tus fotos.\n• Tu libro de colección se ilumina con cada especie que has visto en la naturaleza.\n• Una cronología y un calendario de estaciones te dicen qué buscar el año que viene.\n\nAPRENDE\n• Lecciones guiadas y cuestionarios para cada espécimen, con repaso de los fallos.\n• Tamaño, alimentación, hábitat, distribución y estado de conservación.\n• Ideal para niños curiosos, educación en casa, clases de ciencias y naturalistas aficionados.\n\nPRIVACIDAD\n• Sin cuenta, sin anuncios, sin SDK de análisis ni de seguimiento.\n• Notas, avistamientos y fotos se quedan en tu dispositivo.\n• El catálogo y las respuestas sin conexión funcionan sin internet.\n\nCATÁLOGO COMPLETO Y AI PRO\nUna selección de especímenes es gratuita. «Catálogo completo» es una compra única que desbloquea todos los especímenes, lecciones y cuestionarios.\nAI Pro (suscripción mensual o anual con renovación automática) añade explicaciones en línea basadas en el catálogo integrado. Solo se envían tu pregunta, el idioma de la app y la ficha de esa especie —al servidor del desarrollador y al modelo DeepSeek—, y solo después de que des tu consentimiento la primera vez. El pago se carga a tu cuenta de Apple. La suscripción se renueva automáticamente salvo que se cancele al menos 24 horas antes del final del periodo actual; gestiónala o cancélala en los ajustes de tu cuenta de Apple.\n\nInsect World es para aprender y disfrutar de la curiosidad; no sustituye la identificación profesional ni el consejo médico o de control de plagas.\n\nPolítica de privacidad: https://insect-world.xinghebit.com/privacy/\nCondiciones de uso: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/",
+      "whatsNew": "• Nuevo «¿Qué insecto es?»: responde a unas preguntas sobre lo que ves para identificarlo, sin conexión.\n• Nuevo registro de avistamientos con fecha, lugar, tiempo y fotos.\n• Nuevo libro de colección, cronología y calendario de estaciones.\n• Nueva suscripción AI Pro con explicaciones en línea basadas en el catálogo integrado.\n• Mejor diseño en pantallas grandes y plegables, y correcciones en notas, fotos y VoiceOver."
+    }
+  },
+  "inAppPurchases": {
+    "note": "App Store Connect → 内购项目 / 订阅 → 本地化。付费墙上的商品名与说明取自这里，缺失语言会回退到主语言。",
+    "com.xinghebit.insectworld.catalog.lifetime": {
+      "en-US": {
+        "displayName": "Full Catalog · Lifetime",
+        "description": "All 63 specimens, lessons and quizzes."
+      },
+      "en-GB": {
+        "displayName": "Full Catalogue · Lifetime",
+        "description": "All 63 specimens, lessons and quizzes."
+      },
+      "ja": {
+        "displayName": "完全図鑑・買い切り",
+        "description": "63種すべての標本・解説・クイズを永久に利用できます。"
+      },
+      "de-DE": {
+        "displayName": "Vollständiger Katalog",
+        "description": "Alle 63 Präparate, Lektionen und Quizze."
+      },
+      "fr-FR": {
+        "displayName": "Catalogue complet à vie",
+        "description": "Les 63 spécimens, leçons et quiz, à vie."
+      },
+      "es-ES": {
+        "displayName": "Catálogo completo",
+        "description": "Los 63 especímenes, lecciones y tests."
+      }
+    },
+    "com.xinghebit.insectworld.ai.monthly": {
+      "en-US": {
+        "displayName": "AI Pro Monthly",
+        "description": "Online answers from the built-in catalog."
+      },
+      "en-GB": {
+        "displayName": "AI Pro Monthly",
+        "description": "Online answers from the built-in catalogue."
+      },
+      "ja": {
+        "displayName": "AI Pro 月額",
+        "description": "内蔵図鑑にもとづくオンライン解説を利用できます。"
+      },
+      "de-DE": {
+        "displayName": "AI Pro monatlich",
+        "description": "Online-Erklärungen zum eingebauten Katalog."
+      },
+      "fr-FR": {
+        "displayName": "AI Pro mensuel",
+        "description": "Explications en ligne du catalogue intégré."
+      },
+      "es-ES": {
+        "displayName": "AI Pro mensual",
+        "description": "Explicaciones en línea del catálogo."
+      }
+    },
+    "com.xinghebit.insectworld.ai.yearly": {
+      "en-US": {
+        "displayName": "AI Pro Yearly",
+        "description": "Online answers from the built-in catalog."
+      },
+      "en-GB": {
+        "displayName": "AI Pro Yearly",
+        "description": "Online answers from the built-in catalogue."
+      },
+      "ja": {
+        "displayName": "AI Pro 年額",
+        "description": "内蔵図鑑にもとづくオンライン解説を利用できます。"
+      },
+      "de-DE": {
+        "displayName": "AI Pro jährlich",
+        "description": "Online-Erklärungen zum eingebauten Katalog."
+      },
+      "fr-FR": {
+        "displayName": "AI Pro annuel",
+        "description": "Explications en ligne du catalogue intégré."
+      },
+      "es-ES": {
+        "displayName": "AI Pro anual",
+        "description": "Explicaciones en línea del catálogo."
+      }
+    }
+  }
+}

@@ -70,8 +70,7 @@ final class InsectWorldUITests: XCTestCase {
         XCTAssertTrue(app.otherElements["metal-canvas"].waitForExistence(timeout: 5))
 
         navigate(to: "gallery", in: app)
-        let search = app.searchFields.firstMatch
-        XCTAssertTrue(search.waitForExistence(timeout: 3))
+        let search = catalogSearchField(in: app)
         search.tap()
         search.typeText("sm")
         XCTAssertTrue(app.buttons["species-water-strider"].waitForExistence(timeout: 3))
@@ -169,8 +168,7 @@ final class InsectWorldUITests: XCTestCase {
         app.buttons["Coleoptera"].tap()
         XCTAssertTrue(app.staticTexts["Coleoptera"].waitForExistence(timeout: 3))
         app.buttons["Clear"].tap()
-        let search = app.searchFields.firstMatch
-        XCTAssertTrue(search.waitForExistence(timeout: 3))
+        let search = catalogSearchField(in: app)
         search.tap()
         search.typeText("monarch")
         let monarch = app.buttons["species-monarch-butterfly"]
@@ -346,10 +344,15 @@ final class InsectWorldUITests: XCTestCase {
 
         app.buttons["about-button"].tap()
         let privacy = app.buttons["privacy-policy"]
+        // iPhone Duo 外屏只有 678pt 高，入口在首屏以下
+        XCTAssertTrue(app.navigationBars["About"].waitForExistence(timeout: 3))
+        for _ in 0..<4 where !(privacy.exists && privacy.isHittable) { app.swipeUp() }
         XCTAssertTrue(privacy.waitForExistence(timeout: 3))
         privacy.tap()
         XCTAssertTrue(app.navigationBars["Privacy policy"].waitForExistence(timeout: 3))
-        XCTAssertTrue(app.staticTexts["Content kept on your device"].exists)
+        let keptOnDevice = app.staticTexts["Content kept on your device"]
+        for _ in 0..<2 where !keptOnDevice.exists { app.swipeUp() }
+        XCTAssertTrue(keptOnDevice.exists)
         let externalWebsites = app.staticTexts["External websites"]
         for _ in 0..<3 where !externalWebsites.exists { app.swipeUp() }
         XCTAssertTrue(externalWebsites.exists)
@@ -357,7 +360,9 @@ final class InsectWorldUITests: XCTestCase {
         for _ in 0..<2 where !onlinePolicy.exists { app.swipeUp() }
         XCTAssertTrue(onlinePolicy.exists)
 
-        app.navigationBars.buttons.element(boundBy: 0).tap()
+        // iPhone Duo 外屏把导航栏按钮挪到右侧竖条里，不在 navigationBars 之下；按返回键的标识找
+        let back = app.buttons["BackButton"]
+        if back.exists { back.tap() } else { app.navigationBars.buttons.element(boundBy: 0).tap() }
         let onlineSupport = app.descendants(matching: .any)["online-support"]
         for _ in 0..<3 where !onlineSupport.exists { app.swipeUp() }
         XCTAssertTrue(onlineSupport.exists)
@@ -471,7 +476,16 @@ final class InsectWorldUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["ask-no-answer"].waitForExistence(timeout: 3))
         app.buttons["ask-search-catalog"].tap()
         XCTAssertTrue(app.navigationBars["Catalog"].waitForExistence(timeout: 3))
-        XCTAssertEqual(app.searchFields.firstMatch.value as? String, "xyzzq")
+        // 搜索框在窄屏上会被系统收成按钮，所以搜索词另在列表顶部显示，并能一键清除
+        let activeSearch = app.descendants(matching: .any)["gallery-active-search"]
+        XCTAssertTrue(activeSearch.waitForExistence(timeout: 3))
+        XCTAssertTrue(activeSearch.label.contains("xyzzq"))
+        if app.searchFields.firstMatch.exists {
+            XCTAssertEqual(app.searchFields.firstMatch.value as? String, "xyzzq")
+        }
+        app.buttons["gallery-clear-search"].tap()
+        XCTAssertFalse(activeSearch.waitForExistence(timeout: 1))
+        XCTAssertTrue(app.buttons["species-rhinoceros-beetle"].waitForExistence(timeout: 3))
     }
 
     func testNotesShowsLearningOverview() {
@@ -670,6 +684,17 @@ final class InsectWorldUITests: XCTestCase {
             let distance: CGFloat = element.frame.maxY > tabBarTop ? -220 : 220
             start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: distance)))
         }
+    }
+
+    /// 图鉴的搜索框。窄屏（如 iPhone Duo 外屏）上系统把它收成一个放大镜按钮，先点开。
+    private func catalogSearchField(in app: XCUIApplication) -> XCUIElement {
+        let field = app.searchFields.firstMatch
+        if !field.waitForExistence(timeout: 2) {
+            let collapsed = ["Search", "搜索"].lazy.map { app.buttons[$0] }.first(where: \.exists)
+            collapsed?.tap()
+        }
+        XCTAssertTrue(field.waitForExistence(timeout: 3), "找不到图鉴搜索框")
+        return field
     }
 
     private func navigate(to destination: String, in app: XCUIApplication) {

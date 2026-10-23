@@ -7,6 +7,7 @@ struct AppView: View {
     @State private var presentedSheet: AppSheet?
 
     @State private var isKeyboardVisible = false
+    @State private var rootLayout = RootLayoutState()
 
     private var layoutDirection: LayoutDirection {
         model.language.resolved.isRightToLeft ? .rightToLeft : .leftToRight
@@ -14,11 +15,15 @@ struct AppView: View {
 
     var body: some View {
         let language = model.language
+        let sizeClass = rootLayout.resolved(environment: horizontalSizeClass)
         Group {
-            if horizontalSizeClass == .regular {
+            if sizeClass == .regular {
                 NavigationSplitView {
                     Sidebar(model: model, onAbout: { presentedSheet = .about })
                         .navigationTitle(AppStrings.text("昆虫世界", "Insect World"))
+                        // 侧栏只有 8 行。不限宽时 iPhone Duo 内屏（951pt）会被对半分，详情栏
+                        // 反而比折叠后的外屏还窄、图鉴只剩一列
+                        .navigationSplitViewColumnWidth(min: 220, ideal: 260, max: 300)
                 } detail: {
                     DestinationScreen(model: model, onAbout: { presentedSheet = .about })
                 }
@@ -53,6 +58,8 @@ struct AppView: View {
                 }
             }
         }
+        // 子页面也按稳定后的尺寸类型排版，免得后台那一下临时 compact 让它们跟着跳
+        .environment(\.horizontalSizeClass, sizeClass)
         .background(AppTheme.paper)
         .id(language)
         .preferredColorScheme(model.appearance.colorScheme)
@@ -71,7 +78,11 @@ struct AppView: View {
         }
         .environment(\.layoutDirection, layoutDirection)
         .task { await model.purchases.start() }
+        .onChange(of: horizontalSizeClass, initial: true) { _, newValue in
+            rootLayout.observe(newValue, isActive: scenePhase == .active)
+        }
         .onChange(of: scenePhase) { _, phase in
+            if phase == .active { rootLayout.becameActive(current: horizontalSizeClass) }
             guard phase != .active else { return }
             model.fieldNotes.flush()
             model.fieldPhotos.flush()

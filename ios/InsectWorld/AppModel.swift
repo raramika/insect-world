@@ -55,8 +55,12 @@ final class AppModel {
     }
     private var questionDraft: String?
     private var lessonReviewQuestionID: String?
-    private var catalogSearchDraft: String?
     var paywall: PremiumPaywall?
+    /// 编辑中的状态（见 EditingState.swift）：不放在页面的 @State 里，折叠/展开重建视图树时也不丢
+    var sightingEdit: SightingEditSession?
+    var fieldKey: FieldKey?
+    var isShowingJournal = false
+    var catalogFilter = CatalogFilter()
     var appearance: AppAppearance = .paper {
         didSet { defaults.set(appearance.rawValue, forKey: appearanceKey) }
     }
@@ -172,8 +176,9 @@ final class AppModel {
     }
 
     /// 问答没有命中随包资料时，保留原问题交给图鉴检索，而不假装生成了答案。
+    /// 只换搜索词，清掉别的筛选：否则「只看收藏」之类会把要找的那只虫藏起来。
     func searchCatalog(for query: String) {
-        catalogSearchDraft = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        catalogFilter = CatalogFilter(query: query.trimmingCharacters(in: .whitespacesAndNewlines))
         destination = .gallery
     }
 
@@ -216,11 +221,6 @@ final class AppModel {
         guard lessonReviewQuestionID != nil, self.speciesID == speciesID else { return nil }
         defer { lessonReviewQuestionID = nil }
         return lessonReviewQuestionID
-    }
-
-    func takeCatalogSearchDraft() -> String? {
-        defer { catalogSearchDraft = nil }
-        return catalogSearchDraft
     }
 
     var publicShareURL: URL {

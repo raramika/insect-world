@@ -1,0 +1,3 @@
+/* 主屏幕图标下的名称：欧美日用户不该看到中文名 */
+"CFBundleDisplayName" = "昆虫世界";
+"CFBundleName" = "昆虫世界";

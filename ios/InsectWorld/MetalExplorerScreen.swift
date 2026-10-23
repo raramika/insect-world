@@ -27,6 +27,12 @@ struct MetalExplorerScreen: View {
         catalog.insects.filter { model.purchases.canOpen(speciesID: $0.id) }
     }
 
+    /// 宽屏：可见高度减去下方「暂停 / 放大 / 工具」和一行提示所需的约 170pt，限制在 320…560。
+    static func canvasHeight(visibleHeight: CGFloat, isRegular: Bool) -> CGFloat {
+        guard isRegular else { return 400 }
+        return min(max(visibleHeight - 170, 320), 560)
+    }
+
     var body: some View {
         Group {
             if let insect {
@@ -43,7 +49,11 @@ struct MetalExplorerScreen: View {
                             onSelectHotspot: { selectedHotspotID = $0 },
                             onError: { metalError = $0 }
                         )
-                        .frame(minHeight: horizontalSizeClass == .regular ? 520 : 400)
+                        // 宽屏按可见高度定画布：写死 520 时 Duo 内屏（高 669pt）下方的操作按钮和提示被挤出首屏。
+                        // 窄屏维持原来的 400。
+                        .containerRelativeFrame(.vertical) { length, _ in
+                            Self.canvasHeight(visibleHeight: length, isRegular: horizontalSizeClass == .regular)
+                        }
                         .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
                         .overlay(alignment: .topLeading) {
                             Label(copy("三维标本", "3D specimen"), systemImage: "cube.transparent")

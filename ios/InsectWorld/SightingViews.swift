@@ -46,46 +46,45 @@ struct SightingRow: View {
 
 /// 新增或编辑一次观察。
 ///
-/// 改动在点「保存」之前只停留在草稿里；只有照片是导入时就写进照片库的（文件得先落盘
-/// 才能显示缩略图），所以取消时要把这次编辑里新加的照片删掉，不留孤儿文件。
+/// 草稿与本次新加的照片记录在 `model.sightingEdit`（见 EditingState.swift），视图只是它的一层皮：
+/// iPhone Duo 折叠/展开会重建视图树，草稿若在这里的 @State 就会丢。
 struct SightingEditor: View {
     @Bindable var model: AppModel
     let speciesName: String
-    let isNew: Bool
     let language: AppLanguage
 
-    @Environment(\.dismiss) private var dismiss
-    @State private var draft: InsectSighting
     @State private var photoItem: PhotosPickerItem?
-    @State private var addedPhotoIDs: [UUID] = []
     @State private var inspectedPhoto: InsectFieldPhoto?
     @State private var photoError: String?
     @State private var isConfirmingDelete = false
-    private let original: InsectSighting
 
-    init(model: AppModel, sighting: InsectSighting, speciesName: String, isNew: Bool, language: AppLanguage) {
-        self.model = model
-        self.speciesName = speciesName
-        self.isNew = isNew
-        self.language = language
-        original = sighting
-        _draft = State(initialValue: sighting)
+    /// 会话结束（保存/取消/删除）的那一帧 sheet 还在收起动画里，此时读到 nil，给个空壳免得崩溃
+    private var session: SightingEditSession {
+        model.sightingEdit ?? SightingEditSession(original: Self.placeholder, draft: Self.placeholder, isNew: true)
     }
+    private static let placeholder = InsectSighting(speciesID: "")
+    private var draft: Binding<InsectSighting> {
+        Binding(
+            get: { session.draft },
+            set: { model.sightingEdit?.draft = $0 }
+        )
+    }
+    private var isNew: Bool { session.isNew }
 
     private func copy(_ zh: String, _ en: String) -> String { AppStrings.text(zh, en, language: language) }
-    private var photos: [InsectFieldPhoto] { model.fieldPhotos.photos(forSighting: draft.id) }
-    private var hasChanges: Bool { draft != original || !addedPhotoIDs.isEmpty }
-    private var canSave: Bool { !draft.isEmpty || !photos.isEmpty }
+    private var photos: [InsectFieldPhoto] { model.fieldPhotos.photos(forSighting: session.draft.id) }
+    private var hasChanges: Bool { session.hasChanges }
+    private var canSave: Bool { !session.draft.isEmpty || !photos.isEmpty }
 
     var body: some View {
         NavigationStack {
             Form {
                 Section {
-                    DatePicker(copy("观察时间", "Observed"), selection: $draft.observedAt, in: ...Date.now)
+                    DatePicker(copy("观察时间", "Observed"), selection: draft.observedAt, in: ...Date.now)
                         .accessibilityIdentifier("sighting-date")
-                    TextField(copy("地点（例如：小区花坛、公园池塘边）", "Place (e.g. garden bed, pond edge)"), text: $draft.place)
+                    TextField(copy("地点（例如：小区花坛、公园池塘边）", "Place (e.g. garden bed, pond edge)"), text: draft.place)
                         .accessibilityIdentifier("sighting-place")
-                    Picker(copy("天气", "Weather"), selection: $draft.weather) {
+                    Picker(copy("天气", "Weather"), selection: draft.weather) {
                         Text(copy("未记录", "Not recorded")).tag(SightingWeather?.none)
                         ForEach(SightingWeather.allCases) { weather in
                             Label(weather.title(language: language), systemImage: weather.systemImage)
@@ -96,7 +95,7 @@ struct SightingEditor: View {
                 }
 
                 Section(copy("看到了什么", "What you saw")) {
-                    TextEditor(text: $draft.note)
+                    TextEditor(text: draft.note)
                         .frame(minHeight: 140)
                         .accessibilityLabel(copy("观察笔记", "Observation notes"))
                         .accessibilityIdentifier("sighting-note")
@@ -127,9 +126,7 @@ struct SightingEditor: View {
                             .accessibilityIdentifier("sighting-delete")
                             .confirmationDialog(copy("删除这次观察？", "Delete this sighting?"), isPresented: $isConfirmingDelete, titleVisibility: .visible) {
                                 Button(copy("删除", "Delete"), role: .destructive) {
-                                    model.fieldPhotos.removeAll(forSighting: draft.id)
-                                    model.sightings.remove(id: draft.id)
-                                    dismiss()
+                                    model.deleteSightingInEdit()
                                 }
                             } message: {
                                 Text(copy("这次观察的记录和照片都会删除，无法撤销。", "Its notes and photos will be deleted. This can’t be undone."))
@@ -141,14 +138,11 @@ struct SightingEditor: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(copy("取消", "Cancel")) { cancel() }
+                    Button(copy("取消", "Cancel")) { model.cancelSightingEdit() }
                         .accessibilityIdentifier("sighting-cancel")
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(copy("保存", "Save")) {
-                        model.sightings.save(draft, hasPhotos: !photos.isEmpty)
-                        dismiss()
-                    }
+                    Button(copy("保存", "Save")) { model.saveSightingEdit() }
                     .disabled(!canSave)
                     .accessibilityIdentifier("sighting-save")
                 }
@@ -168,14 +162,6 @@ struct SightingEditor: View {
         }
     }
 
-    private func cancel() {
-        // 新建时导入的照片随草稿一起作废；编辑已有记录时只撤掉这次新加的
-        for id in addedPhotoIDs {
-            if let photo = model.fieldPhotos.photos.first(where: { $0.id == id }) { model.fieldPhotos.remove(photo) }
-        }
-        dismiss()
-    }
-
     private func importPhoto(_ item: PhotosPickerItem) async {
         defer { photoItem = nil }
         do {
@@ -183,8 +169,8 @@ struct SightingEditor: View {
                   let data = await Task.detached(priority: .userInitiated, operation: {
                       InsectPhotoPipeline.prepare(original)
                   }).value else { throw PhotoImportError.invalidImage }
-            let photo = try model.fieldPhotos.add(data: data, speciesID: draft.speciesID, sightingID: draft.id)
-            addedPhotoIDs.append(photo.id)
+            let photo = try model.fieldPhotos.add(data: data, speciesID: session.draft.speciesID, sightingID: session.draft.id)
+            model.sightingEdit?.addedPhotoIDs.append(photo.id)
         } catch {
             photoError = copy("无法导入这张照片，请换一张图片重试。", "This photo could not be imported. Try another image.")
         }

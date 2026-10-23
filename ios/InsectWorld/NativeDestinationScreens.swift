@@ -7,12 +7,10 @@ struct MetalGalleryScreen: View {
     @Bindable var model: AppModel
     let onAbout: () -> Void
     private let catalog = MetalInsectCatalog.load()
-    @State private var query = ""
-    @State private var notedOnly = false
-    @State private var favoritesOnly = false
-    @State private var orderFilter: String?
-    @State private var isShowingJournal = false
-    @State private var isShowingKey = false
+    // 搜索词、筛选、正在开的收集册与检索表都在 AppModel 里：Duo 折叠/展开重建这一页时不丢
+    private var filter: CatalogFilter { model.catalogFilter }
+    private var query: String { filter.trimmedQuery }
+    private var orderFilter: String? { filter.order }
 
     private var english: Bool { catalog.language == .en }
     private func copy(_ zh: String, _ en: String) -> String { AppStrings.text(zh, en) }
@@ -31,8 +29,8 @@ struct MetalGalleryScreen: View {
         catalog.insects.filter { species in
             guard orderFilter == nil || species.order == orderFilter else { return false }
             // 写过笔记或记过观察都算「有笔记」
-            guard !notedOnly || model.fieldNotes.contains(species.id) || model.sightings.speciesIDs.contains(species.id) else { return false }
-            guard !favoritesOnly || model.favorites.contains(species.id) else { return false }
+            guard !filter.notedOnly || model.fieldNotes.contains(species.id) || model.sightings.speciesIDs.contains(species.id) else { return false }
+            guard !filter.favoritesOnly || model.favorites.contains(species.id) else { return false }
             guard !query.isEmpty else { return true }
             return species.name.localizedStandardContains(query)
                 || species.latin.localizedCaseInsensitiveContains(query)
@@ -41,13 +39,33 @@ struct MetalGalleryScreen: View {
     }
 
     private var dailySpecies: MetalInsectCatalog.Species? {
-        guard query.isEmpty, orderFilter == nil, !notedOnly, !favoritesOnly else { return nil }
+        guard !filter.isFiltering else { return nil }
         let id = PremiumCatalogPolicy.dailyStarterSpeciesID()
         return catalog.insects.first(where: { $0.id == id })
     }
 
     var body: some View {
         ScrollView {
+            // 外屏这类窄屏上系统会把搜索框收成一个按钮，搜索词就看不见了——尤其是从问答带着
+            // 关键词跳过来时，列表已被过滤却不知为何。这里始终把它摆出来，并能一键清除。
+            if !query.isEmpty {
+                HStack(spacing: 8) {
+                    Label(copy("搜索：\(query)", "Search: \(query)"), systemImage: "magnifyingglass")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(AppTheme.ink)
+                        .lineLimit(1)
+                        .accessibilityIdentifier("gallery-active-search")
+                    Spacer(minLength: 8)
+                    Button(copy("清除搜索", "Clear search")) { model.catalogFilter.query = "" }
+                        .font(.subheadline)
+                        .accessibilityIdentifier("gallery-clear-search")
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
+                .background(AppTheme.bronze.opacity(0.12), in: Capsule())
+                .padding(.horizontal)
+                .padding(.top, 8)
+            }
             if let dailySpecies {
                 DailyObservationCard(
                     species: dailySpecies,
@@ -60,11 +78,11 @@ struct MetalGalleryScreen: View {
                 .padding(.horizontal)
                 .padding(.top, 8)
             }
-            if query.isEmpty, orderFilter == nil, !notedOnly, !favoritesOnly {
-                CollectionCard(collection: collection, language: catalog.language) { isShowingJournal = true }
+            if !filter.isFiltering {
+                CollectionCard(collection: collection, language: catalog.language) { model.isShowingJournal = true }
                     .padding(.horizontal)
                     .padding(.top, 8)
-                Button { isShowingKey = true } label: {
+                Button { model.openFieldKey() } label: {
                     HStack(spacing: 12) {
                         Image(systemName: "questionmark.circle.fill")
                             .font(.title2)
@@ -91,7 +109,7 @@ struct MetalGalleryScreen: View {
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(AppTheme.bronze)
                     Spacer()
-                    Button(copy("清除", "Clear")) { self.orderFilter = nil }.font(.subheadline)
+                    Button(copy("清除", "Clear")) { model.catalogFilter.order = nil }.font(.subheadline)
                 }
                 .padding(.horizontal)
                 .padding(.top, 4)
@@ -119,20 +137,15 @@ struct MetalGalleryScreen: View {
             .padding()
         }
         .background(AppTheme.paper)
-        .sheet(isPresented: $isShowingJournal) {
+        .sheet(isPresented: $model.isShowingJournal) {
             ObservationJournalScreen(model: model, catalog: catalog)
         }
-        .sheet(isPresented: $isShowingKey) {
+        .sheet(isPresented: Binding(get: { model.fieldKey != nil }, set: { if !$0 { model.closeFieldKey() } })) {
             FieldKeyScreen(model: model, catalog: catalog)
         }
         .navigationTitle(copy("图鉴", "Catalog"))
         .accessibilityIdentifier("screen-gallery")
-        .searchable(text: $query, prompt: copy("搜索中文名、学名或拼音", "Search common name, scientific name, or pinyin"))
-        .onAppear {
-            if let searchDraft = model.takeCatalogSearchDraft(), !searchDraft.isEmpty {
-                query = searchDraft
-            }
-        }
+        .searchable(text: $model.catalogFilter.query, prompt: copy("搜索中文名、学名或拼音", "Search common or scientific name"))
         .toolbar {
             ToolbarItem(placement: .topBarLeading) { Button(action: onAbout) { Label(copy("关于", "About"), systemImage: "info.circle") } }
             ToolbarItem(placement: .topBarTrailing) {
@@ -141,14 +154,14 @@ struct MetalGalleryScreen: View {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     Button {
-                        orderFilter = nil
+                        model.catalogFilter.order = nil
                     } label: {
                         Label(copy("全部 \(catalog.insects.count) 种", "All \(catalog.insects.count) species"), systemImage: orderFilter == nil ? "checkmark" : "circle")
                     }
                     Divider()
                     ForEach(orderOptions, id: \.self) { order in
                         Button {
-                            orderFilter = order
+                            model.catalogFilter.order = order
                         } label: {
                             Label(MetalInsectPresentation.orderName(for: order, language: catalog.language), systemImage: orderFilter == order ? "checkmark" : "circle")
                         }
@@ -160,19 +173,19 @@ struct MetalGalleryScreen: View {
                 .accessibilityValue(orderFilter.map { MetalInsectPresentation.orderName(for: $0, language: catalog.language) } ?? copy("全部", "All"))
             }
             ToolbarItem(placement: .topBarTrailing) {
-                Button { notedOnly.toggle() } label: {
-                    Label(copy("仅看有笔记的标本", "Only specimens with notes"), systemImage: notedOnly ? "bookmark.fill" : "bookmark")
+                Button { model.catalogFilter.notedOnly.toggle() } label: {
+                    Label(copy("仅看有笔记的标本", "Only specimens with notes"), systemImage: filter.notedOnly ? "bookmark.fill" : "bookmark")
                 }
-                .tint(notedOnly ? AppTheme.bronze : nil)
-                .accessibilityValue(notedOnly ? copy("已启用", "On") : copy("未启用", "Off"))
+                .tint(filter.notedOnly ? AppTheme.bronze : nil)
+                .accessibilityValue(filter.notedOnly ? copy("已启用", "On") : copy("未启用", "Off"))
             }
             ToolbarItem(placement: .topBarTrailing) {
-                Button { favoritesOnly.toggle() } label: {
-                    Label(copy("仅看收藏标本", "Only favorites"), systemImage: favoritesOnly ? "star.fill" : "star")
+                Button { model.catalogFilter.favoritesOnly.toggle() } label: {
+                    Label(copy("仅看收藏标本", "Only favorites"), systemImage: filter.favoritesOnly ? "star.fill" : "star")
                 }
-                .tint(favoritesOnly ? AppTheme.bronze : nil)
+                .tint(filter.favoritesOnly ? AppTheme.bronze : nil)
                 .accessibilityIdentifier("gallery-favorites-filter")
-                .accessibilityValue(favoritesOnly ? copy("已启用", "On") : copy("未启用", "Off"))
+                .accessibilityValue(filter.favoritesOnly ? copy("已启用", "On") : copy("未启用", "Off"))
             }
         }
         .overlay {
@@ -279,8 +292,9 @@ private struct SpeciesTile: View {
             }
             .frame(height: 102)
             Text(species.name).font(AppTheme.display(.headline)).foregroundStyle(AppTheme.ink).lineLimit(1)
-            if let pinyin = species.pinyin {
-                Text(language.resolved.usesChineseCatalog ? pinyin : AppStrings.text("拼音 · \(pinyin)", "Pinyin · \(pinyin)", language: language))
+            // 拼音只对中文用户有意义；其他语言的卡片上它只是一行看不懂的注音
+            if language.resolved.usesChineseCatalog, let pinyin = species.pinyin {
+                Text(pinyin)
                     .font(.caption).foregroundStyle(AppTheme.bronze).lineLimit(1)
             }
             Text(species.latin).font(AppTheme.scientific()).foregroundStyle(.secondary).lineLimit(1)
@@ -474,7 +488,6 @@ struct MetalNotesScreen: View {
     @State private var inspectedPhoto: InsectFieldPhoto?
     @State private var photoError: String?
     @State private var isConfirmingClearNote = false
-    @State private var editingSighting: InsectSighting?
 
     private var english: Bool { catalog.language == .en }
     private func copy(_ zh: String, _ en: String) -> String { AppStrings.text(zh, en) }
@@ -553,7 +566,7 @@ struct MetalNotesScreen: View {
                     let sightings = model.sightings.sightings(for: species.id)
                     Section {
                         Button {
-                            editingSighting = InsectSighting(speciesID: species.id)
+                            model.beginNewSighting(speciesID: species.id)
                         } label: {
                             Label(copy("记一次观察", "Log a sighting"), systemImage: "plus.circle")
                         }
@@ -563,7 +576,7 @@ struct MetalNotesScreen: View {
                                 .font(.subheadline).foregroundStyle(.secondary)
                         }
                         ForEach(sightings) { sighting in
-                            Button { editingSighting = sighting } label: {
+                            Button { model.beginSightingEdit(sighting) } label: {
                                 SightingRow(
                                     sighting: sighting,
                                     photoCount: model.fieldPhotos.photos(forSighting: sighting.id).count,
@@ -667,12 +680,12 @@ struct MetalNotesScreen: View {
         .sheet(item: $inspectedPhoto) { photo in
             FieldPhotoViewer(photo: photo, store: model.fieldPhotos, language: catalog.language.appLanguage)
         }
-        .sheet(item: $editingSighting) { sighting in
+        // 草稿在 model.sightingEdit 里。不挂 onDismiss 去清草稿：折叠/展开重建视图树时旧 sheet
+        // 也会被收起，那时清掉就前功尽弃。有改动时编辑器禁止下滑关闭，所以不会留下孤儿照片。
+        .sheet(item: $model.sightingEdit) { session in
             SightingEditor(
                 model: model,
-                sighting: sighting,
-                speciesName: catalog.insects.first(where: { $0.id == sighting.speciesID })?.name ?? sighting.speciesID,
-                isNew: model.sightings.sighting(id: sighting.id) == nil,
+                speciesName: catalog.insects.first(where: { $0.id == session.draft.speciesID })?.name ?? session.draft.speciesID,
                 language: catalog.language.appLanguage
             )
         }
