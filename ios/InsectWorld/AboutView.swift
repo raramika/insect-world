@@ -75,7 +75,7 @@ struct AboutView: View {
                             Text(language.displayName).tag(language)
                         }
                     }
-                    Text(copy("界面与图鉴资料支持简体中文、繁体中文、英语、日语、韩语、西班牙语和阿拉伯语。", "The interface and catalog support Simplified Chinese, Traditional Chinese, English, Japanese, Korean, Spanish, and Arabic."))
+                    Text(copy("界面支持简体中文、繁体中文、英语、日语、韩语、西班牙语、阿拉伯语、法语和德语。图鉴资料缺少对应译文时使用英语。", "The interface supports Simplified Chinese, Traditional Chinese, English, Japanese, Korean, Spanish, Arabic, French, and German. Catalog entries use English when no matching translation is available."))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }

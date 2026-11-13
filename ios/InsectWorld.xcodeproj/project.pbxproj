@@ -24,7 +24,9 @@
 		15AD9D9477804FA6CD60CD59 /* OnlineAIConsentStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 143D2254443FBB875F3A6CCD /* OnlineAIConsentStore.swift */; };
 		17083BA614C07401C7F7D53D /* InsectSightingStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7949EF3FE8DB60761CF330E2 /* InsectSightingStore.swift */; };
 		17CBB62FEEB7AA48BDFADD1C /* AppModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79A9FD898952651AA04A9E49 /* AppModelTests.swift */; };
+		185F76C2BBC5515F6D833ECA /* ui.de.json in Resources */ = {isa = PBXBuildFile; fileRef = C9C61EC450EC5BCA414ECA5F /* ui.de.json */; };
 		19058F3F30C5272FB293B9F0 /* ui.ja.json in Resources */ = {isa = PBXBuildFile; fileRef = F87CBFE2EB5A6AC02D101258 /* ui.ja.json */; };
+		191B16D92B6E7E77A5BAFD55 /* ui.fr.json in Resources */ = {isa = PBXBuildFile; fileRef = C861AB935595B40F77DFA389 /* ui.fr.json */; };
 		1B03E03F7EC89DDA2307322C /* InsectPhotoPipeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACB5D43249EC8D1B9877E870 /* InsectPhotoPipeline.swift */; };
 		1CAA53FE551E31A47A7409B0 /* catalog.en.json in Resources */ = {isa = PBXBuildFile; fileRef = F2E219D6D5008FB27ACCC771 /* catalog.en.json */; };
 		1DB484C732D51EC0488EAF43 /* hister-beetle.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 01250CAACB75DC88D1AF8044 /* hister-beetle.iwm */; };
@@ -122,6 +124,7 @@
 		DB3409A597BDFCCB9783B213 /* katydid.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 850480A90F50A70BF339AAD5 /* katydid.iwm */; };
 		DFF1AF8E59B897F2AB63BD50 /* MetalExplorerScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 089A1E474967225530AAE962 /* MetalExplorerScreen.swift */; };
 		E33AD3C1DB490ED9A209661C /* PremiumPaywallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCCECE23726DF09A39C55634 /* PremiumPaywallView.swift */; };
+		E5334C0608A6509B8D752DD2 /* AITrialStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE2ECF0FA1326D5D8EAD502D /* AITrialStore.swift */; };
 		E6A6D3D9514B2C5121FC9DCA /* crane-fly.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 9BC1B6741D7002BE7664ADC5 /* crane-fly.iwm */; };
 		E6F61BCB8E5D8D5E432296D9 /* darkling-beetle.iwm in Resources */ = {isa = PBXBuildFile; fileRef = 56CE9F119EDAEC3F0CB8F500 /* darkling-beetle.iwm */; };
 		E7D76FA2B19F62D055C9E267 /* InsectLearningProgressStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA995403B7D7317E5869232F /* InsectLearningProgressStore.swift */; };
@@ -166,6 +169,7 @@
 		04AB464E10AAD1ADE68D27AB /* ui.ko.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = ui.ko.json; sourceTree = "<group>"; };
 		050081C7BE049B4151D25202 /* catalog.ar.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = catalog.ar.json; sourceTree = "<group>"; };
 		059DAD0ED2C58C78C277DF10 /* tiger-beetle.iwm */ = {isa = PBXFileReference; path = "tiger-beetle.iwm"; sourceTree = "<group>"; };
+		05AEC14BA2D5F1BE73E920DE /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		065ABBAF0A2CC0EAFF795CB0 /* leaf-beetle.iwm */ = {isa = PBXFileReference; path = "leaf-beetle.iwm"; sourceTree = "<group>"; };
 		067899C3A153C01336CAAF69 /* blister-beetle.iwm */ = {isa = PBXFileReference; path = "blister-beetle.iwm"; sourceTree = "<group>"; };
 		086C00069F78978DA070317C /* robber-fly.iwm */ = {isa = PBXFileReference; path = "robber-fly.iwm"; sourceTree = "<group>"; };
@@ -266,6 +270,7 @@
 		AC98207FF6E1A21FFDDD18ED /* hawk-moth.iwm */ = {isa = PBXFileReference; path = "hawk-moth.iwm"; sourceTree = "<group>"; };
 		ACB5D43249EC8D1B9877E870 /* InsectPhotoPipeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsectPhotoPipeline.swift; sourceTree = "<group>"; };
 		AD9A95C76D23968C2AFEFF56 /* DeepSeekQuestionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeepSeekQuestionService.swift; sourceTree = "<group>"; };
+		AE2ECF0FA1326D5D8EAD502D /* AITrialStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AITrialStore.swift; sourceTree = "<group>"; };
 		AE64D503255BE5A54C90085F /* honeybee.iwm */ = {isa = PBXFileReference; path = honeybee.iwm; sourceTree = "<group>"; };
 		AF0EB522146383FBF27220C0 /* lacewing.iwm */ = {isa = PBXFileReference; path = lacewing.iwm; sourceTree = "<group>"; };
 		B01057CE26AF583C5982747A /* click-beetle.iwm */ = {isa = PBXFileReference; path = "click-beetle.iwm"; sourceTree = "<group>"; };
@@ -281,13 +286,16 @@
 		C022094EABD89B04DD9F5709 /* catalog.zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "catalog.zh-Hant.json"; sourceTree = "<group>"; };
 		C28BC0D50D9C322F93DD5F94 /* flower-chafer.iwm */ = {isa = PBXFileReference; path = "flower-chafer.iwm"; sourceTree = "<group>"; };
 		C6F19246290022ADA20D6F3C /* DuoAdaptationUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuoAdaptationUITests.swift; sourceTree = "<group>"; };
+		C861AB935595B40F77DFA389 /* ui.fr.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = ui.fr.json; sourceTree = "<group>"; };
 		C9586667A7BF75FD2503E70B /* InsectDailyObservationStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsectDailyObservationStore.swift; sourceTree = "<group>"; };
+		C9C61EC450EC5BCA414ECA5F /* ui.de.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = ui.de.json; sourceTree = "<group>"; };
 		CC136F1CA900C36D96FCE4AD /* ground-beetle.iwm */ = {isa = PBXFileReference; path = "ground-beetle.iwm"; sourceTree = "<group>"; };
 		CCDEA92D232A2F7C640C1B06 /* AppStrings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStrings.swift; sourceTree = "<group>"; };
 		D1564CB7B1BE40E6392E3DD5 /* InsectWorldUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = InsectWorldUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		D2755300EA88C00FE3555FB2 /* catalog.es.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = catalog.es.json; sourceTree = "<group>"; };
 		D74C661ABA6477C2784648FB /* ladybird.iwm */ = {isa = PBXFileReference; path = ladybird.iwm; sourceTree = "<group>"; };
 		DCCECE23726DF09A39C55634 /* PremiumPaywallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PremiumPaywallView.swift; sourceTree = "<group>"; };
+		E29C5EB5564D360D5D02780E /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		E29FEC94BCCBE16FBAFA88EB /* dobsonfly.iwm */ = {isa = PBXFileReference; path = dobsonfly.iwm; sourceTree = "<group>"; };
 		E2AF68D9A0DB4A8552FCC081 /* rove-beetle.iwm */ = {isa = PBXFileReference; path = "rove-beetle.iwm"; sourceTree = "<group>"; };
 		E4532E81BF859360A64BA626 /* SightingViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SightingViews.swift; sourceTree = "<group>"; };
@@ -311,6 +319,7 @@
 			isa = PBXGroup;
 			children = (
 				FE77D3EB3B5E6E70BC185A52 /* AboutView.swift */,
+				AE2ECF0FA1326D5D8EAD502D /* AITrialStore.swift */,
 				68BB10FFB26CD4D608EB833E /* AppModel.swift */,
 				CCDEA92D232A2F7C640C1B06 /* AppStrings.swift */,
 				12FF690C5C21862EFA2983D5 /* AppTheme.swift */,
@@ -449,7 +458,9 @@
 			isa = PBXGroup;
 			children = (
 				FC92920CB40161DD7B666150 /* ui.ar.json */,
+				C9C61EC450EC5BCA414ECA5F /* ui.de.json */,
 				506A34F85F9E91ACEA6216B4 /* ui.es.json */,
+				C861AB935595B40F77DFA389 /* ui.fr.json */,
 				F87CBFE2EB5A6AC02D101258 /* ui.ja.json */,
 				04AB464E10AAD1ADE68D27AB /* ui.ko.json */,
 			);
@@ -602,8 +613,10 @@
 			knownRegions = (
 				Base,
 				ar,
+				de,
 				en,
 				es,
+				fr,
 				ja,
 				ko,
 				"zh-Hans",
@@ -700,7 +713,9 @@
 				F2854817C8181F09840C0313 /* tortoise-beetle.iwm in Resources */,
 				2D879084E2B94396C9DD6953 /* treehopper.iwm in Resources */,
 				136A9A410344262561786B1C /* ui.ar.json in Resources */,
+				185F76C2BBC5515F6D833ECA /* ui.de.json in Resources */,
 				24D2BB5F11606C4F6BEB8F55 /* ui.es.json in Resources */,
+				191B16D92B6E7E77A5BAFD55 /* ui.fr.json in Resources */,
 				19058F3F30C5272FB293B9F0 /* ui.ja.json in Resources */,
 				7684DE028F84DB60FCC7B977 /* ui.ko.json in Resources */,
 				F2B2B2B34338BE364B1D4548 /* water-scavenger.iwm in Resources */,
@@ -727,6 +742,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				E5334C0608A6509B8D752DD2 /* AITrialStore.swift in Sources */,
 				981BC071CD782332327EF69C /* AboutView.swift in Sources */,
 				5C3247C7550EB3300AD392EE /* AppModel.swift in Sources */,
 				13E2CA74D1412FE40F5DD8BF /* AppStrings.swift in Sources */,
@@ -808,8 +824,10 @@
 			isa = PBXVariantGroup;
 			children = (
 				3E3AA14591AEAAFDF47743E4 /* ar */,
+				E29C5EB5564D360D5D02780E /* de */,
 				3E347C109FDEA43DB444C3E8 /* en */,
 				8D17E84EC8ADA7CF2C25DC63 /* es */,
+				05AEC14BA2D5F1BE73E920DE /* fr */,
 				244BEA6B7323DA4BF7D9B625 /* ja */,
 				5515E153DDFC3A348B731C5E /* ko */,
 				033F7AC905F9CF59B88D7BC8 /* zh-Hans */,
@@ -952,7 +970,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 6;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = 2M8LMHZ4BG;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -972,7 +990,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.1.0;
+				MARKETING_VERSION = 1.1.1;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -1019,7 +1037,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 6;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 2M8LMHZ4BG;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -1033,7 +1051,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.1.0;
+				MARKETING_VERSION = 1.1.1;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";

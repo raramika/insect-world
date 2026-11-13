@@ -3,6 +3,63 @@ import XCTest
 
 @MainActor
 final class AppModelTests: XCTestCase {
+    func testUnsupportedSystemLanguagesFallBackToEnglish() {
+        XCTAssertEqual(AppLanguage.resolve(preferredLanguages: []), .en)
+        XCTAssertEqual(AppLanguage.resolve(preferredLanguages: ["sv-SE", "ru-RU"]), .en)
+        XCTAssertEqual(AppLanguage.resolve(preferredLanguages: ["en-GB", "zh-Hans"]), .en)
+        XCTAssertEqual(AppLanguage.resolve(preferredLanguages: ["sv-SE", "fr-CA"]), .fr)
+        XCTAssertEqual(AppLanguage.resolve(preferredLanguages: ["de-CH"]), .de)
+        XCTAssertEqual(AppLanguage.resolve(preferredLanguages: ["zh_Hant_MO"]), .zhHant)
+    }
+
+    func testFrenchAndGermanUseEnglishForUntranslatedTextAndCatalogContent() {
+        let original = AppStrings.language
+        defer { AppStrings.setLanguage(original) }
+        for language in [AppLanguage.fr, .de] {
+            AppStrings.setLanguage(language)
+            XCTAssertEqual(AppStrings.text("未收录的测试文案", "English fallback"), "English fallback")
+            XCTAssertEqual(MetalInsectCatalog.Language.preferred, .en)
+            XCTAssertFalse(language.isRightToLeft)
+        }
+    }
+
+    func testFrenchAndGermanInterfacePacksResolveNavigationAndNestedCounts() {
+        XCTAssertEqual(AppStrings.text("探索", "Explore", language: .fr), "Explorer")
+        XCTAssertEqual(AppStrings.text("图鉴", "Catalog", language: .de), "Katalog")
+        XCTAssertEqual(
+            AppStrings.text("观察照片（3）", "Observation photos (3)", language: .fr),
+            "Photos d’observation (3)"
+        )
+        XCTAssertEqual(
+            AppStrings.text("本页测验：已掌握 2 / 5", "Quiz: 2 / 5", language: .de),
+            "Quiz dieser Seite: 2 / 5 beherrscht"
+        )
+    }
+
+    func testTranslatedStarterPromptsRetainEnglishCatalogIntentAndDisplayedQuestion() throws {
+        let catalog = MetalInsectCatalog.load(language: .en, bundle: Bundle(for: AppModel.self))
+        let answerer = InsectQuestionAnswerer(catalog: catalog)
+        let prompts = [
+            ("帝王蝶迁徙到哪里？", "Where does the monarch butterfly migrate?", "monarch-butterfly"),
+            ("大蚊会叮人吸血吗？", "Do crane flies bite or drink blood?", "crane-fly"),
+            ("熊蜂为什么会声波授粉？", "Why do bumblebees buzz-pollinate?", "bumblebee"),
+            ("怎么认出德国小蠊？", "How can I identify a German cockroach?", "cockroach")
+        ]
+        for language in [AppLanguage.fr, .de] {
+            for (zh, english, speciesID) in prompts {
+                let question = AppStrings.text(zh, english, language: language)
+                let answer = try XCTUnwrap(answerer.answer(to: question))
+                XCTAssertEqual(answer.species.id, speciesID)
+                XCTAssertEqual(answer.question, question)
+                XCTAssertFalse(answer.text.isEmpty)
+                if speciesID == "monarch-butterfly" {
+                    XCTAssertTrue(answer.text.contains("Mexico"))
+                    XCTAssertEqual(answer.sources, ["Range", "Habitat and ecology"])
+                }
+            }
+        }
+    }
+
     func testShareURLUsesCurrentSpecies() {
         let model = AppModel()
         model.speciesID = "ladybird"
@@ -33,6 +90,29 @@ final class AppModelTests: XCTestCase {
         XCTAssertTrue(OnlineAIConsentStore(defaults: defaults).hasConsented)
         consent.withdraw()
         XCTAssertFalse(OnlineAIConsentStore(defaults: defaults).hasConsented)
+    }
+
+    func testAITrialStartsWithAllowanceAndPersistsServerCount() {
+        let suite = "AITrialTests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        var idLoads = 0
+        let trial = AITrialStore(defaults: defaults) {
+            idLoads += 1
+            return "6f1c2a7e-3b4d-4e5f-8a9b-0c1d2e3f4a5b"
+        }
+
+        XCTAssertEqual(trial.remaining, AITrialStore.allowance)
+        XCTAssertEqual(trial.isAvailable, InsectWorldReleaseFeatures.aiSubscriptionsEnabled)
+        XCTAssertEqual(trial.installID, trial.installID)
+        XCTAssertEqual(idLoads, 1, "The install ID is read once and cached")
+
+        trial.record(remaining: 2)
+        XCTAssertEqual(AITrialStore(defaults: defaults).remaining, 2)
+        trial.markExhausted()
+        let reloaded = AITrialStore(defaults: defaults)
+        XCTAssertEqual(reloaded.remaining, 0)
+        XCTAssertFalse(reloaded.isAvailable)
     }
 
     func testStarterCollectionSpansThePrimarySpecimenTypes() {

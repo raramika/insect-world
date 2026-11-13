@@ -69,7 +69,7 @@ struct MetalGalleryScreen: View {
             if let dailySpecies {
                 DailyObservationCard(
                     species: dailySpecies,
-                    language: catalog.language.appLanguage,
+                    language: model.language,
                     isComplete: model.dailyObservations.isComplete(),
                     streak: model.dailyObservations.currentStreak()
                 ) {
@@ -79,7 +79,7 @@ struct MetalGalleryScreen: View {
                 .padding(.top, 8)
             }
             if !filter.isFiltering {
-                CollectionCard(collection: collection, language: catalog.language) { model.isShowingJournal = true }
+                CollectionCard(collection: collection, language: catalog.language, interfaceLanguage: model.language) { model.isShowingJournal = true }
                     .padding(.horizontal)
                     .padding(.top, 8)
                 Button { model.openFieldKey() } label: {
@@ -124,7 +124,7 @@ struct MetalGalleryScreen: View {
                     } label: {
                         SpeciesTile(
                             species: species,
-                            language: catalog.language.appLanguage,
+                            language: model.language,
                             isLocked: locked,
                             isCollected: model.sightings.speciesIDs.contains(species.id)
                         )
@@ -580,7 +580,7 @@ struct MetalNotesScreen: View {
                                 SightingRow(
                                     sighting: sighting,
                                     photoCount: model.fieldPhotos.photos(forSighting: sighting.id).count,
-                                    language: catalog.language.appLanguage
+                                    language: model.language
                                 )
                             }
                             .accessibilityIdentifier("sighting-\(sighting.id.uuidString)")
@@ -602,7 +602,7 @@ struct MetalNotesScreen: View {
                             ScrollView(.horizontal) {
                                 LazyHStack(spacing: 12) {
                                     ForEach(photos) { photo in
-                                        FieldPhotoThumbnail(photo: photo, store: model.fieldPhotos, language: catalog.language.appLanguage) {
+                                        FieldPhotoThumbnail(photo: photo, store: model.fieldPhotos, language: model.language) {
                                             inspectedPhoto = photo
                                         }
                                     }
@@ -678,7 +678,7 @@ struct MetalNotesScreen: View {
             }
         }
         .sheet(item: $inspectedPhoto) { photo in
-            FieldPhotoViewer(photo: photo, store: model.fieldPhotos, language: catalog.language.appLanguage)
+            FieldPhotoViewer(photo: photo, store: model.fieldPhotos, language: model.language)
         }
         // 草稿在 model.sightingEdit 里。不挂 onDismiss 去清草稿：折叠/展开重建视图树时旧 sheet
         // 也会被收起，那时清掉就前功尽弃。有改动时编辑器禁止下滑关闭，所以不会留下孤儿照片。
@@ -686,7 +686,7 @@ struct MetalNotesScreen: View {
             SightingEditor(
                 model: model,
                 speciesName: catalog.insects.first(where: { $0.id == session.draft.speciesID })?.name ?? session.draft.speciesID,
-                language: catalog.language.appLanguage
+                language: model.language
             )
         }
         .alert(copy("照片导入失败", "Photo import failed"), isPresented: Binding(
@@ -718,7 +718,7 @@ struct MetalNotesScreen: View {
         model.sightings.markdown(
             nameForSpeciesID: { id in catalog.insects.first(where: { $0.id == id })?.name },
             photoCount: { model.fieldPhotos.photos(forSighting: $0).count },
-            language: catalog.language.appLanguage,
+            language: model.language,
             speciesFilter: speciesID
         )
     }
@@ -905,6 +905,15 @@ struct MetalAskScreen: View {
                         ? copy("AI Pro 提供基于内置图鉴的 DeepSeek V4 Flash 在线讲解；所有用户均可使用本地离线回答。不会发送笔记、照片或问答历史。", "AI Pro provides DeepSeek V4 Flash explanations grounded in the bundled catalog; local offline answers are available to everyone. Notes, photos, and question history are never sent.")
                         : copy("使用内置图鉴进行本地离线问答，不会发送笔记、照片或问答历史。", "Ask questions using the bundled offline catalog. Notes, photos, and question history are never sent."))
                         .font(.subheadline).foregroundStyle(.secondary)
+                    if !model.purchases.hasAIPro && model.aiTrial.isAvailable {
+                        let trialRemaining = model.aiTrial.remaining
+                        Label(copy("免费试用：还可获得 \(trialRemaining) 次在线讲解", "Free trial: \(trialRemaining) online explanations left"), systemImage: "gift")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(AppTheme.bronze)
+                            .padding(.horizontal, 10).padding(.vertical, 5)
+                            .background(AppTheme.bronze.opacity(0.12), in: Capsule())
+                            .accessibilityIdentifier("ask-ai-trial-remaining")
+                    }
                 }
 
                 HStack(spacing: 10) {
@@ -969,8 +978,11 @@ struct MetalAskScreen: View {
                         Image(systemName: "sparkles")
                             .foregroundStyle(AppTheme.bronze)
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(copy("想继续获得在线讲解？", "Want an online explanation too?"))
+                            Text(model.aiTrial.remaining == 0
+                                ? copy("免费在线讲解已用完", "Your free online explanations are used up")
+                                : copy("想继续获得在线讲解？", "Want an online explanation too?"))
                                 .font(.subheadline.weight(.semibold))
+                                .accessibilityIdentifier("ask-ai-upgrade-title")
                             Text(copy("升级 AI Pro 后，可在同一 Apple 账户的 iPhone 与 iPad 上使用基于内置图鉴的在线讲解。", "Upgrade to AI Pro for catalog-grounded online explanations on your iPhone and iPad with the same Apple Account."))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
@@ -1154,7 +1166,10 @@ struct MetalAskScreen: View {
         answer = localAnswer
         didNotFindAnswer = false
         isQuestionFocused = false
-        guard model.purchases.hasAIPro else {
+        // AI Pro uses the subscription; everyone else may spend the free trial before
+        // falling back to the offline answer and the upgrade prompt.
+        let usesTrial = !model.purchases.hasAIPro
+        guard model.purchases.hasAIPro || model.aiTrial.isAvailable else {
             isRequestingAI = false
             isShowingOfflineAnswer = true
             isShowingAIUpgradePrompt = InsectWorldReleaseFeatures.aiSubscriptionsEnabled
@@ -1174,20 +1189,29 @@ struct MetalAskScreen: View {
         isShowingOfflineAnswer = false
         requestTask = Task {
             do {
-                guard let transactionJWS = await model.purchases.activeAIEntitlementJWS() else {
+                let credential: DeepSeekQuestionService.Credential
+                if usesTrial {
+                    credential = .trial(installID: model.aiTrial.installID)
+                } else if let transactionJWS = await model.purchases.activeAIEntitlementJWS() {
+                    credential = .subscription(transactionJWS: transactionJWS)
+                } else {
                     throw DeepSeekQuestionService.ServiceError.entitlementRequired
                 }
-                let text = try await deepSeek.answer(
+                let reply = try await deepSeek.answer(
                     question: submittedQuestion,
                     species: localAnswer.species,
                     language: catalog.language,
-                    transactionJWS: transactionJWS
+                    credential: credential
                 )
+                if let trialRemaining = reply.trialRemaining {
+                    model.aiTrial.record(remaining: trialRemaining)
+                    isShowingAIUpgradePrompt = trialRemaining == 0
+                }
                 try Task.checkCancellation()
                 let onlineAnswer = InsectQuestionAnswerer.Answer(
                     question: submittedQuestion,
                     species: localAnswer.species,
-                    text: text,
+                    text: reply.text,
                     sources: [copy("DeepSeek V4 Flash", "DeepSeek V4 Flash"), copy("内置图鉴", "Bundled catalog")]
                 )
                 answer = onlineAnswer
@@ -1196,6 +1220,10 @@ struct MetalAskScreen: View {
             } catch is CancellationError {
                 return
             } catch {
+                if case DeepSeekQuestionService.ServiceError.trialExhausted = error {
+                    model.aiTrial.markExhausted()
+                    isShowingAIUpgradePrompt = true
+                }
                 answer = localAnswer
                 isShowingOfflineAnswer = true
                 model.questionHistory.append(localAnswer)

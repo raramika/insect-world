@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createAppleEntitlementVerifier } from "./entitlement.mjs";
 import { QuotaStore } from "./quota.mjs";
+import { isTrialID, TrialStore } from "./trial.mjs";
 import { catalogContext, clean } from "./catalog.mjs";
 
 const serviceDirectory = dirname(fileURLToPath(import.meta.url));
@@ -22,6 +23,16 @@ const quotaStore = await new QuotaStore({
   filePath: quotaPath,
   hourlyLimit,
   monthlyLimit,
+}).init();
+// AI_TRIAL_LIMIT=0 turns the free trial off; the app then falls back to offline answers.
+const trialLimit = nonNegativeInteger(process.env.AI_TRIAL_LIMIT, 5);
+const trialIPDailyLimit = positiveInteger(process.env.AI_TRIAL_IP_DAILY_LIMIT, 30);
+const trialGlobalDailyLimit = positiveInteger(process.env.AI_TRIAL_GLOBAL_DAILY_LIMIT, 500);
+const trialStore = await new TrialStore({
+  filePath: process.env.AI_TRIAL_FILE || "/www/server/insect-world-ai/trial.json",
+  perInstallLimit: trialLimit,
+  perIPDailyLimit: trialIPDailyLimit,
+  globalDailyLimit: trialGlobalDailyLimit,
 }).init();
 
 if (!apiKey) throw new Error("DeepSeek API key is empty");
@@ -102,22 +113,42 @@ async function answer(request, response) {
   const context = catalogContext(canonicalCatalog, speciesID);
   if (!question || !context) return json(response, 400, { error: "UNKNOWN_SPECIES" });
 
-  const entitlement = await entitlementVerifier.verify(input?.transactionJWS);
-  if (!entitlement.ok) {
-    const status = entitlement.error === "AI_ENTITLEMENT_NOT_READY" ? 503 : 403;
-    return json(response, status, { error: entitlement.error });
+  // A request without a subscription transaction but with an anonymous install ID uses the free trial.
+  const usesTrial = input?.transactionJWS == null && isTrialID(input?.trialID);
+  let trial = null;
+  if (usesTrial) {
+    if (trialLimit === 0) return json(response, 403, { error: "AI_TRIAL_EXHAUSTED", trialRemaining: 0 });
+    try {
+      trial = await trialStore.consume(input.trialID, ip);
+    } catch (error) {
+      console.error("Trial persistence failed", error?.code || "unknown_error");
+      return json(response, 503, { error: "QUOTA_UNAVAILABLE" });
+    }
+    if (!trial.allowed) {
+      return trial.reason === "AI_TRIAL_EXHAUSTED"
+        ? json(response, 403, { error: trial.reason, trialRemaining: 0 })
+        : json(response, 429, { error: trial.reason }, { "Retry-After": String(trial.retryAfterSeconds) });
+    }
+  } else {
+    const entitlement = await entitlementVerifier.verify(input?.transactionJWS);
+    if (!entitlement.ok) {
+      const status = entitlement.error === "AI_ENTITLEMENT_NOT_READY" ? 503 : 403;
+      return json(response, status, { error: entitlement.error });
+    }
+    const rateKey = entitlement.rateKey ? `subscription:${entitlement.rateKey}` : `ip:${ip}`;
+    let quota;
+    try {
+      quota = await quotaStore.consume(rateKey);
+    } catch (error) {
+      console.error("Quota persistence failed", error?.code || "unknown_error");
+      return json(response, 503, { error: "QUOTA_UNAVAILABLE" });
+    }
+    if (!quota.allowed) {
+      return json(response, 429, { error: quota.reason }, { "Retry-After": String(quota.retryAfterSeconds) });
+    }
   }
-  const rateKey = entitlement.rateKey ? `subscription:${entitlement.rateKey}` : `ip:${ip}`;
-  let quota;
-  try {
-    quota = await quotaStore.consume(rateKey);
-  } catch (error) {
-    console.error("Quota persistence failed", error?.code || "unknown_error");
-    return json(response, 503, { error: "QUOTA_UNAVAILABLE" });
-  }
-  if (!quota.allowed) {
-    return json(response, 429, { error: quota.reason }, { "Retry-After": String(quota.retryAfterSeconds) });
-  }
+  // A failed answer must not use up one of the few trial questions.
+  const refundTrial = () => (trial ? trialStore.release(trial.ticket).catch(() => {}) : undefined);
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 28_000);
@@ -148,11 +179,15 @@ async function answer(request, response) {
     const content = clean(payload?.choices?.[0]?.message?.content, 5000);
     if (!upstream.ok || !content) {
       console.error("DeepSeek upstream error", upstream.status, payload?.error?.type || "empty_response");
+      await refundTrial();
       return json(response, 502, { error: "AI_UNAVAILABLE" });
     }
-    return json(response, 200, { answer: content, model });
+    return json(response, 200, trial
+      ? { answer: content, model, trialRemaining: trial.trialRemaining }
+      : { answer: content, model });
   } catch (error) {
     console.error("DeepSeek request failed", error?.name || "unknown_error");
+    await refundTrial();
     return json(response, 504, { error: "AI_TIMEOUT" });
   } finally {
     clearTimeout(timer);
@@ -167,6 +202,7 @@ const server = http.createServer(async (request, response) => {
       model,
       catalog: { version: canonicalCatalog.version, species: Object.keys(canonicalCatalog.species ?? {}).length },
       quota: { hourlyLimit, monthlyLimit },
+      trial: { perInstall: trialLimit, perIPDaily: trialIPDailyLimit, globalDaily: trialGlobalDailyLimit },
       entitlement: entitlement.enabled ? (entitlement.ready ? "ready" : "configuration_required") : "disabled",
     });
   }
@@ -179,4 +215,10 @@ server.listen(port, host, () => console.log(`Insect World AI listening on ${host
 function positiveInteger(value, fallback) {
   const parsed = Number(value);
   return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : fallback;
+}
+
+function nonNegativeInteger(value, fallback) {
+  if (value === undefined || value === "") return fallback;
+  const parsed = Number(value);
+  return Number.isSafeInteger(parsed) && parsed >= 0 ? parsed : fallback;
 }

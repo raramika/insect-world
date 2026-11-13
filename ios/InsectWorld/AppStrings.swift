@@ -5,6 +5,8 @@ enum AppLanguage: String, CaseIterable, Identifiable {
     case zhHans
     case zhHant
     case en
+    case fr
+    case de
     case ja
     case ko
     case es
@@ -14,10 +16,12 @@ enum AppLanguage: String, CaseIterable, Identifiable {
 
     var displayName: String {
         switch self {
-        case .system: "跟随系统"
+        case .system: AppStrings.text("跟随系统", "System")
         case .zhHans: "简体中文"
         case .zhHant: "繁體中文"
         case .en: "English"
+        case .fr: "Français"
+        case .de: "Deutsch"
         case .ja: "日本語"
         case .ko: "한국어"
         case .es: "Español"
@@ -27,13 +31,22 @@ enum AppLanguage: String, CaseIterable, Identifiable {
 
     var resolved: AppLanguage {
         guard self == .system else { return self }
-        let identifier = Locale.preferredLanguages.first?.lowercased() ?? "en"
-        if identifier.hasPrefix("zh-hant") || identifier.hasPrefix("zh-tw") || identifier.hasPrefix("zh-hk") { return .zhHant }
-        if identifier.hasPrefix("zh") { return .zhHans }
-        if identifier.hasPrefix("ja") { return .ja }
-        if identifier.hasPrefix("ko") { return .ko }
-        if identifier.hasPrefix("es") { return .es }
-        if identifier.hasPrefix("ar") { return .ar }
+        return Self.resolve(preferredLanguages: Locale.preferredLanguages)
+    }
+
+    static func resolve(preferredLanguages: [String]) -> AppLanguage {
+        for value in preferredLanguages {
+            let identifier = value.lowercased().replacingOccurrences(of: "_", with: "-")
+            if identifier.hasPrefix("zh-hant") || identifier.hasPrefix("zh-tw") || identifier.hasPrefix("zh-hk") || identifier.hasPrefix("zh-mo") { return .zhHant }
+            if identifier.hasPrefix("zh") { return .zhHans }
+            if identifier.hasPrefix("en") { return .en }
+            if identifier.hasPrefix("fr") { return .fr }
+            if identifier.hasPrefix("de") { return .de }
+            if identifier.hasPrefix("ja") { return .ja }
+            if identifier.hasPrefix("ko") { return .ko }
+            if identifier.hasPrefix("es") { return .es }
+            if identifier.hasPrefix("ar") { return .ar }
+        }
         return .en
     }
 
@@ -70,6 +83,8 @@ enum AppStrings {
         case .zhHans: zh
         case .zhHant: traditional(zh)
         case .en: en
+        case .fr: translated(zh, language: .fr) ?? en
+        case .de: translated(zh, language: .de) ?? en
         case .ja: translated(zh, language: .ja) ?? en
         case .ko: translated(zh, language: .ko) ?? en
         case .es: translated(zh, language: .es) ?? en
@@ -127,17 +142,58 @@ enum AppStrings {
 
     /// 模板里除插值占位符以外的字符数，用来衡量模板有多具体。
     static func literalCharacterCount(_ template: String) -> Int {
-        template.replacingOccurrences(of: #"\\\([^)]*\)"#, with: "", options: .regularExpression).count
+        let literal = NSMutableString(string: template)
+        for range in interpolationRanges(in: template).reversed() {
+            literal.deleteCharacters(in: range)
+        }
+        return (literal as String).count
+    }
+
+    private static func interpolationRanges(in template: String) -> [NSRange] {
+        let units = Array(template.utf16)
+        var ranges: [NSRange] = []
+        var cursor = 0
+        while cursor + 1 < units.count {
+            guard units[cursor] == 92, units[cursor + 1] == 40 else {
+                cursor += 1
+                continue
+            }
+            let start = cursor
+            var end = cursor + 2
+            var depth = 1
+            var quoted = false
+            var escaped = false
+            while end < units.count, depth > 0 {
+                let unit = units[end]
+                if quoted {
+                    if escaped { escaped = false }
+                    else if unit == 92 { escaped = true }
+                    else if unit == 34 { quoted = false }
+                } else if unit == 34 {
+                    quoted = true
+                } else if unit == 40 {
+                    depth += 1
+                } else if unit == 41 {
+                    depth -= 1
+                }
+                end += 1
+            }
+            if depth == 0 {
+                ranges.append(NSRange(location: start, length: end - start))
+                cursor = end
+            } else {
+                cursor = start + 2
+            }
+        }
+        return ranges
     }
 
     private static func resolveInterpolation(template: String, translation: String, runtime: String) -> String? {
         // 语言包的键是 Swift 源码里的插值表达式原文：一个反斜杠加括号，如 "版本 \\(version)"。
         // 原先这里与上面的 contains 都按两个反斜杠匹配，于是所有带插值的文案在
         // 日/韩/西/阿语下一律回退成英文。
-        let placeholderPattern = #"\\\([^)]*\)"#
-        guard let placeholderRegex = try? NSRegularExpression(pattern: placeholderPattern) else { return nil }
-        let templateRange = NSRange(template.startIndex..., in: template)
-        let templatePlaceholders = placeholderRegex.matches(in: template, range: templateRange)
+        // Calls such as \(store.photos(for: id).count) contain nested parentheses.
+        let templatePlaceholders = interpolationRanges(in: template)
         guard !templatePlaceholders.isEmpty else { return nil }
 
         let templateNSString = template as NSString
@@ -145,10 +201,10 @@ enum AppStrings {
         var cursor = 0
         for placeholder in templatePlaceholders {
             expression += NSRegularExpression.escapedPattern(
-                for: templateNSString.substring(with: NSRange(location: cursor, length: placeholder.range.location - cursor))
+                for: templateNSString.substring(with: NSRange(location: cursor, length: placeholder.location - cursor))
             )
             expression += "(.*?)"
-            cursor = placeholder.range.location + placeholder.range.length
+            cursor = placeholder.location + placeholder.length
         }
         expression += NSRegularExpression.escapedPattern(
             for: templateNSString.substring(from: cursor)
@@ -159,24 +215,23 @@ enum AppStrings {
             return nil
         }
 
-        let translationRange = NSRange(translation.startIndex..., in: translation)
-        let translationPlaceholders = placeholderRegex.matches(in: translation, range: translationRange)
+        let translationPlaceholders = interpolationRanges(in: translation)
         guard translationPlaceholders.count == templatePlaceholders.count else { return nil }
         let translationNSString = translation as NSString
         let runtimeNSString = runtime as NSString
         var output = ""
         cursor = 0
         for (index, placeholder) in translationPlaceholders.enumerated() {
-            output += translationNSString.substring(with: NSRange(location: cursor, length: placeholder.range.location - cursor))
+            output += translationNSString.substring(with: NSRange(location: cursor, length: placeholder.location - cursor))
             output += runtimeNSString.substring(with: captured.range(at: index + 1))
-            cursor = placeholder.range.location + placeholder.range.length
+            cursor = placeholder.location + placeholder.length
         }
         output += translationNSString.substring(from: cursor)
         return output
     }
 
     private static let bundledTranslations: [AppLanguage: [String: String]] = {
-        let languages: [AppLanguage] = [.zhHant, .ja, .ko, .es, .ar]
+        let languages: [AppLanguage] = [.zhHant, .ja, .ko, .es, .ar, .fr, .de]
         return Dictionary(uniqueKeysWithValues: languages.compactMap { language in
             let url = Bundle.main.url(forResource: "ui.\(language.rawValue)", withExtension: "json")
                 ?? Bundle.main.url(forResource: "ui.\(language.rawValue)", withExtension: "json", subdirectory: "Localization")

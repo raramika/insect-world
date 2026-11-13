@@ -51,6 +51,7 @@ struct MetalInsectCatalog: Decodable {
             case .zhHans, .system: .zh
             case .zhHant: .zhHant
             case .en: .en
+            case .fr, .de: .en
             case .ja: .ja
             case .ko: .ko
             case .es: .es

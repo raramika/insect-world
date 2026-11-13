@@ -4,9 +4,10 @@ import SwiftUI
 struct CollectionCard: View {
     let collection: ObservationCollection
     let language: MetalInsectCatalog.Language
+    let interfaceLanguage: AppLanguage
     let onOpen: () -> Void
 
-    private func copy(_ zh: String, _ en: String) -> String { AppStrings.text(zh, en, language: language.appLanguage) }
+    private func copy(_ zh: String, _ en: String) -> String { AppStrings.text(zh, en, language: interfaceLanguage) }
 
     var body: some View {
         Button(action: onOpen) {
@@ -59,7 +60,7 @@ struct ObservationJournalScreen: View {
 
     enum Mode: Hashable { case timeline, calendar }
 
-    private func copy(_ zh: String, _ en: String) -> String { AppStrings.text(zh, en, language: catalog.language.appLanguage) }
+    private func copy(_ zh: String, _ en: String) -> String { AppStrings.text(zh, en, language: model.language) }
     private var collection: ObservationCollection {
         ObservationCollection(sightings: model.sightings.sightings, species: catalog.insects.map { ($0.id, $0.order) })
     }
@@ -97,7 +98,7 @@ struct ObservationJournalScreen: View {
                                         SightingRow(
                                             sighting: sighting,
                                             photoCount: model.fieldPhotos.photos(forSighting: sighting.id).count,
-                                            language: catalog.language.appLanguage
+                                            language: model.language
                                         )
                                     }
                                 }

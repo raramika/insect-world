@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url'
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const SOURCES = path.join(ROOT, 'ios/InsectWorld')
 const PACKS = path.join(SOURCES, 'Resources/Localization')
-const LANGUAGES = ['ja', 'ko', 'es', 'ar']
+const LANGUAGES = ['ja', 'ko', 'es', 'ar', 'fr', 'de']
 
 async function swiftFiles(dir) {
   const entries = await readdir(dir, { withFileTypes: true })
@@ -58,4 +58,4 @@ if (missing > 0) {
   console.error(`\n共 ${missing} 处缺译。把译文补进对应的 ui.<lang>.json 后再发版。`)
   process.exit(1)
 }
-console.log(`✓ iOS 界面文案 ${keys.size} 条，${LANGUAGES.join('/')} 四个语言包齐全`)
+console.log(`✓ iOS 界面文案 ${keys.size} 条，${LANGUAGES.join('/')} 语言包齐全`)

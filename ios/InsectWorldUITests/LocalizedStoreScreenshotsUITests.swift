@@ -10,14 +10,38 @@ final class LocalizedStoreScreenshotsUITests: XCTestCase {
         "en-GB": ("en-GB", "en_GB"),
         "ja": ("ja", "ja_JP"),
         "es": ("es", "es_ES"),
+        "fr": ("fr", "fr_FR"),
+        "de": ("de", "de_DE"),
+        "zh-Hans": ("zh-Hans", "zh_Hans_CN"),
     ]
+
+    func testUnsupportedSystemLanguageRendersEnglishWithChineseRegion() {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-AppleLanguages", "(sv-SE)", "-AppleLocale", "zh_CN",
+            "-interfaceLanguage", "system", "-appearance", "paper", "-lastSpeciesID", "rhinoceros-beetle"
+        ]
+        app.launch()
+        XCTAssertTrue(app.otherElements["metal-canvas"].waitForExistence(timeout: 10))
+        let explore = app.buttons["tab-explore"]
+        XCTAssertTrue(explore.waitForExistence(timeout: 5))
+        XCTAssertEqual(explore.label, "Explore")
+        let gallery = app.buttons["tab-gallery"]
+        XCTAssertEqual(gallery.label, "Catalog")
+    }
 
     func testCaptureLocalizedAppStoreScreenshots() {
         continueAfterFailure = false
         let key = ProcessInfo.processInfo.environment["SCREENSHOT_LANGUAGE"] ?? "en"
-        let setting = Self.locales[key] ?? Self.locales["en"]!
+        guard let setting = Self.locales[key] else {
+            XCTFail("Unsupported screenshot language: \(key)")
+            return
+        }
         let app = XCUIApplication()
-        app.launchArguments = ["-AppleLanguages", "(\(setting.language))", "-AppleLocale", setting.locale]
+        app.launchArguments = [
+            "-AppleLanguages", "(\(setting.language))", "-AppleLocale", setting.locale,
+            "-interfaceLanguage", "system", "-appearance", "paper", "-lastSpeciesID", "rhinoceros-beetle"
+        ]
         app.launch()
         XCTAssertTrue(app.otherElements["metal-canvas"].waitForExistence(timeout: 10))
         sleep(2)
@@ -25,6 +49,13 @@ final class LocalizedStoreScreenshotsUITests: XCTestCase {
 
         open("gallery", in: app)
         XCTAssertTrue(app.descendants(matching: .any)["screen-gallery"].waitForExistence(timeout: 15))
+        if key == "fr" {
+            XCTAssertTrue(app.staticTexts["Observation du jour"].exists || app.staticTexts["Observé aujourd’hui"].exists)
+            XCTAssertTrue(app.staticTexts["Observé sur le terrain : 0 / 63 espèces"].exists)
+        } else if key == "de" {
+            XCTAssertTrue(app.staticTexts["Heutige Beobachtung"].exists || app.staticTexts["Heute beobachtet"].exists)
+            XCTAssertTrue(app.staticTexts["Im Freien gesehen: 0 / 63 Arten"].exists)
+        }
         sleep(1)
         capture(app, "02-catalog", key)
 
@@ -45,7 +76,23 @@ final class LocalizedStoreScreenshotsUITests: XCTestCase {
         open("ask", in: app)
         let suggestion = app.buttons["ask-suggestion-0"]
         XCTAssertTrue(suggestion.waitForExistence(timeout: 15))
-        suggestion.tap()
+        if app.windows.firstMatch.frame.height < 750 {
+            // XCTest cannot reliably scroll the Duo's short display to this button.
+            let field = app.textFields["ask-question"]
+            XCTAssertTrue(field.waitForExistence(timeout: 5))
+            let prompt = suggestion.staticTexts.firstMatch.exists
+                ? suggestion.staticTexts.firstMatch.label : suggestion.label
+            field.tap()
+            field.typeText(prompt + "\n")
+        } else {
+            suggestion.tap()
+        }
+        if let path = ProcessInfo.processInfo.environment["SCREENSHOT_OUTPUT_DIR"] {
+            try? app.debugDescription.write(
+                to: URL(fileURLWithPath: path).appendingPathComponent("\(key)-ask-after-submit.ax.txt"),
+                atomically: true, encoding: .utf8
+            )
+        }
         XCTAssertTrue(app.staticTexts["ask-answer-title"].waitForExistence(timeout: 15))
         _ = app.descendants(matching: .any)["ask-ai-loading"].waitForNonExistence(timeout: 20)
         capture(app, "05-ask", key)
@@ -68,9 +115,15 @@ final class LocalizedStoreScreenshotsUITests: XCTestCase {
     }
 
     private func capture(_ app: XCUIApplication, _ name: String, _ language: String) {
-        let attachment = XCTAttachment(screenshot: app.screenshot())
+        let screenshot = app.screenshot()
+        let attachment = XCTAttachment(screenshot: screenshot)
         attachment.name = "\(language)-\(name)"
         attachment.lifetime = .keepAlways
         add(attachment)
+        if let path = ProcessInfo.processInfo.environment["SCREENSHOT_OUTPUT_DIR"] {
+            let directory = URL(fileURLWithPath: path, isDirectory: true)
+            try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            try? screenshot.pngRepresentation.write(to: directory.appendingPathComponent("\(language)-\(name).png"))
+        }
     }
 }

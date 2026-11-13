@@ -19,8 +19,10 @@ struct InsectQuestionAnswerer {
 
     func answer(to question: String) -> Answer? {
         let question = question.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !question.isEmpty,
-              let species = bestSpecies(for: question) else { return nil }
+        guard !question.isEmpty else { return nil }
+        let retrieval = retrievalQuestion(question)
+        let knownSpecies = retrieval.speciesID.flatMap { id in catalog.insects.first(where: { $0.id == id }) }
+        guard let species = knownSpecies ?? bestSpecies(for: retrieval.text) else { return nil }
 
         return answer(to: question, for: species)
     }
@@ -32,8 +34,30 @@ struct InsectQuestionAnswerer {
         guard !question.isEmpty else { return nil }
 
         let guide = catalog.guides[species.id]
-        let response = responseParts(for: question, species: species, guide: guide)
+        let response = responseParts(for: retrievalQuestion(question).text, species: species, guide: guide)
         return Answer(question: question, species: species, text: response.text, sources: response.sources)
+    }
+
+    /// Translated starter prompts retain their original query intent when the
+    /// corresponding catalog content falls back to English.
+    private func retrievalQuestion(_ question: String) -> (text: String, speciesID: String?) {
+        guard catalog.language == .en else { return (question, nil) }
+        let starters = [
+            ("帝王蝶迁徙到哪里？", "Where does the monarch butterfly migrate?", "monarch-butterfly"),
+            ("大蚊会叮人吸血吗？", "Do crane flies bite or drink blood?", "crane-fly"),
+            ("熊蜂为什么会声波授粉？", "Why do bumblebees buzz-pollinate?", "bumblebee"),
+            ("怎么认出德国小蠊？", "How can I identify a German cockroach?", "cockroach")
+        ]
+        let normalized = normalize(question)
+        for (zh, english, speciesID) in starters {
+            let variants = [english] + [AppLanguage.fr, .de].map {
+                AppStrings.text(zh, english, language: $0)
+            }
+            if variants.contains(where: { normalize($0) == normalized }) {
+                return (english, speciesID)
+            }
+        }
+        return (question, nil)
     }
 
     private func bestSpecies(for question: String) -> MetalInsectCatalog.Species? {
@@ -50,8 +74,12 @@ struct InsectQuestionAnswerer {
         let pinyin = species.pinyin ?? ""
         let identity = normalize("\(species.name) \(pinyin) \(species.latin)")
         var score = 0
-        if normalizedQuestion.contains(normalize(species.name)) { score += 80 }
-        if normalizedQuestion.contains(normalize(species.latin)) || normalizedQuestion.contains(normalize(pinyin)) { score += 60 }
+        let normalizedName = normalize(species.name)
+        let normalizedLatin = normalize(species.latin)
+        let normalizedPinyin = normalize(pinyin)
+        if !normalizedName.isEmpty, normalizedQuestion.contains(normalizedName) { score += 80 }
+        if (!normalizedLatin.isEmpty && normalizedQuestion.contains(normalizedLatin))
+            || (!normalizedPinyin.isEmpty && normalizedQuestion.contains(normalizedPinyin)) { score += 60 }
 
         let guide = catalog.guides[species.id]
         let knowledge = normalize([

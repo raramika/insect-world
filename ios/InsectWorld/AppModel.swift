@@ -76,9 +76,10 @@ final class AppModel {
     let dailyObservations: InsectDailyObservationStore
     let purchases: PurchaseStore
     let onlineAIConsent: OnlineAIConsentStore
+    let aiTrial: AITrialStore
     let sightings: InsectSightingStore
 
-    init(defaults: UserDefaults = .standard, purchases: PurchaseStore = PurchaseStore()) {
+    init(defaults: UserDefaults = .standard, purchases: PurchaseStore = PurchaseStore(), aiTrial: AITrialStore? = nil) {
         self.defaults = defaults
         self.purchases = purchases
         fieldNotes = MetalFieldNotesStore(defaults: defaults)
@@ -89,6 +90,7 @@ final class AppModel {
         sightings = InsectSightingStore(defaults: defaults)
         dailyObservations = InsectDailyObservationStore(defaults: defaults)
         onlineAIConsent = OnlineAIConsentStore(defaults: defaults)
+        self.aiTrial = aiTrial ?? AITrialStore(defaults: defaults)
         appearance = AppAppearance(rawValue: defaults.string(forKey: appearanceKey) ?? "") ?? .paper
         language = AppLanguage(rawValue: defaults.string(forKey: languageKey) ?? "") ?? .system
         AppStrings.setLanguage(language)
