@@ -21,10 +21,16 @@
   opacity: 0.55;
 }
 
+/* 按钮样式重置留着：这一行以后再放按钮（曾经放过点播墙入口）也不用另写一套 */
 .link {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
   color: var(--muted);
   text-decoration: none;
   transition: color 0.16s ease;

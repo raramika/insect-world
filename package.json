@@ -21,6 +21,7 @@
   ],
   "scripts": {
     "dev": "vite",
+    "prebuild": "node scripts/download-photos.mjs",
     "build": "tsc --noEmit && vite build",
     "build:ios": "tsc --noEmit && INSECT_IOS_BUILD=1 vite build --outDir ios/WebApp",
     "build:metal-assets": "vite-node scripts/export-metal-assets.ts && node scripts/export-ai-catalog.mjs",
@@ -30,12 +31,20 @@
     "typecheck": "tsc --noEmit",
     "test": "NODE_OPTIONS=--localstorage-file=/tmp/insect-world-vitest-localstorage vitest run",
     "test:ai": "npm test --prefix ops/insect-world-ai",
+    "test:browser": "node scripts/audit-smoke.mjs",
     "verify:ai-catalog": "node scripts/export-ai-catalog.mjs --check",
     "verify:metal-assets": "node scripts/validate-metal-assets.mjs",
     "ios:test:unit": "bash scripts/ios-test.sh InsectWorldTests",
     "ios:test:paywall": "bash scripts/ios-test.sh InsectWorldUITests/InsectWorldUITests/testPaywallOffersLifetimeCatalogAndAIProSubscriptions",
     "ios:release-preflight": "bash scripts/validate-ios-release.sh",
     "ios:archive": "bash scripts/archive-ios-release.sh",
+    "photos": "node scripts/fetch-photos.mjs",
+    "photos:check": "node scripts/fetch-photos.mjs --check",
+    "photos:notice": "node scripts/photo-notice-cli.mjs",
+    "photos:notice:check": "node scripts/photo-notice-cli.mjs --check",
+    "inbox": "node scripts/inbox.mjs",
+    "db:schema": "wrangler d1 execute insect-world --remote --file=db/schema.sql",
+    "db:seed": "wrangler d1 execute insect-world --remote --file=db/seed.sql",
     "deploy": "bash scripts/deploy.sh",
     "lint": "oxlint src scripts public/sw.js ops/insect-world-ai",
     "verify:ios-strings": "node scripts/check-ios-strings.mjs"
@@ -60,11 +69,15 @@
     "@vitejs/plugin-react": "^6.1.2",
     "jsdom": "^30.1.3",
     "oxlint": "^1.88.0",
+    "playwright": "^1.56.1",
     "typescript": "^7.0.2",
     "vite": "^8.3.4",
     "vite-node": "^6.0.0",
     "vitest": "^5.0.5",
     "wrangler": "^4.151.2"
   },
-  "homepage": "https://insect-world.xinghebit.com"
+  "homepage": "https://insect-world.xinghebit.com",
+  "engines": {
+    "node": ">=22.13.0"
+  }
 }

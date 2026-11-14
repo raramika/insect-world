@@ -15,7 +15,7 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
@@ -26,7 +26,11 @@ jobs:
 
       # 用 ci 而非 install：严格按 lockfile 装，锁不上就直接失败，
       # 免得 CI 悄悄装了跟本地不同的版本
+      #
+      # 安装依赖时跳过隐式下载；构建后单独安装 Chromium 跑浏览器回归。
       - run: npm ci
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
 
       - name: 类型检查
         run: npm run typecheck
@@ -38,8 +42,19 @@ jobs:
       - name: 全量测试
         run: npm test
 
+      - name: 照片署名清单与元数据一致
+        run: npm run photos:notice:check
+
       - name: 生产构建
         run: npm run build
+
+      - name: 安装浏览器
+        # 托管镜像已有 Chromium 的系统库，只下载本项目版本的无头浏览器。
+        # --with-deps 会额外 apt update，并被镜像中无关的微软源 403 阻断。
+        run: npx playwright install --only-shell chromium
+
+      - name: 浏览器回归
+        run: npm run test:browser
 
       - name: AI 服务测试
         run: npm run test:ai

@@ -10,10 +10,12 @@
  * 用法：
  *   npx vite --port 5303 --strictPort &   # dev server（TS 模块由它转译）
  *   node scripts/new-species-shots.mjs [id ...]   # 缺省渲染三只新虫
+ *   node scripts/new-species-shots.mjs ladybird-larva   # 生活史阶段同样可以：
+ *     id 在 builders/stages/ 下有同名文件就从那里取（导出名同样是 build+驼峰）
  *   # 图落在 audit-out/<id>-<view>.png
  */
 import { chromium } from 'playwright'
-import { mkdirSync } from 'node:fs'
+import { existsSync, mkdirSync } from 'node:fs'
 
 const BASE = process.env.SHOTS_BASE ?? 'http://localhost:5303/'
 const OUT = process.env.SHOTS_OUT ?? 'audit-out'
@@ -42,10 +44,13 @@ await page.goto(BASE + 'preview.html', { waitUntil: 'load' })
 
 for (const id of SPECIES) {
   const camelName = 'build' + id.replace(/(^|-)(\w)/g, (_, __, c) => c.toUpperCase())
+  const modPath = existsSync(`src/three/builders/stages/${id}.ts`)
+    ? `/src/three/builders/stages/${id}.ts`
+    : `/src/three/builders/${id}.ts`
   const shots = await page.evaluate(
-    async ({ id, camelName, views }) => {
+    async ({ id, camelName, modPath, views }) => {
       const THREE = await import('/node_modules/three/build/three.module.js')
-      const mod = await import(`/src/three/builders/${id}.ts`)
+      const mod = await import(modPath)
       const builder = mod[camelName]
       if (!builder) throw new Error(`${id} 未导出 ${camelName}`)
       const model = builder()
@@ -69,6 +74,27 @@ for (const id of SPECIES) {
       const key = new THREE.DirectionalLight('#fff6ea', 2.35)
       key.position.set(6, 9, 7)
       key.castShadow = true
+      // 阴影贴图规格也要对齐 preview.tsx：缺省的 512 无偏移贴图会在贴着体表的
+      // 浅浮雕上刷出一层摩尔纹自阴影 —— 那是出图台的病，不是模型的病，
+      // 而验收人只看得到图，会照着这个假象去改模型（2026-08-18 帝王蝶蛹上实撞）
+      key.shadow.mapSize.set(2048, 2048)
+      key.shadow.bias = -0.0006
+      key.shadow.normalBias = 0.02
+      // 阴影相机也要按模型尺寸收紧：缺省是 10×10 的正交框，罩在毫米级的模型
+      // （卵！）上时每个 texel 覆盖模型半径的十几个百分点，出图会刷出一层
+      // 被面纹样的噪点 —— 同样是出图台的病不是模型的病，而验收人只看得到图，
+      // 会照着这个假象去改模型（2026-08-18 柞蚕蛾卵与萤火虫卵上各撞一次）
+      {
+        const r = (model.frameRadius ?? model.radius) * 1.6
+        const c = key.shadow.camera
+        c.left = -r
+        c.right = r
+        c.top = r
+        c.bottom = -r
+        c.near = 0.1
+        c.far = 40
+        c.updateProjectionMatrix()
+      }
       scene.add(key)
       const fillA = new THREE.DirectionalLight('#d6e2ff', 0.85)
       fillA.position.set(-8, 3, -4)
@@ -97,7 +123,7 @@ for (const id of SPECIES) {
       renderer.dispose()
       return out
     },
-    { id, camelName, views: VIEWS },
+    { id, camelName, modPath, views: VIEWS },
   )
 
   for (const [view, dataUrl] of Object.entries(shots)) {

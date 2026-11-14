@@ -18,10 +18,10 @@ const VERSION = '__BUILD_VERSION__'
 const PAGES = `pages-${VERSION}`
 const ASSETS = `assets-${VERSION}`
 /**
- * 不在 /assets/ 下、也没带哈希的同源小文件：首帧前同步加载的主题引导脚本。
+ * 不在 /assets/ 下、也没带哈希的同源小文件：首帧前加载的主题与字体引导脚本。
  * 网络优先、断网读缓存 —— 它改动时要立刻生效，但离线时少了它会闪一下错主题。
  */
-const STATIC = new Set(['/theme-boot.js'])
+const STATIC = new Set(['/theme-boot.js', '/font-boot.js'])
 const OFFLINE_TEXT = {
   zh: '离线状态下这一页还没有缓存。联网后打开过的物种，下次断网也能看。',
   en: 'This page has not been cached for offline use yet. Species you open while online stay available offline.',

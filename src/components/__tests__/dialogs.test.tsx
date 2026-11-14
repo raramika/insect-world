@@ -84,7 +84,7 @@ describe('讲解弹层是非模态对话框', () => {
   it('有 dialog 角色与名字，但不困住焦点（开着时台面照样能转）', () => {
     const insect = INSECTS.find((i) => getGuide(i.id))!
     const { dialog } = openWith((close) => (
-      <Discovery kind="lesson" insect={insect} guide={getGuide(insect.id)} onClose={close} onFocusAnchor={vi.fn()} />
+      <Discovery kind="lesson" insect={insect} guide={getGuide(insect.id)} onClose={close} onFocusAnchor={vi.fn()} onLifeStage={vi.fn()} source="card" />
     ))
     expect(dialog.getAttribute('aria-modal')).toBeNull()
     expect(dialog.getAttribute('aria-label')).toContain(insect.name)

@@ -7,17 +7,29 @@
  * clearcoat 材质会显得像塑料。
  */
 import { Suspense, lazy, memo, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { Canvas, advance, useFrame, useThree } from '@react-three/fiber'
 import { Environment, Html, Lightformer, OrbitControls } from '@react-three/drei'
 import * as THREE from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import type { Insect } from '../data/types'
+import { useT } from '../i18n/useT'
 import type { InsectModel } from './builders/kit'
-import { loadInsectModel } from './registry'
+import { acquireInsectModel, loadInsectModel, cacheStats, knownSpecies } from './registry'
+import { useModelLease } from '../hooks/useModelLease'
+import { acquireStageModel, stageCacheStats, speciesWithStages, builtStagesOf, type LifeStage } from './stages'
+import { applyBlended, makeEmerge, motionFor, resetEmerge, stepBlend } from './motion'
+import { fitDistance, focusDistance } from './framing'
 import { bindContextLoss } from './webgl'
+import { installGLProbes, installThreeProbes, markFirstFrame, pexpose, pinfo, pmark } from '../perf'
 
 /** 后期管线懒加载：+103KB gzip 的 postprocessing 只让真正会用它的桌面端下载（详见 PostFX.tsx 头注释） */
-const PostFX = lazy(() => import('./PostFX'))
+const PostFX = lazy(() => {
+  pmark('postfx-import-start')
+  return import('./PostFX').then((m) => {
+    pmark('postfx-module-loaded')
+    return m
+  })
+})
 
 /**
  * 触屏设备一次性判定，用于渲染降配。
@@ -30,6 +42,23 @@ const PDB = typeof window !== 'undefined' && new URLSearchParams(window.location
 /** 系统「减少动态效果」：CSS 那侧有全局规则兜底，JS 驱动的触角微动在这里问一次 */
 const REDUCED_MOTION =
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/**
+ * 羽化展翅的时长（秒）。真实的翅展开要二十分钟到一小时 —— 这个压缩与把
+ * 扑翅频率压到 4~12Hz 是同一类明摆着的取舍：真实时长没法看，
+ * 但**过程的形状是真的**（先快后慢、边展开边从下垂抬起）。
+ * 3.2 秒是「看得清在发生什么、又不至于等得不耐烦」的折中。
+ */
+const EMERGE_SECONDS = 3.2
+
+/** 主光阴影贴图边长（见 StudioLights 的注释） */
+const SHADOW_MAP_SIZE = COARSE ? 1024 : 2048
+/** 反射环境立方体贴图边长（见 StudioLights 的注释） */
+const ENV_RESOLUTION = COARSE ? 256 : 512
+
+// 把 THREE 挂进 ?perf=1 的调试出口：真机上的微基准要在**页面挂载之前**就能用
+// （后台标签页里 r3f 压根不挂载，见 README「踩过的坑」）
+pexpose({ three: THREE, loadInsectModel, acquireInsectModel, acquireStageModel, cacheStats, stageCacheStats, knownSpecies, speciesWithStages, builtStagesOf, advance })
 
 /** 标注四色经 CSS token 解析（var(--coral) 等），自动跟随明暗主题 */
 const TONE_VAR: Record<string, string> = {
@@ -52,6 +81,8 @@ export type ViewMode = 'normal' | 'isolate' | 'section' | 'layers'
  */
 function InsectMesh({
   model,
+  speciesId,
+  emergeNonce,
   mode,
   spin,
   pauseUntil,
@@ -63,6 +94,14 @@ function InsectMesh({
   /** 由 Scene 持有，Framing 需要用它把局部锚点换算成世界坐标 */
   groupRef: React.MutableRefObject<THREE.Group | null>
   model: InsectModel
+  /** 当前物种 id —— 动作层按它查表（查不到就是不动，没有默认动作） */
+  speciesId: string
+  /**
+   * 每次「蛹/若虫 → 成虫」自增一次，触发一遍羽化展翅。
+   * 判定放在 Scene 那一层：切阶段会重载模型，加载期间这个组件整个卸载，
+   * 记在这里的 ref 活不过那一次。
+   */
+  emergeNonce: number
   mode: ViewMode
   spin: boolean
   /** 交互后的「让转」截止时刻（performance.now() 基准） */
@@ -74,6 +113,26 @@ function InsectMesh({
   /** 触角枢轴列表（D 轮微动）；随模型重建 */
   const antennae = useRef<THREE.Group[]>([])
   const swayT = useRef(0)
+  /** 悬停振翅：累计相位与进出场的幅度权重（0=完全收拢到 rest） */
+  const motionT = useRef(0)
+  const flapBlend = useRef(0)
+  const motion = useMemo(() => motionFor(speciesId), [speciesId])
+  /**
+   * 羽化展翅：正在进行时是已过秒数，不在进行时是 null。
+   *
+   * 3.2 秒是压过的 —— 真实的翅展开要二十分钟到一小时。这跟扑翅频率压到
+   * 4~12Hz 是同一类明摆着的取舍：真实时长没法看，但**过程的形状是真的**
+   * （先快后慢、边展开边从下垂抬起）。
+   */
+  const emergeT = useRef<number | null>(null)
+  const emerge = useMemo(() => makeEmerge(), [])
+
+  useEffect(() => {
+    // nonce 为 0 是初始值，不是一次真实的羽化
+    if (emergeNonce === 0) return
+    if (REDUCED_MOTION) return
+    emergeT.current = 0
+  }, [emergeNonce])
 
   // 切换物种时从略小的尺度弹入，避免生硬替换
   useLayoutEffect(() => {
@@ -114,6 +173,7 @@ function InsectMesh({
 
     const box = new THREE.Box3().setFromObject(model.group)
     onReady(box)
+    pmark('model-committed')
     // ref 是父组件传下来的稳定 ref 对象，这里读写的是它当下挂着的那个 group
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [model, onReady])
@@ -179,8 +239,56 @@ function InsectMesh({
         pivot.rotation.x = s * 0.45
       }
     }
-    // 按需渲染下自己续帧：还在转、还没长完，都得有下一帧
-    if (live || born.current < 1) invalidate()
+
+    /**
+     * 动作层（见 `three/motion/`）：静息微动对所有虫都跑，悬停振翅只给那八只。
+     *
+     * 跟触角摆同一个 `live` 开关，但**不能像触角那样直接停**：触角停在某个
+     * 微小偏角上没人看得出来，翅膀停在冲程中间就是一只僵在半空的虫。
+     * 所以进出各用 0.25 秒把幅度揉进揉出 —— `blend` 落到 0 时，每片翅
+     * 正好回到 `rest`（逐只目视调出来的那个展角）。
+     *
+     * 收拢的写法对任何「以 rest 为基准做偏移」的动作都成立，
+     * 所以这段不必随每个新动作改一遍 —— 那也正是 rest 契约存在的意义。
+     */
+    /**
+     * 羽化展翅优先于常规动作 —— 一只正在把翅撑开的虫不该同时在扑翅。
+     * 走完把翅归位，之后常规动作接管。
+     */
+    let emerging = false
+    if (emergeT.current !== null && model.rig?.wings?.length) {
+      /**
+       * 每帧最多推进 1/30 秒。
+       *
+       * 不夹住的话**整段羽化会被一两帧吃掉**：羽化紧接在成虫模型加载之后，
+       * 而构建几何是同步的主线程活儿，醒来的第一帧 dt 常常是几百毫秒起步
+       * （无头软件渲染下实测能到几秒）—— 一帧就把 3.2 秒的进度走完了，
+       * 用户什么也没看见。这与收拢权重那个 bug 同源：**按需渲染下 dt 不是
+       * 一个「大约 16 毫秒」的量**，凡是按 dt 推进的动画都得想清楚这一点。
+       *
+       * 夹住的代价是卡顿时羽化会比 3.2 秒长一些 —— 对一段一次性的演示动画
+       * 来说，「慢一点但看得见」远好过「准时但看不见」。
+       */
+      emergeT.current += Math.min(dt, 1 / 30)
+      const u = emergeT.current / EMERGE_SECONDS
+      if (u >= 1) {
+        emergeT.current = null
+        resetEmerge(model.rig)
+      } else {
+        emerge(model.rig, u)
+        emerging = true
+        invalidate()
+      }
+    }
+
+    if (model.rig && !REDUCED_MOTION && !emerging) {
+      flapBlend.current = stepBlend(flapBlend.current, live ? 1 : 0, dt)
+      if (flapBlend.current > 0) motionT.current += dt
+      applyBlended(model.rig, motion, motionT.current, flapBlend.current)
+    }
+
+    // 按需渲染下自己续帧：还在转、还没长完、翅还没收拢完，都得有下一帧
+    if (live || born.current < 1 || flapBlend.current > 0) invalidate()
   })
 
   return (
@@ -193,6 +301,18 @@ function InsectMesh({
 
 // ---------------------------------------------------------------- 热点
 
+/** 标注卡片相对标注点的水平间距，呼应 global.css 里 .hotspot-card 的 left/right: 20px */
+const HOTSPOT_CARD_GAP = 20
+/**
+ * 标注卡片的名义宽度，呼应 .hotspot-card 的 width: 172px。
+ * 窄视口下 CSS 会把它按 min(172px, 50vw - 20px) 收窄——这里镜像同一个公式，
+ * 不然翻面判断按桌面宽度去量手机屏幕，算出来的「够不够放」跟卡片实际
+ * 渲染的宽度对不上（推导见 global.css 里 .hotspot-card 旁的注释）。
+ */
+const HOTSPOT_CARD_WIDTH = 172
+/** 翻面判定的迟滞带（px）：转台开着卡片也不会停，卡在临界角度不加缓冲会每帧左右横跳 */
+const HOTSPOT_SIDE_HYSTERESIS = 24
+
 function Hotspot({
   position,
   label,
@@ -201,6 +321,9 @@ function Hotspot({
   open,
   onToggle,
   groupRef,
+  anchor,
+  partLabel,
+  onPartJump,
 }: {
   position: THREE.Vector3
   label: string
@@ -209,12 +332,24 @@ function Hotspot({
   open: boolean
   onToggle: () => void
   groupRef: React.MutableRefObject<THREE.Group | null>
+  anchor: string
+  /** 这个部位的显示名；null = 没有同类可跳，不显示链接 */
+  partLabel: string | null
+  onPartJump?: (anchor: string) => void
 }) {
+  const t = useT()
   const color = TONE_VAR[tone] ?? TONE_VAR.coral
   const cardId = useId()
   const wrap = useRef<HTMLDivElement>(null)
   const fade = useRef(1)
-  const scratch = useRef({ world: new THREE.Vector3(), center: new THREE.Vector3(), toCam: new THREE.Vector3() })
+  /** 卡片当前贴哪一边；默认跟 CSS 的默认值一致，翻左之前不用碰 DOM */
+  const side = useRef<'right' | 'left'>('right')
+  const scratch = useRef({
+    world: new THREE.Vector3(),
+    center: new THREE.Vector3(),
+    toCam: new THREE.Vector3(),
+    ndc: new THREE.Vector3(),
+  })
 
   /**
    * 转到背面的标注点要淡出（参考实现的 facing 测试，搬到 DOM 上）。
@@ -223,15 +358,44 @@ function Hotspot({
    * 看起来像贴在玻璃罩外面。按「锚点相对虫心的朝向 · 视线方向」的点积
    * 平滑淡出，指数趋近避免闪烁；展开着的那颗压到最低 0.85，
    * 正在读的说明不能因为一点余转就消失。淡出后同时收掉点击。
+   *
+   * 同一个 useFrame 顺带算卡片该贴标注点哪一边——两件事用的是同一份
+   * 「标注点这一帧在哪」，拆成两个 useFrame 等于每帧多算一遍矩阵乘法。
    */
-  useFrame(({ camera, invalidate }, dt) => {
+  useFrame(({ camera, invalidate, size }, dt) => {
     const el = wrap.current
     const g = groupRef.current
     if (!el || !g) return
-    const { world, center, toCam } = scratch.current
+    const { world, center, toCam, ndc } = scratch.current
     world.copy(position).applyMatrix4(g.matrixWorld)
     g.getWorldPosition(center)
     toCam.copy(camera.position).sub(world).normalize()
+
+    /**
+     * 卡片会不会出屏：world 这时还是标注点的世界坐标（下一行就要被
+     * 复用成朝向向量），趁现在投影到屏幕换算成视口 x。
+     *
+     * size.left/size.width 是 r3f 内部 useMeasure 量出的画布位置——
+     * <Html> 定位就是拿它算的（见 drei Html.js 的 defaultCalculatePosition），
+     * resize/scroll 会自动刷新，直接用现成值；自己再调一次
+     * getBoundingClientRect 等于给这条「全部标注点每帧都跑」的热路径
+     * 添一次强制同步布局，能省就省。
+     *
+     * 卡片宽度按视口收缩到 min(172, 视口一半 - 间距)，与 global.css 里
+     * .hotspot-card 的 width 公式对齐（推导见那边注释），保证窄屏正中央
+     * 不会出现「翻哪边都装不下」的死区。
+     */
+    ndc.copy(world).project(camera)
+    const viewportX = size.left + (ndc.x * size.width) / 2 + size.width / 2
+    const cardWidth = Math.min(HOTSPOT_CARD_WIDTH, window.innerWidth / 2 - HOTSPOT_CARD_GAP)
+    const roomOnRight = window.innerWidth - viewportX - HOTSPOT_CARD_GAP - cardWidth
+    const wasLeft = side.current === 'left'
+    // 迟滞：转台开着卡片也在转，卡在临界角度不加缓冲带会每帧左右横跳
+    if (wasLeft ? roomOnRight > HOTSPOT_SIDE_HYSTERESIS : roomOnRight < 0) {
+      side.current = wasLeft ? 'right' : 'left'
+      el.dataset.side = side.current
+    }
+
     world.sub(center)
     const r = world.length()
     const facing = r > 1e-4 ? world.divideScalar(r).dot(toCam) : 1
@@ -269,6 +433,17 @@ function Hotspot({
               {label}
             </div>
             <div className="hotspot-note">{note}</div>
+            {onPartJump && partLabel && (
+              <button
+                className="hotspot-jump"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onPartJump(anchor)
+                }}
+              >
+                {t('stage.partJump', { part: partLabel })}
+              </button>
+            )}
           </div>
         )}
       </div>
@@ -284,6 +459,7 @@ function Hotspot({
  */
 function Framing({
   radius,
+  model,
   controls,
   zoomNonce,
   resetNonce,
@@ -291,6 +467,8 @@ function Framing({
   groupRef,
 }: {
   radius: number
+  /** 聚焦距离要按这只虫的实际形体反解，光有包围半径不够 —— 见 framing.ts 的开头 */
+  model: InsectModel | null
   controls: React.RefObject<OrbitControlsImpl | null>
   zoomNonce: number
   resetNonce: number
@@ -355,7 +533,26 @@ function Framing({
         g.updateMatrixWorld(true)
         target.applyMatrix4(g.matrixWorld)
       }
-      goal.current = { target, dist: radius * 0.62 }
+      /**
+       * 距离按「虫体该占画面多大」反解，而不是包围半径的固定倍数。
+       * 旧规则 `radius * 0.62` 对细长的虫取景很好，对紧实的圆虫会把相机怼到
+       * 一面光滑大曲面上 —— 满屏一片单色，认不出是什么虫（实拍见 framing.ts）。
+       *
+       * 方向取**当前机位**指向目标的那条：聚焦只是凑近，不该把用户转好的角度抢走。
+       * 反解在模型局部坐标里做（点云就在那套坐标里），所以先把相机换算进去；
+       * 距离本身与旋转无关，算完直接交给下面的世界坐标插值。
+       */
+      let dist = radius * 0.62
+      if (model) {
+        const localCam = camera.position.clone()
+        const localAnchor = focus.clone()
+        if (g) localCam.applyMatrix4(new THREE.Matrix4().copy(g.matrixWorld).invert())
+        const dir = localCam.sub(localAnchor)
+        if (dir.lengthSq() > 1e-12) {
+          dist = focusDistance(camera as THREE.PerspectiveCamera, model, focus, dir.normalize(), radius)
+        }
+      }
+      goal.current = { target, dist }
       /*
        * 聚焦态的最近距离 —— 2026-08-12 从 0.18 抬到 0.5。
        *
@@ -375,14 +572,15 @@ function Framing({
       }
       c.minDistance = radius * 1.15
     }
-  }, [focus, controls, radius, camera, groupRef])
+  }, [focus, controls, radius, camera, groupRef, model])
 
   useFrame(({ invalidate }, dt) => {
     const c = controls.current
     const g = goal.current
     if (!c || !g) return
     invalidate()
-    const k = 1 - Math.pow(0.0015, dt) // 与帧率无关的指数趋近
+    // 与帧率无关的指数趋近
+    const k = 1 - Math.pow(0.0015, dt)
     c.target.lerp(g.target, k)
     const dir = new THREE.Vector3().subVectors(camera.position, c.target)
     const len = dir.length()
@@ -457,12 +655,6 @@ function blobShadowTexture(dark: boolean): THREE.CanvasTexture | null {
  * （2026-08-09 用无头浏览器按 iPhone 13 视口验出来的，桌面宽屏永远不显形）。
  * 取水平与垂直里更紧的那个来定距离。
  */
-function fitDistance(camera: THREE.PerspectiveCamera, r: number, margin = 1.12): number {
-  const vFov = (camera.fov * Math.PI) / 180
-  const aspect = camera.aspect || 1
-  const hFov = 2 * Math.atan(Math.tan(vFov / 2) * aspect)
-  return (r / Math.sin(Math.min(vFov, hFov) / 2)) * margin
-}
 
 function BlobShadow({ floorY, radius, dark }: { floorY: number; radius: number; dark: boolean }) {
   const tex = useMemo(() => blobShadowTexture(dark), [dark])
@@ -494,7 +686,7 @@ function StudioLights({ radius, dark }: { radius: number; dark: boolean }) {
         intensity={2.35}
         color="#fff6ea"
         castShadow
-        shadow-mapSize={COARSE ? [1024, 1024] : [2048, 2048]}
+        shadow-mapSize={[SHADOW_MAP_SIZE, SHADOW_MAP_SIZE]}
         shadow-bias={-0.0006}
         shadow-normalBias={0.02}
       >
@@ -517,7 +709,7 @@ function StudioLights({ radius, dark }: { radius: number; dark: boolean }) {
           resolution 只在桌面提到 512：这张 cubemap 只烘一次（frames={1}），
           手机维持 256 别多花那份烘图开销。 */}
       <Suspense fallback={null}>
-        <Environment resolution={COARSE ? 256 : 512} frames={1}>
+        <Environment resolution={ENV_RESOLUTION} frames={1}>
           <Lightformer form="rect" intensity={2.6} color="#fffaf2" position={[0, 4, 2]} scale={[8, 3, 1]} rotation={[-Math.PI / 3, 0, 0]} />
           <Lightformer form="rect" intensity={1.5} color="#e8f0ff" position={[-4, 1, -2]} scale={[5, 4, 1]} rotation={[0, Math.PI / 2.4, 0]} />
           <Lightformer form="rect" intensity={1.1} color="#ffeeda" position={[4, 0.5, -1.5]} scale={[4, 3, 1]} rotation={[0, -Math.PI / 2.6, 0]} />
@@ -543,6 +735,9 @@ function Scene({
   zoomNonce,
   resetNonce,
   focusAnchor,
+  onPartJump,
+  partJumps,
+  lifeStage,
   onLoaded,
   onError,
   dark,
@@ -556,20 +751,43 @@ function Scene({
   zoomNonce: number
   resetNonce: number
   focusAnchor: string | null
+  onPartJump?: (anchor: string) => void
+  /** anchor → 部位显示名；只含真的有下一只可跳的 anchor。由 App 算好，见 Stage 那边的注释 */
+  partJumps?: Record<string, string>
+  /** 生活史阶段；null = 成虫（照旧走物种注册表） */
+  lifeStage: LifeStage | null
   dark: boolean
   onLoaded: () => void
   onError: (msg: string) => void
 }) {
-  const [model, setModel] = useState<InsectModel | null>(null)
   const [box, setBox] = useState<THREE.Box3 | null>(null)
   /** 上一只虫的离场动画：0.24s 缩小后卸下（参考站换器官的手感） */
-  const [leaving, setLeaving] = useState<InsectModel | null>(null)
   const leavingGroup = useRef<THREE.Group | null>(null)
   const leavingT = useRef(0)
   const spinGroup = useRef<THREE.Group | null>(null)
   /** 拖动后 3 秒内自转让位；由 OrbitControls 的 start 事件续期 */
   const pauseUntil = useRef(0)
   const { gl, invalidate } = useThree()
+
+  // 回调可能随父组件重渲染变化，但不应重新加载模型。
+  const notify = useRef({ onLoaded, onError })
+  notify.current = { onLoaded, onError }
+  const { model, leaving, finishLeaving } = useModelLease(
+    `${insect.id}:${lifeStage ?? 'adult'}`,
+    () => lifeStage ? acquireStageModel(insect.id, lifeStage) : acquireInsectModel(insect.id),
+    {
+      onLoadStart: () => {
+        leavingT.current = 0
+        pmark('model-load-start')
+      },
+      onLoaded: () => {
+        pmark('model-ready')
+        notify.current.onLoaded()
+        markFirstFrame()
+      },
+      onError: error => notify.current.onError(error instanceof Error ? error.message : String(error)),
+    },
+  )
 
   // 用户一碰相机就让转 3 秒，松手后再自然接管
   useEffect(() => {
@@ -590,7 +808,7 @@ function Scene({
     leavingGroup.current?.scale.setScalar(1 - 0.34 * k * k)
     if (k >= 1) {
       leavingGroup.current?.scale.setScalar(1)
-      setLeaving(null)
+      finishLeaving()
     }
     invalidate()
   })
@@ -601,36 +819,19 @@ function Scene({
   }, [gl])
 
   /**
-   * 回调放进 ref 再用：它们是父组件每次渲染新建的闭包，
-   * 若直接进依赖数组，「加载完 → 通知父组件 → 父组件重渲染 → 新回调 →
-   * 重新加载」会变成死循环，表现为 3D 区永远空白。
+   * 羽化触发。用 nonce 而不是让 InsectMesh 自己记上一个阶段：切换阶段会
+   * 重新加载模型，加载期间 `model` 短暂为 null、InsectMesh 整个卸载，
+   * 它内部的 ref 会跟着清掉 —— 记在这一层才活得过那次卸载。
+   * 形状照抄同文件里的 zoomNonce / resetNonce。
    */
-  const notify = useRef({ onLoaded, onError })
-  notify.current = { onLoaded, onError }
-
+  const prevStage = useRef<LifeStage | null>(null)
+  const [emergeNonce, setEmergeNonce] = useState(0)
   useEffect(() => {
-    let alive = true
-    setModel((cur) => {
-      if (cur) {
-        leavingT.current = 0
-        setLeaving(cur)
-      }
-      return null
-    })
-    loadInsectModel(insect.id)
-      .then((m) => {
-        if (!alive) return
-        setModel(m)
-        notify.current.onLoaded()
-      })
-      .catch((e) => {
-        if (!alive) return
-        notify.current.onError(e instanceof Error ? e.message : String(e))
-      })
-    return () => {
-      alive = false
-    }
-  }, [insect.id])
+    const prev = prevStage.current
+    prevStage.current = lifeStage
+    // 蛹/若虫 → 成虫，正是羽化那一刻
+    if (lifeStage === null && (prev === 'pupa' || prev === 'nymph')) setEmergeNonce((n) => n + 1)
+  }, [lifeStage])
 
   // 取景/落影/光场一律用 frameRadius（缺省=包围半径）：大蚊这类「一团腿」
   // 物种按腿尖包围球取景会把虫体缩成一个点，按 frameRadius 则腿尖出画。
@@ -656,6 +857,7 @@ function Scene({
       <StudioLights radius={radius} dark={dark} />
       <Framing
         radius={radius}
+        model={model}
         controls={controls}
         zoomNonce={zoomNonce}
         resetNonce={resetNonce}
@@ -680,6 +882,8 @@ function Scene({
           {/* 聚焦某个部位时停转：镜头锁在一点上而虫还在转，那个部位会自己溜走 */}
           <InsectMesh
             model={model}
+            speciesId={insect.id}
+            emergeNonce={emergeNonce}
             mode={mode}
             spin={spin && !focus}
             pauseUntil={pauseUntil}
@@ -700,6 +904,9 @@ function Scene({
                     tone={h.tone}
                     open={openHotspot === h.id}
                     onToggle={() => onToggleHotspot(openHotspot === h.id ? null : h.id)}
+                    anchor={h.anchor}
+                    partLabel={partJumps?.[h.anchor] ?? null}
+                    onPartJump={onPartJump}
                   />
                 )
               })}
@@ -743,6 +950,9 @@ export const InsectCanvas = memo(function InsectCanvas({
   zoomNonce,
   resetNonce,
   focusAnchor = null,
+  onPartJump,
+  partJumps,
+  lifeStage = null,
   active = true,
   theme = 'dark',
   onStatus,
@@ -757,6 +967,15 @@ export const InsectCanvas = memo(function InsectCanvas({
   resetNonce: number
   /** 由讲解弹窗下发的镜头指令，优先于工具条的聚焦模式 */
   focusAnchor?: string | null
+  onPartJump?: (anchor: string) => void
+  /** anchor → 部位显示名；只含真的有下一只可跳的 anchor。由 App 算好，见 Stage 那边的注释 */
+  partJumps?: Record<string, string>
+  /**
+   * 生活史阶段：非 null 时展台展示的是该阶段的模型（卵/幼虫/蛹/若虫）而不是成虫。
+   * 同样由讲解弹窗下发 —— 与 focusAnchor 是同一条通路、同一个形状：
+   * 弹窗翻页驱动展台，展台不反过来知道弹窗的存在。
+   */
+  lifeStage?: LifeStage | null
   /** 展台滚出视口时置 false，整个渲染循环停摆 —— 手机上省下的是真电量 */
   active?: boolean
   /** 明暗主题：决定轮廓光档位与落影颜色（材质与环境贴图不随主题动） */
@@ -795,7 +1014,20 @@ export const InsectCanvas = memo(function InsectCanvas({
       // toDataURL 取帧，默认关着省一份缓冲拷贝（未来照片模式同走此门）。
       gl={{ antialias: COARSE, alpha: true, preserveDrawingBuffer: PDB, powerPreference: 'high-performance' }}
       camera={{ fov: 34, position: [2, 1, 3] }}
-      onCreated={({ gl, invalidate }) => {
+      onCreated={({ gl, invalidate, scene, camera }) => {
+        // 首帧分段计时（默认关闭，?perf=1 才装探针；见 src/perf.ts）
+        pmark('gl-created')
+        installThreeProbes(THREE)
+        installGLProbes(gl as unknown as Parameters<typeof installGLProbes>[0])
+        pexpose({ gl, scene, camera })
+        const ctx = gl.getContext()
+        pinfo({
+          coarse: COARSE,
+          dpr: gl.getPixelRatio(),
+          glRenderer: String(ctx.getParameter(ctx.RENDERER)),
+          shadowMapSize: SHADOW_MAP_SIZE,
+          envResolution: ENV_RESOLUTION,
+        })
         gl.toneMapping = THREE.ACESFilmicToneMapping
         gl.toneMappingExposure = 1.02
         /**
@@ -822,6 +1054,9 @@ export const InsectCanvas = memo(function InsectCanvas({
           zoomNonce={zoomNonce}
           resetNonce={resetNonce}
           focusAnchor={focusAnchor}
+          onPartJump={onPartJump}
+          partJumps={partJumps}
+          lifeStage={lifeStage}
           dark={theme !== 'light'}
           onLoaded={() => onStatus({ loading: false, error: null })}
           onError={(msg) => onStatus({ loading: false, error: msg })}

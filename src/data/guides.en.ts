@@ -29,7 +29,7 @@ export const GUIDES: Record<string, Guide> = {
       },
       {
         title: "A Brief Adult Life",
-        body: "From egg to adult takes eight to ten months, the larva quietly feeding on rotting wood in the humus; the horned adult stage that follows often lasts only one to two months, the horn gear for a short finale.",
+        body: "In Japan, this beetle has one generation per year. Larvae feed in leaf mould and overwinter, becoming adults the next summer. Males then use their head horns in fights at tree sap sites.",
       },
     ],
     motion: {
@@ -46,17 +46,17 @@ export const GUIDES: Record<string, Guide> = {
       {
         question: "Which statement about the life of a rhinoceros beetle is correct?",
         options: [
-          "The horned adult stage lasts only one or two months, while the larval stage is far longer",
+          "In Japan, larvae overwinter and become adults the following summer",
           "Adult and larval lifespans are roughly equal, both a few months",
           "The larval stage is short, and most of its life is spent as a horned adult",
         ],
         answer: 0,
-        explain: "The larval stage lasts eight to ten months, spent feeding in the humus; once the horned adult stage arrives, only one to two months of life remain.",
+        explain: "In Japan, it has one generation per year: larvae grow in leaf mould, overwinter, and become sap-feeding adults the following summer.",
       },
     ],
     habitat: {
       title: "Humus and Sap Wounds",
-      body: "By day it hides in humus or bark cracks, the damp shade evading predators; after dark it follows scent to oak and broadleaf trunks, sharing sap wounds with stag beetles and moths in the forest's nighttime feeding scene.",
+      body: "This beetle lives in woodlands and satoyama landscapes. Larvae feed and grow in leaf mould. Adults are mainly active at night and feed on tree sap, where males also compete for access.",
     },
   },
 
@@ -64,50 +64,50 @@ export const GUIDES: Record<string, Guide> = {
     lesson: [
       {
         title: "Orange and Black as Warning",
-        body: "The forewing's orange with black veins is a warning color: toxins the caterpillar (larva) stored from milkweed persist into the adult, and a bird tasting the bitterness once remembers and avoids the pattern.",
+        body: "Orange and black warn predators: the caterpillar's milkweed toxins stay in the adult. In an early study, a blue jay that ate one vomited and refused more; a few species eat them anyway.",
         anchor: 'forewing',
       },
       {
         title: "Telling Males from Females",
-        body: "Each hindwing carries a small black spot near its base, a male-only scent patch releasing courtship pheromones; females lack it and have thicker, darker veins, the clearest way to tell the sexes apart.",
+        body: "Only males have a small black spot of special scales on each hindwing; females often look darker, with wider veins. Elsewhere such scales make courtship scents; in monarchs they seem unimportant.",
         anchor: 'hindwing',
       },
       {
-        title: "Navigating a Route Never Flown",
-        body: "The generation migrating south has never seen Mexico, yet reaches the same fir forest its ancestors wintered in, guided by an antennal clock and the sun's angle—or, on cloudy days, Earth's magnetic field.",
+        title: "How First-Time Migrants Orient",
+        body: "First-time migrants: the eyes track the sun and antennal clocks adjust the heading by time of day. Antennae may hold light-dependent magnetosensors; a magnetic map to exact sites is unproven.",
         anchor: 'antenna',
       },
       {
         title: "How the Proboscis Sips Nectar",
-        body: "The proboscis stays coiled like a watch spring, uncoiling to sip nectar in a flower's corolla; this structure, shared across Lepidoptera (butterflies and moths), replaces ancestral chewing mouthparts.",
+        body: "Monarchs spot flowers by sight; taste receptors on their feet find nectar, and when sugar touches the feet they extend the straw-like proboscis. At rest it is curled up.",
         anchor: 'proboscis',
       },
     ],
     motion: {
       title: "Navigating by a Sun Compass",
-      body: "Migrating monarchs track the sun's position, combined with an internal clock, to hold a fixed heading; over weeks, despite the sun's daily shift, they keep a southward course, converging on one fir forest valley in Mexico.",
+      body: "Eastern monarchs fly south by a time-compensated sun compass: eyes sense the sun and antennal clocks correct the heading. The trip may last over two months, ending in central Mexico's fir forests.",
     },
     quiz: [
       {
         question: "What is the main purpose of the monarch butterfly's bright orange and black wing pattern?",
         options: ["Attracting others of its kind for long-distance group recognition", "Warning predators of toxins stored in its body", "Helping regulate body temperature on long flights"],
         answer: 1,
-        explain: "Toxins the caterpillar stores from milkweed persist into the adult body; the orange and black pattern warns birds it tastes bad and causes sickness.",
+        explain: "Milkweed toxins gained by the caterpillar persist into the adult; the orange and black pattern warns predators that eating it can be toxic.",
       },
       {
-        question: "What allows monarchs that complete their autumn migration to reach their Mexican wintering grounds?",
+        question: "What do fall-migrating monarchs mainly use to set their flight direction?",
         options: [
           "Following experienced older individuals who lead the way",
-          "An internal sun compass and biological clock, switching to magnetic sensing on cloudy days",
+          "A time-compensated sun compass: eyes track the sun, antennal clocks keep time",
           "A chain of pheromone scent left along the route",
         ],
         answer: 1,
-        explain: "The generation flying south has never seen Mexico; it sets direction from the sun's angle and an internal clock, switching to Earth's field if cloudy.",
+        explain: "First-time migrants use a sun compass: eyes sense the sun, antennal clocks keep time. Tests also show a light-dependent magnetic compass.",
       },
     ],
     habitat: {
       title: "From Milkweed to Fir Forest",
-      body: "During the breeding season, monarchs scatter across grasslands and fields, caterpillars depending solely on toxic milkweed; come autumn, adults mass-migrate to a few fir forests in Mexico, converging in one tiny wintering area.",
+      body: "Breeding adults use fields, roadsides, open land and gardens; larvae eat only milkweed. In fall most eastern monarchs roost on firs in Mexico's highlands at about 2400–3600 m; western ones winter in coastal California.",
     },
   },
 
@@ -115,17 +115,17 @@ export const GUIDES: Record<string, Guide> = {
     lesson: [
       {
         title: "How the Waggle Dance Points",
-        body: "A forager returns to the hive and runs a figure-eight on the comb, waggling her abdomen and using sound pulses from thorax muscles; dance direction matches the sun's bearing, waggle duration signaling distance.",
+        body: "On vertical comb, a forager waggles along a straight run and circles back. Its angle from upward encodes food direction relative to the sun; run duration, rather than total dance time, relates to distance.",
         anchor: 'thorax',
       },
       {
         title: "Carrying Pollen Home",
-        body: "The hindleg's tibia is dished into a small pollen basket (corbicula); a worker brushes pollen off her body with her legs, pressing it into a compact pellet wedged in the basket, carried home to feed the larvae.",
+        body: "A worker carries compact pollen loads in baskets on her hind legs. The colony stores pollen and nectar to support brood and colony life; these loads reveal food returning to the nest.",
         anchor: 'pollenBasket',
       },
       {
         title: "Why the Stinger Can Be Fatal",
-        body: "A worker's stinger is barbed, so once it pierces thick mammal skin it cannot pull free; struggling tears her venom gland and innards, killing her. A queen's smooth, barbless stinger lets her sting repeatedly.",
+        body: "Worker stinger barbs can lodge in tough skin. Escape may detach the stinger and venom sac, fatally injuring her abdomen. Queen stingers have reduced barbs, rather than being completely barbless.",
         anchor: 'stinger',
       },
       {
@@ -135,30 +135,26 @@ export const GUIDES: Record<string, Guide> = {
       },
     ],
     motion: {
-      title: "Shivering to Survive Winter",
-      body: "When temperatures drop sharply, workers do not hibernate; they cluster around the queen, contracting flight muscles without moving their wings to generate heat. Outer bees swap places with those inside, keeping the core near 35°C.",
+      title: "Clustering for Winter Warmth",
+      body: "In cold climates, colonies cluster and generate heat with flight muscles while consuming stored food. Cluster temperature is not fixed year-round. This describes colony behavior; the single bee model does not simulate a cluster.",
     },
     quiz: [
       {
-        question: "What information does the duration of a honeybee's waggle dance mainly convey?",
+        question: "What does the duration of a honeybee's waggle run mainly convey?",
         options: ["The species of flower at the nectar source", "The distance between the nectar source and the hive", "The day's weather conditions"],
         answer: 1,
-        explain: "In the waggle dance, direction matches the sun's bearing toward the nectar source, while duration signals how far it is from the hive.",
+        explain: "On vertical comb, the run's angle from upward encodes food bearing relative to the sun. Run duration relates to distance, not total dance time.",
       },
       {
-        question: "Which statement about a honeybee's stinger is correct?",
-        options: [
-          "Both worker and queen stingers are barbed, and both die after stinging once",
-          "Only the worker's stinger is barbed and she dies from torn innards after stinging; the queen's stinger is smooth and reusable",
-          "A honeybee's stinger carries no venom at all, only physical pain",
-        ],
+        question: "What can cause a worker to die after stinging tough skin?",
+        options: ["Every bee inevitably dies after any sting", "Stinger and venom sac detachment injures her abdomen", "The stinger has no venom and only causes physical pain"],
         answer: 1,
-        explain: "A worker's barbed stinger cannot be withdrawn once it pierces skin; struggling tears her innards and kills her. A queen's smooth stinger stings again.",
+        explain: "Barbs can lodge in tough skin, so escape may detach the stinger and injure the abdomen. This does not mean every bee dies after every sting.",
       },
     ],
     habitat: {
-      title: "A Warm Society Inside the Hive",
-      body: "Wild colonies nest in hollow trunks or rock crevices, kept colonies in hives; the nest holds about 35°C year-round and never hibernates. Workers forage within a two-to-three-kilometer radius, health tracking nearby blooming.",
+      title: "Winter Life Inside the Nest",
+      body: "Colonies nest in tree hollows or managed hives. In cold climates, limited winter foraging makes stored food and heat-generating clusters vital. This does not mean the whole nest stays at a fixed temperature year-round.",
     },
   },
 
@@ -166,49 +162,49 @@ export const GUIDES: Record<string, Guide> = {
     lesson: [
       {
         title: "How Compound Eyes See the World",
-        body: "The compound eyes cover nearly the whole head, built from close to 30,000 facets (ommatidia), giving a near-360-degree view with no blind spot; each facet senses moving light, key to catching prey midair.",
+        body: "Adult dragonfly and damselfly eyes have up to about thirty thousand facets. A sky-facing rim reads polarized skylight; lower parts sense polarized glare off water, guiding them to it.",
         anchor: 'eye',
       },
       {
-        title: "Two Wing Pairs Flying Independently",
-        body: "The forewings and hindwings, each driven by their own muscles, can beat out of sync: the dragonfly hovers like a helicopter and turns sharply or flies backward instantly, a level of control rare among insects.",
+        title: "Clear Wings, Sea Crossings",
+        body: "Its wings are clear with a slight brown tint, sometimes deep brown in mature females. It is a swift flier that can cross seas in groups; it is common in Japan but rare in Hokkaido.",
         anchor: 'forewing',
       },
       {
-        title: "Legs That Form a Prey Basket",
-        body: "Rows of bristles cover all six legs; in flight they fold into a funnel-shaped basket, and small insects like mosquitoes blundering in rarely escape. A dragonfly need not bite or chase—legs alone catch prey.",
+        title: "Approaching from Below",
+        body: "Other dragonflies studied mostly attack from below, keeping prey in their sharpest view; most catches take under half a second. In trials they caught fruit flies at median rates of 83%–95%.",
         anchor: 'leg',
       },
       {
         title: "From Underwater to the Air",
-        body: "The nymph, or naiad, lurks underwater for months to a year, a fierce ambush hunter on the pond bottom; its final molt, climbing out along water plants, brings wings and eyes, turning hunter aerial.",
+        body: "Larvae grow in weedy lowland ponds; in Japan, adults emerge from about May to September, peaking in midsummer. New odonate adults have empty guts and little fat; feeding often doubles their weight in weeks.",
       },
     ],
     motion: {
       title: "Intercepting Prey in Midair",
-      body: "When hunting, a dragonfly does not just fix its gaze on prey; visual neurons compute its speed and direction, predict an interception point, and steer there. This intercept-not-chase tactic pushes success above ninety percent.",
+      body: "Studies of other dragonflies show the head turns ahead of time to keep tracking prey, and the body then swings onto the prey's flight path. Most steering runs on prediction; vision handles sudden swerves by the prey.",
     },
     quiz: [
       {
-        question: "What is the key reason dragonflies keep such a high hunting success rate?",
-        options: ["Compound eyes give a nearly 360-degree view with no blind spot", "Neurons predict prey trajectories and intercept ahead rather than chase", "Flight speed far exceeds that of any prey"],
+        question: "In an experiment where a dragonfly of another genus hunted fruit flies, what caused the most failed attacks?",
+        options: ["The fly noticing the dragonfly and dodging", "The fly's routine random turns in flight", "The fly outflying the dragonfly"],
         answer: 1,
-        explain: "Visual neurons predict an interception point from the prey's path, so the dragonfly flies to where prey will be, not chasing—key to its high hit rate.",
+        explain: "Flies usually did not notice the approaching dragonfly; their routine random turns foiled more attacks than deliberate dodges did.",
       },
       {
-        question: "Which statement about the dragonfly's development is correct?",
+        question: "Which statement about this species' larvae and egg-laying is correct?",
         options: [
-          "It passes through egg, larva, pupa, and adult stages, which is complete metamorphosis",
-          "The naiad molts directly into an adult with no pupal stage, which is incomplete metamorphosis",
-          "The naiad develops on land, and only the adult takes to the water",
+          "Larvae develop on land, and only adults take to the water",
+          "Larvae grow in lowland ponds, and females lay eggs on floating plants",
+          "Females lay eggs in bark crevices, and larvae grow up in trees",
         ],
         answer: 1,
-        explain: "Dragonflies undergo incomplete metamorphosis: the nymph (naiad) molts repeatedly underwater, emerging directly as an adult with no pupal stage.",
+        explain: "Larvae grow in lowland ponds; females, alone or in tandem with a male, lay eggs on plants floating on the water.",
       },
     ],
     habitat: {
-      title: "A Hunter Patrolling Its Territory",
-      body: "An adult male holds a stretch of shoreline airspace, patrolling and chasing off intruding males to defend water females need for egg-laying; the nymph lurks in mud to ambush prey. One pond holds two very different life forms.",
+      title: "Foraging Overhead, Courting at Ponds",
+      body: "By day, immature adults forage in flight about 1–2 m above open ground; mature males come to ponds to seek females, and females, alone or in tandem with a male, lay eggs on floating plants. The larvae then grow in the pond.",
     },
   },
 
@@ -216,12 +212,12 @@ export const GUIDES: Record<string, Guide> = {
     lesson: [
       {
         title: "How Raptorial Forelegs Lock Prey",
-        body: "The forelegs are sickle-shaped structures lined with sharp spines (raptorial forelegs); at rest they fold against the chest. Prey that nears triggers an instant snap, spines interlocking to pin it.",
+        body: "The grasping forelegs bear rows of spines. They often fold against the thorax while the mantis waits for prey; these structures help capture prey but do not make every strike a success.",
         anchor: 'raptorialLeg',
       },
       {
-        title: "How the Prothorax Assists the Strike",
-        body: "The elongated prothorax, the thorax's front section, can suddenly extend like a telescoping rod, carrying the forelegs to strike from a distance prey never expects—key to the mantis's high hit rate.",
+        title: "The Folded Foreleg Posture",
+        body: "Observe the forelegs near the slender prothorax: they often fold against the chest, giving the mantis its praying posture. Grasping is performed by the forelegs, rather than a telescoping chest.",
         anchor: 'prothorax',
       },
       {
@@ -231,29 +227,29 @@ export const GUIDES: Record<string, Guide> = {
       },
       {
         title: "A Green Ambusher in Disguise",
-        body: "Its body is usually green or brown, sitting motionless among shrubs or grass, blending in and winning by camouflage, not speed. It never chases prey, waiting until a target nears—a textbook ambush predator.",
+        body: "The body may be green or brown, and the mantis often waits for prey among vegetation. A similar background can help conceal it; waiting for prey does not mean it never moves or always succeeds.",
       },
     ],
     motion: {
-      title: "One Strike Decides It",
-      body: "The mantis waits motionless until prey enters range, then the prothorax extends as forelegs snap out—strike to lock takes under a tenth of a second, too fast to see. A strike cannot be recalled, so it waits rather than risk it.",
+      title: "Waiting and Grasping Prey",
+      body: "The Chinese mantis often waits for prey and grasps it with its forelegs. Spines help hold prey, but capture is not guaranteed. This describes hunting; the model’s idle movement does not recreate a complete capture.",
     },
     quiz: [
       {
         question: "When a mantis hunts, what is the main purpose of its forelegs closing?",
-        options: ["Injecting venom to paralyze the prey", "Using rows of spines to lock the prey so it cannot escape", "Cutting the prey through like a pair of scissors"],
+        options: ["Injecting venom to paralyze the prey", "Using specialized forelegs and spines to help grasp prey", "Cutting the prey through like a pair of scissors"],
         answer: 1,
-        explain: "A mantis's forelegs are raptorial legs lined with spines; striking locks the prey in place. It carries no venom and does not cut prey apart.",
+        explain: "The specialized forelegs and their spines help grasp prey. Their function does not establish that prey can never escape or every strike succeeds.",
       },
       {
         question: "Which of the following is true about this mantis species in North America?",
         options: [
           "It failed to adapt to the local climate and vanished soon after introduction",
-          "Introduced as a pest predator, it became widely naturalized, with wild records of it ambushing hummingbirds",
+          "Introduced populations are established in the eastern US, with records of hummingbird capture",
           "It survives only in artificial greenhouse conditions and never established in the wild",
         ],
         answer: 1,
-        explain: "Introduced to North America in 1896 as a pest predator, it naturalized quickly; wild records show it occasionally ambushes hummingbirds far larger.",
+        explain: "The study documents established eastern US populations and hummingbird captures; records alone do not reveal the share of birds in its diet.",
       },
     ],
     habitat: {
@@ -266,34 +262,34 @@ export const GUIDES: Record<string, Guide> = {
     lesson: [
       {
         title: "Red and Black as a Warning",
-        body: "The hardened forewings (elytra) show bright red dotted with black spots, a high-contrast pattern that in nature signals 'not food'; a bird tasting the bitterness once remembers and avoids the look.",
+        body: "The red-and-black wing cases provide warning coloration alongside chemical defence. This links appearance with defence without assuming every predator learns permanent avoidance from a single taste.",
         anchor: 'elytra',
       },
       {
         title: "Defending Itself When Startled",
-        body: "The real defense hides in the leg joints: when startled, a ladybird oozes bitter, irritating blood (hemolymph)—the chemical weapon the red-and-black pattern advertises, the color only an early warning.",
+        body: "When stimulated, seven-spot ladybirds can release alkaloid-rich fluid from their leg joints. Called reflex bleeding, this is one chemical defence that helps deter predators.",
         anchor: 'leg',
       },
       {
         title: "Counting Spots to Tell Species",
-        body: "The seven-spot ladybird takes its name from seven black spots on its elytra, but close relatives vary in number, from two to more than twenty; the spot pattern is a key way to tell ladybird species apart.",
+        body: "Usually there are three spots on each wing case and one shared at the base. Identify the beetle using its domed shape and pale pronotal markings as well as its spots; spot count alone is insufficient.",
         anchor: 'spot',
       },
       {
-        title: "A Lifetime of Eating Aphids",
-        body: "From larva to adult, the seven-spot ladybird eats almost nothing but aphids; a single larva can devour several hundred over its development, making it a natural pest controller relied on in farms and orchards.",
+        title: "Larvae Hunt Too",
+        body: "Larvae and adults prey on aphids and other small insects and their eggs. The elongated, dark larva looks unlike the domed adult, but both stages contribute to natural pest suppression.",
       },
     ],
     motion: {
-      title: "Playing Dead as a Reflex",
-      body: "When touched or approached by a predator, a ladybird snaps its legs and head in and drops off the leaf, playing dead; only if disturbed further do its legs ooze bitter hemolymph. This hide-then-defend response saves energy.",
+      title: "Reflex Bleeding as Defence",
+      body: "Stimulation can cause alkaloid-rich fluid to emerge from leg joints. Research found individual differences in the amount released and its alkaloid concentration; bright color alone does not tell us how much fluid is present.",
     },
     quiz: [
       {
-        question: "What is the main purpose of the seven-spot ladybird's red-with-black-spots coloring?",
-        options: ["Helping it camouflage among flowers", "Warning predators that it tastes bad and contains bitter compounds", "Attracting others of its kind to cluster for winter"],
+        question: "What can a seven-spot ladybird release from its leg joints when stimulated?",
+        options: ["Nectar for pollination", "Fluid rich in defensive alkaloids", "Silk for building webs"],
         answer: 1,
-        explain: "The red-and-black pattern is a warning color matching the bitter hemolymph secreted when startled; predators remember and avoid it—not camouflage.",
+        explain: "The fluid is reflex blood rich in defensive alkaloids. It helps deter predators and is unrelated to pollination or web-building.",
       },
       {
         question: "Which statement about the black spots on a ladybird's elytra is correct?",
@@ -303,62 +299,62 @@ export const GUIDES: Record<string, Guide> = {
           "The number of spots increases year by year as the ladybird ages",
         ],
         answer: 1,
-        explain: "Only the seven-spot ladybird has exactly seven spots; close relatives vary in number and arrangement, so spot patterns help tell species apart.",
+        explain: "Seven-spot ladybirds usually have seven spots. Identification also uses body shape and pronotal markings; spot count alone is insufficient.",
       },
     ],
     habitat: {
       title: "Wherever Aphids Gather",
-      body: "Wherever aphids cluster densely, seven-spot ladybirds gather too, favoring tender shoots at farmland, garden, and forest edges. Come autumn, adults migrate to rock crevices or leaf litter, dispersing each spring for new colonies.",
+      body: "Look among aphid-infested crops and other plants for both larvae and adults. Adults overwinter in sheltered sites. The northeastern US has one to two generations yearly; this is not a rule for every region.",
     },
   },
 
   ant: {
     lesson: [
       {
-        title: "Why the Waist Is So Thin",
-        body: "Between thorax and abdomen the body narrows into a tiny segment, the petiole, a flexible joint letting the gaster swing and curl to aim a sting; this narrow waist sets ants apart from other insects.",
+        title: "Finding the Waist",
+        body: "The narrow segment between the thorax and the gaster is the petiole, the ant's 'waist'. Workers of this fairly large ant are about 7–12 mm long, so the waist is easy to find.",
         anchor: 'petiole',
       },
       {
-        title: "What the Mandibles Can Do",
-        body: "A major worker's jaws (mandibles) are as stout as pliers, used daily for cutting food, hauling debris, and defense; smaller nestmates have slenderer mandibles and handle more foraging and larval care.",
+        title: "Mandibles of Big and Small Workers",
+        body: "Major and minor workers differ clearly in head width and mandible length, with majors bearing longer jaws. Minors forage and tend brood, while majors mainly guard the nest and rarely forage.",
         anchor: 'mandible',
       },
       {
-        title: "Carrying Honeydew Home",
-        body: "Inside the gaster is an expandable crop storing nectar or aphid honeydew on the carry back; once full, a worker shares it mouth to mouth with nestmates, this 'social stomach' spreading food through the colony.",
+        title: "A Black Body",
+        body: "Workers are black, rounded gaster included. Though often called 'black carpenter ants', maroon-headed workers are actually more common in colder, higher-latitude northern China.",
         anchor: 'gaster',
       },
       {
-        title: "Dividing Labor Without Eyesight",
-        body: "Ants generally have limited eyesight, so coordination relies on antennal contact and pheromone scent: a worker finding food lays a scent trail to the nest, and nestmates follow it by scent alone.",
+        title: "Telling Nestmates by Touch",
+        body: "This ant recognizes nestmates by a blend of 18 cuticular hydrocarbons that differs by colony, like a nest ID card. Workers sense it with antennae and attack outsiders, not nestmates.",
       },
     ],
     motion: {
-      title: "Farming Aphids for Honeydew",
-      body: "A carpenter ant taps an aphid's abdomen with its antennae, prompting it to release honeydew, licked up at once. In return, it drives off predators, sometimes moving the colony to a tenderer branch; farming can last a generation.",
+      title: "Meeting an Outsider",
+      body: "Workers attack other colonies' ants; in preliminary tests, even vaporized hydrocarbons from another colony did it. They also groom their antennae; if stopped, hydrocarbons build up and they struggle to tell friend from foe.",
     },
     quiz: [
       {
-        question: "What is the main function of the noticeably narrow waist between an ant's thorax and abdomen?",
-        options: ["Reducing body weight to make flying easier", "Letting the heavy hind abdomen turn and curl flexibly", "Serving as a cluster of breathing pores"],
+        question: "What does this ant use to tell nestmates from ants of other colonies?",
+        options: ["Comparing body size", "Sensing cuticular hydrocarbons with its antennae", "Listening to wing vibrations"],
         answer: 1,
-        explain: "This narrow waist, the petiole, is a flexible joint letting the gaster swing for precise stinging or acid-spraying, not for weight or breathing.",
+        explain: "Workers sense each colony's distinct hydrocarbon blend; one nest has varied worker sizes, so size isn't a nest marker.",
       },
       {
-        question: "Which statement about the lifespan of this carpenter ant is correct?",
+        question: "When a founding queen invests a fixed amount, how are the number and size of her first workers related?",
         options: [
-          "A queen can live more than ten years, while most workers live less than two",
-          "Workers and queens both live around one to two years, with little difference",
-          "Workers outlive queens because egg-laying takes a heavy toll on the queen",
+          "More workers, smaller workers",
+          "More workers, larger workers",
+          "Number and size are unrelated",
         ],
         answer: 0,
-        explain: "A queen sheds her wings after mating, founding a nest for life, with a lifespan past ten years; workers outside typically live months to two years.",
+        explain: "Founding resources are limited: at equal investment, more first workers means smaller ones; more investment raises both number and size.",
       },
     ],
     habitat: {
-      title: "An Underground City of Chambers",
-      body: "The nest is usually built deep in soil, under rocks, or rotting wood, divided into brood chambers, food-storage rooms, and other spaces linked by tunnels; the queen lives in the innermost chamber, workers moving by role.",
+      title: "A Soil Nest in Open Ground",
+      body: "It nests in soil in open habitats, with entrances opening straight onto the surface and no mound around them. In mainland China, researchers collected its workers from 24° to 47° N at 22 sites, covering most of its range there.",
     },
   },
 
@@ -366,96 +362,96 @@ export const GUIDES: Record<string, Guide> = {
     lesson: [
       {
         title: "How the Song Is Made",
-        body: "A male has a thin, ribbed membrane (tymbal) on each side of the abdomen; muscles contract hundreds of times a second, snapping it into a buzz. A cicada's call can exceed 90 decibels, among the loudest insects.",
+        body: "Each side of a male's abdomen has a ribbed tymbal under a cover. Each muscle pull buckles it into a pulse burst; the sides alternate at about 180 Hz, near 80 dB at 2 m indoors.",
         anchor: 'tymbal',
       },
       {
         title: "The Abdomen as a Speaker",
-        body: "A male's abdomen is nearly hollow, like an instrument's resonance chamber, amplifying the tymbal's raw sound into a louder, farther-carrying call; females lack this and have a solid abdomen, so they never sing.",
+        body: "In a 1987 study, blocking or removing sound parts showed the abdominal chamber improves tone and loudness; its air-filled cavity works as a resonator, chiefly boosting output power.",
         anchor: 'abdomen',
       },
       {
         title: "How the Mouthparts Sip Sap",
-        body: "The mouthparts form a needle-thin piercing-sucking structure (rostrum), folded under the head at rest; feeding pierces a tree's xylem for sap, never biting or chewing leaves, often wrongly assumed leaf-eating.",
+        body: "The piercing-sucking rostrum, formed from the fused labium, sheathes mandibular and maxillary stylets. New adults first feed on tree sap; a final-instar nymph's rostrum reaches the hind coxae.",
         anchor: 'rostrum',
       },
       {
-        title: "Years Underground for Weeks Above",
-        body: "The nymph lives underground three to five years, feeding on root sap and molting before it matures; after emerging, it climbs a trunk for one final molt, growing wings, yet the adult sings and flies only weeks.",
+        title: "Years in the Soil",
+        body: "Eggs winter in twigs, hatching next May or June. Nymphs dig in with stout forelegs and suck root sap through 5 instars, usually 3–5 years or more, then climb a tree or weed to molt.",
       },
     ],
     motion: {
-      title: "Molting by Night to Emerge",
-      body: "A mature nymph emerges at dusk, climbs a trunk, and grips the bark; its back splits, and a milky-white adult pulls free of the shell and unfurls crumpled wings. This takes one to two hours, defenseless till the wings harden.",
+      title: "Climbing Out to Molt",
+      body: "A final-instar nymph leaves the soil, climbs nearby weeds or trees, and molts, leaving a cicada slough. In Zhejiang's Jinqu Basin, emergence starts in mid-to-late June and peaks in early-to-mid July.",
     },
     quiz: [
       {
-        question: "What are a cicada's mouthparts mainly used for?",
-        options: ["Chewing and biting leaves for nutrients", "Piercing a tree's xylem to feed on sap", "Preying on other small insects"],
+        question: "What are the large black cicada's mouthparts mainly used for?",
+        options: ["Chewing and biting leaves for nutrients", "Piercing a tree to feed on sap", "Preying on other small insects"],
         answer: 1,
-        explain: "A cicada's mouthparts pierce the trunk's xylem for sap; it neither chews leaves nor preys on insects, though often mistaken for a leaf-eating pest.",
+        explain: "Its mouthparts pierce and suck, with stylets inside the rostrum; sources record adults sucking tree sap and nymphs sucking root sap.",
       },
       {
-        question: "Does the cicada emerge en masse only once every many years, like North America's '17-year cicadas'?",
+        question: "Periodical cicadas in North America emerge en masse every 13 or 17 years. What do sources record for the large black cicada?",
         options: [
-          "Yes, it too waits a fixed number of years before appearing all at once",
-          "No, nymphs are not synchronized underground, so they can be seen almost every summer",
-          "No, in fact it only lives underground for a few weeks each year",
+          "It too appears en masse only every 13 or 17 years",
+          "Adults lay eggs every July and August",
+          "Nymphs live underground for only a few weeks",
         ],
         answer: 1,
-        explain: "Cicada nymphs live underground three to five years, not synchronized, so some emerge yearly, unlike a periodical cicada erupting once per many years.",
+        explain: "Sources record egg-laying every July and August, nymphs usually spending 3–5 years or more in soil, and nymphs of all instars overwintering there.",
       },
     ],
     habitat: {
       title: "Between Root and Trunk",
-      body: "The nymph lives hidden in soil around a tree's roots, developing on root sap; the adult moves to trunk and canopy, feeding, singing, and courting by day. One species thus occupies underground and treetop, rarely overlapping.",
+      body: "Hatched nymphs drop and burrow into moist, soft soil to feed on root sap; adults suck sap, mate, and lay eggs in trees. At a Jinhua airfield, adults were active by day, peaking from nine a.m. to five p.m.",
     },
   },
 
   locust: {
     lesson: [
       {
-        title: "How the Hindlegs Leap So Far",
-        body: "The hindleg's femur is unusually thick, packed with jumping muscles; before a jump it coils like a spring, then releases instantly, launching the locust over ten body lengths—its fastest escape from predators.",
+        title: 'Growing Through the Nymph Stage',
+        body: 'Oriental Migratory Locusts hatch as nymphs and pass through five instars before adulthood. Temperature affects egg, nymph and adult development; these responses help predict when each stage will appear.',
         anchor: 'hindleg',
       },
       {
-        title: "How Crowding Triggers a Change",
-        body: "Repeated touching of antennae and hindlegs by other locusts raises body serotonin; past a critical density, locusts shift from solitary to a bright, gregarious form—a physiological shift, not a genetic one.",
+        title: 'Crowding and Behavioral Change',
+        body: 'Migratory locust nymph experiments found that dopamine or its agonist can initiate gregarious behavior. Serotonin acts differently from its role in desert locusts, so the mechanism varies between species.',
         anchor: 'antenna',
       },
       {
-        title: "Wings Built for Long Migration",
-        body: "In the gregarious form, wings grow longer than the body and flight muscles grow stronger, letting a swarm fly hundreds of kilometers without landing; the solitary form has shorter wings and relies on jumping.",
+        title: 'From Marching Bands to Flying Swarms',
+        body: 'Gregarious locust nymphs form marching bands; winged adults form flying swarms. Asian migratory locusts usually fly near breeding areas, sometimes spreading farther with weather conditions and damaging crops.',
         anchor: 'wing',
       },
       {
-        title: "How It Hears Its Neighbors",
-        body: "Each side of the first abdominal segment carries a thin membrane, the eardrum (tympanum), picking up sound as locusts rub wings together. This ear sits on the abdomen, not the head, shared across grasshoppers.",
+        title: 'Temperature Shapes Breeding',
+        body: 'Climate affects how many generations Oriental Migratory Locusts complete. In fields, Chengde and Tumotezuoqi have one per year, and Wen’an two; climate-simulation rearing also links heat to breeding success.',
         anchor: 'tympanum',
       },
     ],
     motion: {
-      title: "Swarms Migrating on the Wind",
-      body: "Once a gregarious swarm takes to the air, individuals do not fly randomly; they keep formation by tracking wing-rubbing sounds and each other's position, riding the wind to save energy, covering dozens of kilometers a day.",
+      title: 'Movement Changes With Life Stage',
+      body: 'Gregarious locust nymphs march in bands, while adults form flying swarms. Asian migratory locusts usually make local flights around breeding areas, with occasional wider movements depending on weather.',
     },
     quiz: [
       {
-        question: "What is the most direct trigger for a locust switching from the solitary to the gregarious form?",
-        options: ["A new genetic mutation appearing in the population", "Repeated contact under high density triggering a change in serotonin levels", "A sharp temperature drop causing a color change"],
+        question: 'What change can shift migratory locusts between solitary and gregarious behavior?',
+        options: ['Every generation becomes a new species', 'A change in population density', 'All individuals lose their wings together'],
         answer: 1,
-        explain: "The solitary and gregarious forms express the same genes differently: crowding raises serotonin, changing color and behavior—not a mutation.",
+        explain: 'Population density can shift behavior within the same species. Solitary and gregarious locusts are different phases.',
       },
       {
-        question: "Where on the body is a locust's hearing organ (tympanum) located?",
-        options: ["On the tibia of the foreleg", "On both sides of the first abdominal segment", "At the base of the antennae"],
+        question: 'Which treatment initiated gregarious behavior in migratory locust nymph experiments?',
+        options: ['Removing all legs', 'Injecting dopamine or its agonist', 'Preventing all feeding'],
         answer: 1,
-        explain: "A locust's tympanum sits on both sides of the first abdominal segment, unlike katydids and crickets, whose hearing organs sit on the foreleg tibia.",
+        explain: 'Dopamine or its agonist initiated gregarious behavior in the experiment; the desert locust serotonin result cannot simply be transferred.',
       },
     ],
     habitat: {
-      title: "Between Grassland and Farmland",
-      body: "The solitary form lives scattered across riverbanks and wasteland, feeding on wild grasses, easy to overlook; once vegetation withers and the population crowds into limited green, swarms shift and turn to farmland crops.",
+      title: 'Life Along Reed-Lined Shores',
+      body: 'Asian migratory locusts mainly inhabit reeds and sedges beside rivers, lakes and coasts, favoring grasses. Changing water conditions alter food plants and egg-laying sites, affecting local population numbers.',
     },
   },
 
@@ -516,53 +512,53 @@ export const GUIDES: Record<string, Guide> = {
     lesson: [
       {
         title: 'How Long Are the Antennae',
-        body: "Black-and-white banded antennae reach nearly twice body length in males — the trait that most easily sets this beetle apart. Sensors on the antennae surface detect host-tree scent and mates' pheromones.",
+        body: "The 11 antennal segments are white or pale blue at the base, black at the tip. They reach about 1.7–2 times body length in males, 1.2 in females; male elytra taper, female elytra have parallel sides.",
         anchor: 'antenna',
       },
       {
         title: 'What the Mandibles Are For',
-        body: 'The stout mandibles serve many uses: adults gnaw bark for food, and before laying eggs, females carve a notch, deposit eggs inside, then seal it with secretions so hatched grubs can bore into the trunk.',
+        body: 'Newly emerged adults feed on twigs, petioles and bark for about 10–15 days before mating. A female then chews a T-shaped slit in bark near the ground so she can insert her ovipositor, laying one egg per slit.',
         anchor: 'mandible',
       },
       {
         title: 'Reading the White-Spotted Elytra',
-        body: 'Irregular white spots scatter across the black elytra, varying between beetles so no two look alike. This bold pattern makes it easy to spot on tree trunks — the opposite strategy from camouflaged beetles.',
+        body: 'The glossy black elytra usually bear 10–20 irregular white patches, sometimes pale yellow. Its 20–40 basal tubercles make the surface grainy, the main way to tell it from the Asian longhorned beetle.',
         anchor: 'elytra',
       },
       {
         title: 'Wintering Inside the Trunk',
-        body: 'After hatching, the grub bores from the notch into the sapwood, tunneling through trunk and roots to feed for one to two years, rarely emerging. This hidden habit makes detection and control especially hard.',
+        body: 'Grubs first feed in the cambium under the bark, then bore into the trunk base and roots; most overwinter as larvae. With little early frass, infested trees can go unnoticed for years, so control is hard.',
       },
     ],
     motion: {
       title: 'Boring a Tunnel Through the Trunk',
-      body: "A hatched grub bores from the egg notch into the sapwood, pushing frass out as it advances with its mandibles. The tunnel winds along the grain for tens of centimeters until the grub pupates at its end one to two years later.",
+      body: "A young grub first feeds in the cambium, then bores an oval tunnel into sapwood and heartwood, mostly down to the roots. Frass is pushed out near the egg site and piles at the trunk base; the grub pupates at the tunnel end.",
     },
     quiz: [
       {
-        question: 'Why does a female Citrus Longhorned Beetle carve a notch in the bark with her mandibles before laying eggs?',
+        question: 'Why does a female Citrus Longhorned Beetle chew a T-shaped slit in the bark with her mandibles when laying eggs?',
         options: [
-          'The notch marks territory to drive off other females',
-          'Eggs are laid inside the notch and sealed, so hatched grubs can easily bore into the sapwood',
-          "Sap oozing from the notch becomes the female's own food source",
+          'To mark territory and drive off other females',
+          'To insert her ovipositor and lay an egg in the bark',
+          "To leave a mark so she can find the same tree again",
         ],
         answer: 1,
-        explain: 'The notch is sealed with secretions to protect the eggs inside, letting hatched grubs bore straight into the trunk to feed.',
+        explain: 'The T-shaped slit lets her insert the ovipositor; she lays one egg per slit, within or under the bark.',
       },
       {
-        question: 'The Citrus Longhorned Beetle is native to East Asia — why has it established wild populations in several European countries?',
+        question: 'The Citrus Longhorned Beetle is native to Asia — how has it mainly reached Europe and other regions?',
         options: [
           'It can fly long distances across open sea on its own',
-          'It hitchhikes unnoticed on nursery stock and wooden packaging through trade',
+          'It travels hidden in imported live plants such as bonsai and nursery stock',
           'Migratory birds carried its grubs to Europe',
         ],
         answer: 1,
-        explain: 'Grubs hide unnoticed inside trunks, often reaching Europe and North America in nursery stock or wooden packaging — not by flying across the sea.',
+        explain: 'In trade it moves mainly as eggs, larvae or pupae inside bonsai and nursery stock; importing host plants is the main pathway.',
       },
     ],
     habitat: {
       title: 'A Lifetime Hidden Inside Trunks',
-      body: 'As grubs they live deep in the sapwood of living trees, tunneling from trunk base to roots, rarely seeing daylight. Only as adults do they chew through bark to roam forests, orchards, and city trees, gnawing bark, seeking mates.',
+      body: 'Grubs live in the trunk base and roots of living trees. Adults exit via round holes usually 10–15 mm wide near the trunk base, then eat twigs and leaves and mate. Abroad it favors urban trees; in Türkiye, hazelnut orchards too.',
     },
   },
 
@@ -624,54 +620,46 @@ export const GUIDES: Record<string, Guide> = {
   swallowtail: {
     lesson: [
       {
-        title: "The White Band Is the Male's Signature",
-        body: 'A jade-white band crosses the hindwing; in males it is stable and barely varies, the most direct way to spot a male afield. Female patterns are far more variable, with several strikingly different forms.',
+        title: 'White Markings on Black Wings',
+        body: 'Male Common Mormons have black wings, with a row of white hindwing spots and white spots near forewing edges. Females vary: a non-mimetic form resembles males, while other forms copy unpalatable swallowtails.',
         anchor: 'hindwing',
       },
       {
-        title: "Tricking a Bird's Beak With Tails",
-        body: 'A slender tail from the hindwing tip, with nearby markings, forms a false antenna, tricking predators into striking the wing edge, not the head. Losing that corner lets it escape — better than losing the head.',
+        title: 'A Caterpillar’s Changing Disguise',
+        body: 'Young Common Mormon larvae are brown with white patches and resemble bird droppings. Later they turn pale green. When threatened, a forked organ on the prothorax emerges and releases repellent chemicals.',
         anchor: 'tail',
       },
       {
-        title: 'Why Females Disguise as a Toxic Species',
-        body: 'Some females have forewing patterns mimicking the toxic Crimson Rose; harmless yet copying a toxic relative is called Batesian mimicry. A bird that learns to avoid a real Crimson Rose spares look-alikes too.',
+        title: 'Borrowing an Unpalatable Appearance',
+        body: 'Some female Common Mormons resemble unpalatable swallowtails such as Pachliopta aristolochiae. The edible mimic gains protection through Batesian mimicry; forms and model species differ between regions.',
         anchor: 'forewing',
       },
       {
-        title: 'Siblings Can Hatch Into Different Forms',
-        body: "A female's mimetic form is controlled as a unit by one gene stretch; within one brood, mimetic and non-mimetic females can hatch side by side, making the species a classic subject for studying mimicry genetics.",
+        title: 'The Genetics Behind Mimicry',
+        body: 'Female mimicry is linked to a region containing doublesex. Experiments on Japanese populations also found differences in egg production and lifespan between female genotypes, suggesting a physiological cost.',
       },
     ],
     motion: {
-      title: 'Testing Host Plants With the Forelegs',
-      body: "Before laying eggs, a female taps a leaf with her forelegs; chemoreceptors on her feet taste for citrus, Sichuan pepper, or another rue-family plant. Once confirmed, she lays eggs on the underside, so larvae find the right food.",
+      title: 'Tasting Leaves With the Forelegs',
+      body: 'Before laying eggs, females drum leaves with their forelegs, sampling plant chemicals through contact receptors. Eggs may be placed on either leaf surface; host plants such as citrus then feed the larvae.',
     },
     quiz: [
       {
-        question: 'Some female Common Mormon butterflies mimic the highly toxic Crimson Rose swallowtail in wing pattern — what type of mimicry is this?',
-        options: [
-          'Both species are toxic, warning predators together',
-          'Harmless itself, it fools predators by copying a toxic relative',
-          'Pure coincidence, with no evolutionary link between the two species',
-        ],
+        question: 'What is it called when edible Common Mormons resemble unpalatable swallowtails?',
+        options: ['Both species are toxic and share a warning', 'Batesian mimicry: an edible species gains protection by resemblance', 'Random coloration unrelated to predation'],
         answer: 1,
-        explain: 'This is Batesian mimicry: the harmless female copies the toxic Crimson Rose, fooling predators that learned to avoid it into leaving her alone too.',
+        explain: 'This is Batesian mimicry: edible females resemble unpalatable swallowtails and can thereby reduce their risk of being eaten.',
       },
       {
-        question: 'What role do the hindwing tail and surrounding markings of the Common Mormon play in defending against predators?',
-        options: [
-          'They mimic a false antenna and head, drawing attacks to the wing edge rather than a vital spot',
-          'They store extra fat reserves used during flight',
-          'They help maintain aerodynamic balance during sharp turns',
-        ],
+        question: 'What do male Common Mormons obtain by drinking from moist ground and watersides?',
+        options: ['Salts and minerals', 'Extra fat stored in the hindwing tails', 'Materials that turn hindwings into forewings'],
         answer: 0,
-        explain: 'The tail and markings form a false head, tricking predators into biting the wing edge; losing that corner lets it fly off, not a bite to its head.',
+        explain: 'Puddling provides salts and minerals. Males can transfer them to females through spermatophores, and the materials can reach the eggs.',
       },
     ],
     habitat: {
-      title: 'Orchards and City Gardens',
-      body: 'Larvae depend on citrus, Sichuan pepper, and other rue-family plants, so this butterfly turns up in gardens, street trees, and orchards, adapting well to settlements. Adults range wider for flowers, often at beds and fruit trees.',
+      title: 'Host Plants, Flowers and Moist Ground',
+      body: 'Common Mormons inhabit tropical and subtropical forests, farms, gardens and cities. Larvae need rue-family hosts such as citrus, adults need nectar, and males also seek salty fluids at moist ground and watersides.',
     },
   },
 
@@ -786,108 +774,92 @@ export const GUIDES: Record<string, Guide> = {
   'tiger-beetle': {
     lesson: [
       {
-        title: 'Scissor-Like Mandibles for Hunting',
-        body: 'Sickle-shaped mandibles cross like scissors, closing off-center at rest; it lunges and snaps shut, crushing the exoskeleton of ants and other prey — with blistering speed, a top predator on forest trails.',
+        title: 'Two Ways of Finding Food',
+        body: 'In related Japanese beetles, adults search the ground for ants, earthworms and caterpillars, and also eat dead animals. Larvae wait at their burrows for passing ants, flies, spiders and other small prey.',
         anchor: 'mandible',
       },
       {
-        title: 'Too Fast to See Clearly',
-        body: 'Its large compound eyes lock onto prey, but at top speed they cannot keep up with the changing image, causing brief blindness. That is why tiger beetles sprint a few steps, stop, then dash again in bursts.',
+        title: 'Blur and Visual Pursuit',
+        body: 'In other tiger beetles, fast running can blur the prey image and reduce its contrast, prompting pauses to relocate it. A clear target, or one moving more slowly across the view, can allow continuous pursuit.',
         anchor: 'eye',
       },
       {
-        title: 'Legs Behind an Insect Sprint Record',
-        body: 'Its three pairs of slender legs support extremely fast running; measured in body lengths per second, it ranks near the top among insects. This speed serves both for chasing prey and escaping predators.',
+        title: 'Antennae Detect Obstacles',
+        body: 'In other daytime tiger beetles, antennae point forward with tips near the ground during running. Touching an obstacle helps raise the body to avoid a collision; the experiments concern obstacles, not prey.',
         anchor: 'leg',
       },
       {
-        title: 'Larvae Ambush From Their Burrows',
-        body: 'Larvae do not run; they hide in a self-dug burrow, anchored by abdominal hooks while the head plugs the entrance, disguised as ground. A wandering insect is seized in a lunge — unlike the adult pursuit.',
+        title: 'An Ambush at the Burrow Entrance',
+        body: 'Larvae of related Japanese beetles wait at burrow entrances, seize passing prey with their jaws and pull it inside. They close the entrance for molting, then reopen and enlarge it to fit their growing bodies.',
       },
     ],
     motion: {
-      title: 'An Ambush Strike From the Burrow',
-      body: "The larva's head and forebody fuse into a plug sealing the burrow entrance. When prey draws near, it braces on abdominal hooks and springs out, seizing the target with its mandibles, then hauls it back into the burrow to feed.",
+      title: 'Seizing Prey at the Burrow Mouth',
+      body: 'Larvae of related Japanese beetles wait near their burrow entrances, where prey movement can trigger a strike. They grasp prey and drag it inside by day or night; adults instead search the ground for food.',
     },
     quiz: [
       {
-        question: 'Why does a Chinese Tiger Beetle often sprint just a few steps and then stop abruptly?',
-        options: [
-          'It burns energy too fast and needs frequent rest',
-          'Its speed outpaces what its compound eyes can process, leaving it briefly unable to see clearly ahead',
-          'It stops to wait for prey to approach on its own',
-        ],
+        question: 'Why can pursuit become stop-and-go in experiments on other tiger beetles?',
+        options: ['Each pause is for sleeping', 'Motion blur reduces the contrast of the prey image', 'Larvae must leave their burrows to chase'],
         answer: 1,
-        explain: "At top speed the beetle's eyes cannot keep up with the changing image and briefly go blind, so it stops to relocate its prey — not from fatigue.",
+        explain: 'Motion blur reduces prey contrast, prompting pauses to relocate it; high-contrast conditions can also allow continuous pursuit.',
       },
       {
-        question: 'Which statement correctly describes how Chinese Tiger Beetle larvae hunt?',
-        options: [
-          'Like adults, they chase prey by running fast across the ground',
-          'They lurk in a vertical burrow, disguising its entrance to ambush passing prey',
-          'They spin a web and wait, trapping prey with sticky silk',
-        ],
+        question: 'How do larvae of related Japanese tiger beetles hunt?',
+        options: ['They prowl over the ground like adults', 'They seize passing small animals at the burrow entrance', 'They build sticky webs'],
         answer: 1,
-        explain: 'Larvae never chase prey; they lurk in a burrow, anchored by abdominal hooks with the head disguising the entrance, striking when prey draws near.',
+        explain: 'Larvae wait at self-dug burrow entrances, grasp passing small animals and pull them inside. Adults instead prowl for food.',
       },
     ],
     habitat: {
-      title: 'Territory on Bare Ground and Trails',
-      body: 'Adults favor sunny, sparse sandy trails and riverbank clearings; open terrain suits high-speed hunting and lets them spot predators early. Larvae stay confined to their burrow, struggling to defend themselves away from that shaft.',
+      title: 'Mountain Paths and Bare Ground',
+      body: 'Related Japanese beetles live on bare ground along paths, around temples and in dry riverbeds, with firm, moderately moist soil. Larvae grow in self-dug burrows, enlarging the entrances after molting and waiting for prey.',
     },
   },
 
   'stag-beetle': {
     lesson: [
       {
-        title: 'How the Mandibles Do Battle',
-        body: "Sharp-toothed mandibles along the inner edge are the male's main weapon for sap spots and mates. Rivals cross mandibles, clamp bodies, and heave up to flip the loser off the trunk; the holder claims the wound.",
+        title: 'Different Forms of the Mandibles',
+        body: 'Chinese Stag Beetle jaws resemble long swords, with a prominent projection and a smaller inner tooth. Males have three jaw and body forms, making the species useful for exploring how these structures develop.',
         anchor: 'mandible',
       },
       {
-        title: 'A Wide Head for a Strong Bite',
-        body: "The broad, flattened head conceals strong muscles that power the mandibles' bite. The wider and stronger the head, the longer a male can clamp down, giving him the edge in a drawn-out standoff.",
+        title: 'Exploring Jaws Through Genes',
+        body: 'A chromosome-level reference genome was built from Chinese Stag Beetles collected in Anhui. These genetic data provide a starting point for exploring how differences in male jaws and body forms arise.',
         anchor: 'head',
       },
       {
-        title: 'Claws That Withstand the Strain',
-        body: 'Sharp claws at the leg tips hook tightly into the rough bark grain. When a rival clamps down and hauls at his body, the grip of these small claws decides whether he holds his ground or gets flipped.',
+        title: 'Day and Night Around Tree Hollows',
+        body: 'Adults of the Japanese subspecies hide in sap-bearing tree hollows by day and visit sap at night. Large males often occupy good feeding sites; smaller males and females more often fly to lights.',
         anchor: 'leg',
       },
       {
-        title: 'Siblings Can Grow Worlds Apart',
-        body: 'Larval nutrition determines adult mandible length; brothers from one brood fed differently can emerge with mandibles differing over double. Smaller-mandibled males often turn to ambush tactics for a sap spot.',
+        title: 'Food, Hormones and Jaw Growth',
+        body: 'In another stag beetle, Cyclommatus metallifer, better larval food conditions produced longer male jaws. A juvenile-hormone analogue applied during the prepupal stage also enhanced relative jaw growth.',
       },
     ],
     motion: {
-      title: 'A Grapple to Lift and Flip',
-      body: "Two males lock mandibles and heave upward together; whoever gets thrown off the trunk loses. Most bouts are ritualized strength tests that rarely pierce a rival's elytra, and the loser finds a new sap wound elsewhere.",
+      title: 'Occupying a Sap-Feeding Site',
+      body: 'Adults of the Japanese subspecies often visit sap at night. Large males occupy good feeding sites and tend to stay in their territories, while smaller males and females more often fly to lights; activity differs with size.',
     },
     quiz: [
       {
-        question: 'Why can the mandible length of male Chinese Stag Beetles from the same brood differ so much after they emerge?',
-        options: [
-          'It is determined entirely by genes; nutrition has no effect on mandible shape',
-          'Different nutrition levels during the larval stage directly affect how the adult mandibles develop',
-          'It is just measurement error; the actual difference is small',
-        ],
+        question: 'What affected male jaw growth in experiments on Cyclommatus metallifer?',
+        options: ['Genes alone, with food having no role', 'Larval food conditions and hormonal action at a particular developmental stage', 'Every adult fight makes the jaws grow longer'],
         answer: 1,
-        explain: 'Mandible length is shaped by larval nutrition; if feeding varies within a brood, mandibles can end up differing over double, not simply genetics.',
+        explain: 'Food conditions and prepupal hormone treatment affected jaw growth in that experimental species, rather than establishing a result for Dorcus hopei.',
       },
       {
-        question: 'How does a male Chinese Stag Beetle with smaller mandibles usually behave when facing a rival with stout mandibles?',
-        options: [
-          "He fights to the death, until he pierces the rival's elytra",
-          'He switches to ambush or opportunistic tactics, seizing a sap spot when the chance arises',
-          'He abandons that sap spot entirely and never contests one again',
-        ],
+        question: 'Which individuals tend to remain at sap-feeding territories in the Japanese subspecies?',
+        options: ['All females stay in one place for life', 'Large males occupying favorable feeding sites', 'Every small male stops visiting sap'],
         answer: 1,
-        explain: 'A male with smaller mandibles is disadvantaged head-on, so he shifts to ambush tactics, seizing a sap spot while a rival is distracted.',
+        explain: 'Large males of the Japanese subspecies often occupy good sap sites and stay in their territories; smaller males and females more often fly to lights.',
       },
     ],
     habitat: {
-      title: 'Rotten Wood and Sap Wounds',
-      body: 'Larvae live inside rotting logs or hollows, feeding on decomposing wood, rarely seeing light. Adults, active by night, lick sap from trunk wounds shared with other stag or rhinoceros beetles, resting by day in bark or leaf litter.',
+      title: 'White-Rotted Wood and Tree Sap',
+      body: 'Japanese-subspecies larvae inhabit drier parts of large white-rotted fallen or standing dead trees. Adults visit sap at night; local woodland development and overcollection damage both wood and feeding sites.',
     },
   },
 
@@ -1003,55 +975,47 @@ export const GUIDES: Record<string, Guide> = {
   'mole-cricket': {
     lesson: [
       {
-        title: 'Forelegs Are Shovels, Not Springs',
-        body: 'Its forelegs are flat, shovel-like tools with hard teeth on the shin for loosening and pushing soil forward. All its power goes into digging, so jumping is weak; when threatened, it burrows instead of leaping.',
+        title: 'Scraping Differs From Digging',
+        body: 'Broad forelegs suit underground digging. Scraping briefly presses the ground without moving soil; digging applies sustained force, pushes soil aside and moves the body forward to form a tunnel.',
         anchor: 'foreleg',
       },
       {
-        title: 'A Shield-Shaped Plate for Pushing On',
-        body: 'The plate behind the head (pronotum) swells into a rounded shield covering the neck and foreleg base; through a tunnel, it acts like a cap, pushing loosened soil aside and cutting friction against the wall.',
+        title: 'Different Burrows, Different Uses',
+        body: 'Oriental Mole Crickets feed in horizontal and deeper vertical tunnels. Vertical ones also serve refuge, rest, molting and overwintering; horizontal ones serve escape and mating. Tunnels change as needs change.',
         anchor: 'pronotum',
       },
       {
-        title: 'Sensing Vibration With the Cerci',
-        body: 'A pair of sensory appendages (cerci) at the abdomen tip is sensitive to faint vibrations through ground and tunnel walls. Even in complete darkness, it uses these to sense a predator or prey well in advance.',
+        title: 'Body Movements Create Vibrations',
+        body: 'Oriental Mole Crickets rock their whole bodies to vibrate the ground, more often when neighbors approach, possibly for defense. They also scrape or tap with their forelegs and tap with their palps.',
         anchor: 'abdomen',
       },
       {
-        title: 'Occasionally Takes to the Air',
-        body: 'Most of the time it lives underground and rarely surfaces. During nighttime dispersal, it unfolds hindwings tucked beneath short forewings for short flights, and is drawn to light — why it turns up near lamps.',
+        title: 'Seasonal Changes in Wing Form',
+        body: 'In western Japanese wetlands, long-winged adults appear mainly in summer, and short-winged ones from autumn to early summer. The forms are linked to overwintering as nymphs or adults, respectively.',
         anchor: 'wing',
       },
     ],
     motion: {
-      title: 'Digging Like a Breaststroke Swimmer',
-      body: 'In soft, moist soil, it digs by alternating forelegs, like a breaststroke swimmer: one leg sweeps soil outward while the other draws back for the next stroke, and the pronotum pushes dirt aside. A new tunnel forms in minutes.',
+      title: 'Moving Soil Aside to Advance',
+      body: 'When digging, Oriental Mole Crickets press with their forelegs, push soil sideways and move forward. Scraping produces stronger vibrations but leaves soil in place, without forward body movement; the two actions differ.',
     },
     quiz: [
       {
-        question: 'When facing a predator, how does the Oriental Mole Cricket usually escape danger?',
-        options: [
-          'Like a grasshopper, it leaps far away using powerful hindlegs',
-          'Its forelegs are not built for jumping, so it escapes by quickly burrowing into loose soil',
-          'It unfolds its wings and flies off immediately',
-        ],
+        question: 'How do foreleg scraping and digging differ in Oriental Mole Crickets?',
+        options: ['Neither movement touches the ground', 'Scraping leaves soil in place; digging moves it sideways', 'Only the hindlegs can touch tunnel walls'],
         answer: 1,
-        explain: "The mole cricket's forelegs are built for digging, not jumping, so it burrows into loose soil when threatened, unlike grasshoppers or crickets.",
+        explain: 'Scraping briefly presses the ground without moving soil. Digging uses sustained pressure to push soil aside as the body moves forward.',
       },
       {
-        question: 'The Oriental Mole Cricket burrows and feeds year-round in farmland soil — what objective effect does this have on the soil itself?',
-        options: [
-          'Its digging compacts the soil, hindering root growth',
-          'Its digging loosens the soil, promoting air and water penetration',
-          'Its digging has no effect at all on soil structure',
-        ],
+        question: 'Besides feeding, what can vertical Oriental Mole Cricket burrows be used for?',
+        options: ['Turning larvae into pupae', 'Refuge, rest, molting and overwintering', 'Storing eggs that hatch only underwater'],
         answer: 1,
-        explain: 'Feeding on roots and seedlings makes it a farmland pest, but its burrowing loosens soil and aids water penetration — a benefit often overlooked.',
+        explain: 'Vertical tunnels serve feeding, refuge, rest, molting and overwintering; horizontal tunnels serve escape and mating, with egg chambers beside them.',
       },
     ],
     habitat: {
-      title: 'Tunnels Through Soft Soil Layers',
-      body: 'It favors soft, moist soil easy to dig, like farmland, vegetable plots, and riverbanks, staying deep in tunnels by day and moving toward the surface at night to feed. It avoids compacted or dry ground where burrowing is hard.',
+      title: 'Underground in Wetlands and Farmland',
+      body: 'Oriental Mole Crickets burrow in wetland and farmland soil. Horizontal and vertical tunnels serve feeding, refuge and breeding, with egg chambers beside horizontal burrows. They alter tunnels or move sites as needs change.',
     },
   },
   'water-strider': {

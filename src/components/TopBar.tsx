@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Insect, Order } from '../data/types'
+import { EVENTS, track } from '../analytics'
+import { rememberLocaleChoice } from '../i18n/rememberLocale'
 import { useLabels, useLocale, useT } from '../i18n/useT'
 import { hrefForLocale } from '../i18n/hrefForLocale'
 import { LOCALE_AUTONYM } from '../i18n/locales'
-import { matchesPinyin } from '../data/pinyin'
+import { searchInsects } from './searchInsects'
+import { MISS_UNKNOWN, classifyMiss, missLabel } from '../data/absent'
 import {
   IconBook,
   IconChevronDown,
@@ -18,6 +21,16 @@ import {
   IconSun,
 } from './icons'
 import s from './TopBar.module.css'
+
+/**
+ * 查询词 → 一个稳定的数。零结果时用它挑推荐的那只虫 —— 用 `Math.random()`
+ * 的话每次重渲染都会换一只，按钮底下的东西在手指下乱跳。
+ */
+function hash(text: string): number {
+  let h = 0
+  for (let i = 0; i < text.length; i++) h = (h * 31 + text.charCodeAt(i)) | 0
+  return h
+}
 
 const NAV = [
   { key: 'explore', labelKey: 'nav.explore', Icon: IconCompass },
@@ -72,7 +85,22 @@ export function TopBar({
   const t = useT()
   const labels = useLabels()
   const locale = useLocale()
+  /** 输入框里显示的原文 —— 输入法拼写中的拼音也在这里 */
   const [query, setQuery] = useState('')
+  /**
+   * 真正拿去搜索的词：只在输入法**上屏之后**才跟上 `query`。
+   *
+   * 中文输入法拼写期间，框里是「hudie」「hu'die」这种拼音串，每个字母都触发
+   * onChange。拿它去搜，下拉会闪「没有找到 hudie」；选字停顿一超过 500ms，
+   * 埋点还会记一次零结果搜索 —— 实测 蝴蝶/蚂蚁/蜻蜓/蚊子/苍蝇/蟑螂 拼到一半
+   * 全是 0 条，而线上一半的搜索被记成零结果、九成落在 `unknown`。
+   */
+  const [settled, setSettled] = useState('')
+  const composing = useRef(false)
+  const clearQuery = () => {
+    setQuery('')
+    setSettled('')
+  }
   const [open, setOpen] = useState(false)
   /** 同一时刻只允许一个下拉展开：分类、头像菜单 */
   const [menu, setMenu] = useState<'orders' | 'account' | null>(null)
@@ -115,33 +143,46 @@ export function TopBar({
     return [...m.entries()].sort((a, b) => b[1] - a[1])
   }, [insects])
 
-  const q = query.trim().toLowerCase()
+  const q = settled.trim().toLowerCase()
   /**
-   * 两档匹配：名称/学名/目/雅称是第一档；第二档在总述与冷知识全文里找。
-   * 只有第一档时，搜「萤火虫」「甲虫」这类俗名会一无所获 ——
-   * 图鉴用的是「山窗萤」这样的正式名，俗名只出现在正文里（实测撞到过）。
-   * 第二档排在后面并整体截断到 12 条，避免常见字把列表撑爆。
-   *
-   * 拼音也算第一档（仅中文版）：「棒䗛、水黾、海滨蠼螋」这些字多数
-   * 成年人打不出来，全拼（shuimin）或首字母（hbqs）是唯一能敲进
-   * 搜索框的形态。英文版不接 —— 英文读者面对的本来就是英文名。
+   * 匹配与排序全在 `searchInsects.ts`（五级：正式名/俗名精确 → 名字含 →
+   * 俗名含或拼音 → 学名/目/雅称 → 正文）。抽出去是因为它是这里分支最多、
+   * 又最该被单测直接盯住的一段，理由与五级的来历写在那个文件里。
    */
-  const primary = q
-    ? insects.filter(
-        (i) =>
-          i.name.toLowerCase().includes(q) ||
-          i.latin.toLowerCase().includes(q) ||
-          labels.order[i.order].toLowerCase().includes(q) ||
-          i.epithet.toLowerCase().includes(q) ||
-          (locale === 'zh' && matchesPinyin(i.id, q)),
-      )
-    : []
-  const seen = new Set(primary.map((i) => i.id))
-  const secondary =
-    q.length >= 2
-      ? insects.filter((i) => !seen.has(i.id) && (i.summary.toLowerCase().includes(q) || i.trivia.toLowerCase().includes(q)))
-      : []
-  const hits = [...primary, ...secondary].slice(0, 12)
+  const hits = searchInsects(insects, q, locale, (i) => labels.order[i.order])
+  /** 零结果时，这次未命中落进封闭词表的哪一条（没落进就是 null，只上报 unknown） */
+  const miss = hits.length === 0 ? classifyMiss(q) : null
+
+  /**
+   * 搜索埋点：等输入停顿再报一次「发起了一次搜索」，不追每个按键 ——
+   * 按键就报的话，敲「瓢虫」两个字会在 Umami 里炸出两条，且这批用不上
+   * 那种密度。
+   *
+   * ⚠️ **绝不上报 query 本身**：搜索词是用户主动打的自由文本，最接近个人
+   * 输入痕迹，隐私上不能报。`tier` 报的是「命中的是哪一级」这个枚举值
+   * （exact/name/alias/meta/text/none），来自我们自己的封闭词表，不含
+   * 任何用户输入 —— 它要回答的是「补的那批俗名到底有没有人用」。
+   *
+   * 零结果时多报一个 `miss`，同样是封闭词表里的 token（见 data/absent.ts）
+   * 或者 `unknown`。它要解开的是这个死结：**知道有六成搜索什么都搜不到，
+   * 却因为不报查询词而不知道人在搜什么**。token 全部写死在 absent.ts 里，
+   * 一个字符的用户输入都不会离开浏览器；`unknown` 的占比反过来告诉我们
+   * 那张表覆盖得够不够。
+   */
+  useEffect(() => {
+    if (!q) return
+    const timer = window.setTimeout(() => {
+      const empty = hits.length === 0
+      track(EVENTS.SEARCH, {
+        has_results: !empty,
+        tier: hits[0]?.tier ?? 'none',
+        ...(empty ? { miss: classifyMiss(q)?.token ?? MISS_UNKNOWN } : {}),
+      })
+    }, 500)
+    return () => window.clearTimeout(timer)
+    // hits 由 q 与 insects 派生，随 q 变化必然重新求值，不需要单独进依赖
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q])
 
   return (
     <header className={s.bar}>
@@ -229,6 +270,14 @@ export function TopBar({
               href={locale === code ? undefined : hrefForLocale(code, activeId)}
               aria-current={locale === code ? 'true' : undefined}
               lang={code === 'zh' ? 'zh-Hans' : 'en'}
+              onClick={() => {
+                // 当前语言那个 <a> 没有 href，点了也不会跳转，不该记一次「切换」
+                if (locale === code) return
+                // 先记住明确选择：边缘分流（functions/index.ts）靠这个 cookie，
+                // 漏掉的话用户下次落地 `/` 又会被浏览器语言弹回去。
+                rememberLocaleChoice(code)
+                track(EVENTS.LANGUAGE_SWITCH, { to: code, from: 'topbar' })
+              }}
             >
               {LOCALE_AUTONYM[code]}
             </a>
@@ -250,7 +299,18 @@ export function TopBar({
               placeholder={t('search.placeholder')}
               onChange={(e) => {
                 setQuery(e.target.value)
+                if (!composing.current) setSettled(e.target.value)
                 setOpen(true)
+              }}
+              onCompositionStart={() => {
+                composing.current = true
+              }}
+              onCompositionEnd={(e) => {
+                // 上屏那一下：Chrome 的最后一个 input 事件在 compositionend
+                // **之前**（那时还算拼写中，被上面跳过了），Safari 在之后 ——
+                // 两种顺序都靠这里补上一次
+                composing.current = false
+                setSettled(e.currentTarget.value)
               }}
               onFocus={() => setOpen(true)}
             />
@@ -258,16 +318,39 @@ export function TopBar({
           {open && q.length > 0 && (
             <div className={`card ${s.results}`}>
               {hits.length === 0 ? (
-                <div className={s.empty}>{t('search.noResults', { query })}</div>
+                <div className={s.empty}>
+                  <div>{t('search.noResults', { query: settled })}</div>
+                  {miss && (
+                    <p className={s.emptyWhy}>
+                      {t(
+                        miss.kind === 'not-insect' ? 'search.miss.notInsect' : 'search.miss.absentInsect',
+                        { name: missLabel(miss, locale) },
+                      )}
+                    </p>
+                  )}
+                  <button
+                    className={s.emptyOut}
+                    onClick={() => {
+                      const pick = insects[Math.abs(hash(q)) % insects.length]
+                      track(EVENTS.SPECIES_SWITCH, { source: 'search', species_id: pick.id, order: pick.order })
+                      onPick(pick.id)
+                      setOpen(false)
+                      clearQuery()
+                    }}
+                  >
+                    {t('search.suggest')}
+                  </button>
+                </div>
               ) : (
-                hits.map((i) => (
+                hits.map(({ insect: i }) => (
                   <button
                     key={i.id}
                     className={s.result}
                     onClick={() => {
+                      track(EVENTS.SPECIES_SWITCH, { source: 'search', species_id: i.id, order: i.order })
                       onPick(i.id)
                       setOpen(false)
-                      setQuery('')
+                      clearQuery()
                     }}
                   >
                     <span className={s.resultDot} style={{ background: i.accent }} />

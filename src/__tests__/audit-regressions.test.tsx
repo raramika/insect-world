@@ -125,7 +125,7 @@ describe('讲解弹窗：小测/动态/栖境不跟镜头', () => {
     const insect = INSECTS.find((i) => getGuide(i.id))!
     const onFocusAnchor = vi.fn()
     renderZh(
-      <Discovery kind="quiz" insect={insect} guide={getGuide(insect.id)} onClose={vi.fn()} onFocusAnchor={onFocusAnchor} />,
+      <Discovery kind="quiz" insect={insect} guide={getGuide(insect.id)} onClose={vi.fn()} onFocusAnchor={onFocusAnchor} onLifeStage={vi.fn()} source="card" />,
     )
     expect(onFocusAnchor).toHaveBeenCalledWith(null)
     expect(onFocusAnchor.mock.calls.every(([a]) => a === null)).toBe(true)

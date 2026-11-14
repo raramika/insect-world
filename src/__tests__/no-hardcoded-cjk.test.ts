@@ -25,6 +25,9 @@ const FILES = [
   ...readdirSync('src/hooks')
     .filter((f) => f.endsWith('.ts') || f.endsWith('.tsx'))
     .map((f) => join('src/hooks', f)),
+  ...readdirSync('src/three')
+    .filter((f) => f.endsWith('.tsx'))
+    .map((f) => join('src/three', f)),
   'src/App.tsx',
   'src/i18n/en.ts',
 ]

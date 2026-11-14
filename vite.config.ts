@@ -65,5 +65,6 @@ export default defineConfig({
         url: 'https://insect-world.xinghebit.com/',
       },
     },
+    setupFiles: ['./src/test-setup.ts'],
   },
 })

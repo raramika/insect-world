@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Order } from './data/types'
+import { nextPeerWithPart, partOfAnchor } from './data/parts'
+import { EVENTS, track, type DiscoverySource } from './analytics'
 import { useLabels, useLocale, useSpecies, useT } from './i18n/useT'
 import { notesToMarkdown, useFieldNotes } from './hooks/useFieldNotes'
 import { useLazyGuide } from './hooks/useLazyGuide'
@@ -10,10 +12,12 @@ import { Gallery } from './components/Gallery'
 import { DetailPanel } from './components/DetailPanel'
 import { LibraryPanel } from './components/LibraryPanel'
 import { SiteFooter } from './components/SiteFooter'
+import { FeedbackDialog } from './components/FeedbackDialog'
 import { Stage } from './components/Stage'
 import { TopBar } from './components/TopBar'
 import { IconGrid, IconSparkle } from './components/icons'
 import { isKnownSpecies, prefetchInsectModel } from './three/registry'
+import type { LifeStage } from './three/stages'
 import { THEME_COLOR, THEME_KEY, resolveTheme, type Theme } from './theme'
 import { safeGet, safeSet } from './safeStorage'
 import { canonicalPath, isLegacySpeciesUrl, isOfflineDocumentProtocol, speciesFromUrl } from './i18n/hrefForLocale'
@@ -45,11 +49,50 @@ export default function App() {
   const [activeId, setActiveId] = useState(
     () => speciesFromUrl(location.pathname, location.search, SPECIES.map((i) => i.id)) ?? SPECIES[0].id,
   )
+
+  /**
+   * 深链埋点：只在挂载时判定一次，且只有地址栏真的带着识别出来的物种
+   * （不是没带、回落到默认物种）才算一次 deeplink —— 裸首页访问不该被
+   * 计成「深链」，那会把首页真实的落地量做低。
+   *
+   * 没有复用上面 activeId 的初值：那个初值已经和 SPECIES[0] 的回落结果
+   * 合并了，从结果上分不出「本来就带物种」还是「没带、回落的」，只能
+   * 重新问一次地址栏。之后地址栏会被下面的 URL 同步 effect 改写，
+   * 所以这里必须留空依赖数组，只在首帧问这一次。
+   */
+  useEffect(() => {
+    const fromUrl = speciesFromUrl(location.pathname, location.search, SPECIES.map((i) => i.id))
+    const target = fromUrl ? SPECIES.find((i) => i.id === fromUrl) : undefined
+    if (target) track(EVENTS.SPECIES_SWITCH, { source: 'deeplink', species_id: target.id, order: target.order })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   const [galleryOpen, setGalleryOpen] = useState(false)
+  /** 纠错对话框。跟 gallery / notes 一样是浮层，不占路由 */
+  const [reportOpen, setReportOpen] = useState(false)
   const [notesOpen, setNotesOpen] = useState(false)
   const [compareId, setCompareId] = useState<string | null>(null)
-  const [discovery, setDiscovery] = useState<DiscoveryKind | null>(null)
+  /**
+   * 打开哪个弹窗、从哪个入口打开的。
+   *
+   * 带上 source 是为了能验证「生活史没人看是因为入口在折叠线以下」这个判断 ——
+   * 见 analytics.ts 的 DISCOVERY_SOURCES 注释。只记打开数说不清是新入口起了作用
+   * 还是那几天流量高。
+   */
+  const [discovery, setDiscovery] = useState<{
+    kind: DiscoveryKind
+    source: DiscoverySource
+  } | null>(null)
+  const openDiscovery = useCallback(
+    (kind: DiscoveryKind, source: DiscoverySource) => setDiscovery({ kind, source }),
+    [],
+  )
   const [focusAnchor, setFocusAnchor] = useState<string | null>(null)
+  /**
+   * 展台正在展示的生活史阶段；null = 成虫。由生活史讲解弹窗逐步下发，
+   * 与 focusAnchor 同一条通路（弹窗驱动展台，展台不知道弹窗的存在）。
+   */
+  const [lifeStage, setLifeStage] = useState<LifeStage | null>(null)
   const [orderFilter, setOrderFilter] = useState<Order | null>(null)
   const [notedOnly, setNotedOnly] = useState(false)
   /** 双主题：浅=纸感图鉴（默认），暗=博物馆之夜；选择持久化本机。
@@ -72,6 +115,16 @@ export default function App() {
     () => SPECIES.find((i) => i.id === activeId) ?? SPECIES[0],
     [activeId, SPECIES],
   )
+
+  /**
+   * 换虫必须复位生活史阶段。不复位的后果不是「显示得不对」而是**报错**：
+   * 阶段模型是逐物种做的，只有少数几种有；停在「蛹」上切到七星瓢虫，
+   * `loadStageModel('ladybird', 'pupa')` 会抛「未注册的生活史阶段」，
+   * 展台盖上错误提示层。
+   */
+  useEffect(() => {
+    setLifeStage(null)
+  }, [activeId])
 
   /**
    * 选中的物种写回地址栏与标题 —— 地址栏随时可复制转发，标签页多开时
@@ -113,15 +166,31 @@ export default function App() {
     return out
   }, [orderFilter, notedOnly, notes, SPECIES])
 
+  /**
+   * 收起讲解弹窗。
+   *
+   * ⚠️ **必须走这里，不能直接 `setDiscovery(null)`。** 复位镜头与生活史阶段的代码
+   * 写在 `Discovery.close()` 里，而 `close()` 只有弹窗自己那个关闭按钮会调 ——
+   * App 这一侧把组件卸载掉是不经过它的。少复位一样就会留下一个**没有出口的状态**：
+   * 生活史停在「卵」上时展台摆着一颗卵，弹窗一卸载，唯一能把它换回成虫的东西就没了。
+   * 换别的虫能解（`[activeId]` 那个 effect 会复位），点**当前这只**不行 ——
+   * `setActiveId(同一个 id)` 是空操作，effect 不重跑（2026-09-06 PR #41 评审发现，
+   * 其中顶栏「探索」这一处此前就漏着）。
+   */
+  const closeDiscovery = useCallback(() => {
+    setDiscovery(null)
+    setFocusAnchor(null)
+    setLifeStage(null)
+  }, [])
+
   /** 顶栏「探索」：收起所有浮层，回到干净的观察状态 */
   const backToExplore = useCallback(() => {
     setGalleryOpen(false)
     setNotesOpen(false)
-    setDiscovery(null)
     setCompareId(null)
     setNotedOnly(false)
-    setFocusAnchor(null)
-  }, [])
+    closeDiscovery()
+  }, [closeDiscovery])
 
   const copyNotes = useCallback(() => {
     const md = notesToMarkdown(notes, (id) => SPECIES.find((i) => i.id === id)?.name, {
@@ -137,15 +206,67 @@ export default function App() {
     [compareId, SPECIES],
   )
 
+  /**
+   * 换虫。**顺手收起讲解**：读者点名录是要去看别的虫，不是要继续这节课；
+   * 不收的话旧物种的 step/picked 会带着进度冲进新物种（PR #41）。
+   * 注意点的可能就是**当前这只** —— 那时 `setActiveId` 是空操作，
+   * 全靠 `closeDiscovery()` 把展台收回来，见它的注释。
+   */
   const select = useCallback((id: string) => {
     setActiveId(id)
-    setFocusAnchor(null)
+    closeDiscovery()
     // 顺手预热相邻物种，用户往下点时几乎无等待
     const idx = SPECIES.findIndex((i) => i.id === id)
     for (const n of [idx + 1, idx - 1]) {
       if (SPECIES[n]) prefetchInsectModel(SPECIES[n].id)
     }
-  }, [SPECIES])
+  }, [SPECIES, closeDiscovery])
+
+  /**
+   * 部位跳转：换到同一部位组的下一只虫，并把镜头对到它的那个部位上。
+   *
+   * 走的是 focusAnchor 这条现成通路（此前只有讲解弹窗在用）—— 展台不知道
+   * 跳转的存在，它只知道「镜头该对着哪个 anchor」。跳转不自动展开新物种的
+   * 标注卡片：到了就把镜头摆好，读不读由人决定，弹卡片是打扰。
+   *
+   * ⚠️ **`setFocusAnchor` 必须排在 `select` 之后**：`select` 会经 `closeDiscovery()`
+   * 把 `focusAnchor` 清成 null（换虫时清掉上一只的聚焦目标）。
+   * 顺序写反的话镜头永远不会跟着走，而且不报错、测试只有断言镜头目标那条会红。
+   *
+   * 埋点在这里报：`select` 自己不上报（各调用方按来源自己报，见 LibraryPanel
+   * 与 TopBar 的写法），所以这里报一次、且只报一次。
+   */
+  const jumpToPart = useCallback(
+    (anchor: string) => {
+      const group = partOfAnchor(anchor)
+      if (!group) return
+      const peer = nextPeerWithPart(SPECIES, activeId, group)
+      if (!peer) return
+      const target = SPECIES.find((i) => i.id === peer.id)
+      if (!target) return
+      track(EVENTS.SPECIES_SWITCH, { source: 'part', species_id: peer.id, order: target.order })
+      select(peer.id)
+      setFocusAnchor(peer.anchor)
+    },
+    [SPECIES, activeId, select],
+  )
+
+  /**
+   * 当前物种每个标注点要不要显示跳转链接、那个部位叫什么。
+   * 在这里算是因为只有 App 手里有物种全表 —— 视图层不该 import 数据表。
+   */
+  const partJumps = useMemo(() => {
+    const out: Record<string, string> = {}
+    for (const h of insect.hotspots) {
+      const group = partOfAnchor(h.anchor)
+      if (!group) continue
+      if (!nextPeerWithPart(SPECIES, insect.id, group)) continue
+      out[h.anchor] = t(`stage.part.${group}`)
+    }
+    return out
+    // t 是每次渲染新建的闭包，不进依赖 —— 它实际只随 locale 变（同本文件其它 effect 的处理）
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [insect, SPECIES, locale])
 
   /**
    * 方向键在**可见列表**里走，不在全量列表里走 —— 筛到蜚蠊目还按全量翻，
@@ -157,7 +278,9 @@ export default function App() {
       const pool = listed.length > 0 ? listed : SPECIES
       const idx = pool.findIndex((i) => i.id === activeId)
       const next = idx === -1 ? (delta > 0 ? 0 : pool.length - 1) : (idx + delta + pool.length) % pool.length
-      select(pool[next].id)
+      const target = pool[next]
+      track(EVENTS.SPECIES_SWITCH, { source: 'keyboard', species_id: target.id, order: target.order })
+      select(target.id)
     },
     [activeId, select, listed, SPECIES],
   )
@@ -167,7 +290,7 @@ export default function App() {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null
       if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return
-      if (galleryOpen || discovery || notesOpen) return
+      if (galleryOpen || discovery || notesOpen || reportOpen) return
       // Alt/⌘+← 是浏览器的「后退」，Ctrl/⌘ 组合留给系统和浏览器
       if (e.altKey || e.metaKey || e.ctrlKey) return
       if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
@@ -180,7 +303,7 @@ export default function App() {
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [step, galleryOpen, discovery, notesOpen])
+  }, [step, galleryOpen, discovery, notesOpen, reportOpen])
 
   /** 对照物种按当前物种在列表里的位置错开取，保证不会选到自己 */
   const pickPeer = useCallback(
@@ -191,19 +314,38 @@ export default function App() {
     [activeId, SPECIES],
   )
 
+  /**
+   * 两个函数都不用 setCompareId 的函数式更新形式来夹带埋点 —— React 18
+   * StrictMode 在开发环境会把 state 更新函数（updater）额外多跑一遍以探测
+   * 副作用，塞在里面的 track() 调用会被跟着多发一次。改成先用当前渲染里
+   * 已经拿到的 compareId 算出 next，track 完再调用 setCompareId(next)，
+   * track 就是一条普通语句，不会被这套探测机制重放。
+   */
   const toggleCompare = useCallback(() => {
-    setCompareId((cur) => (cur ? null : pickPeer(1)))
-  }, [pickPeer])
+    if (compareId) {
+      setCompareId(null)
+      return
+    }
+    const next = pickPeer(1)
+    const target = SPECIES.find((i) => i.id === next)
+    if (target) track(EVENTS.SPECIES_SWITCH, { source: 'compare', species_id: next, order: target.order })
+    setCompareId(next)
+  }, [compareId, pickPeer, SPECIES])
 
   const cycleCompare = useCallback(() => {
-    setCompareId((cur) => {
-      if (!cur) return pickPeer(1)
-      const from = SPECIES.findIndex((i) => i.id === cur)
-      let next = (from + 1) % SPECIES.length
-      if (SPECIES[next].id === activeId) next = (next + 1) % SPECIES.length
-      return SPECIES[next].id
-    })
-  }, [activeId, pickPeer, SPECIES])
+    let next: string
+    if (!compareId) {
+      next = pickPeer(1)
+    } else {
+      const from = SPECIES.findIndex((i) => i.id === compareId)
+      let idx = (from + 1) % SPECIES.length
+      if (SPECIES[idx].id === activeId) idx = (idx + 1) % SPECIES.length
+      next = SPECIES[idx].id
+    }
+    const target = SPECIES.find((i) => i.id === next)
+    if (target) track(EVENTS.SPECIES_SWITCH, { source: 'compare', species_id: next, order: target.order })
+    setCompareId(next)
+  }, [activeId, compareId, pickPeer, SPECIES])
 
   // 换物种时，之前挑的对照对象若正好是新选中的，就顺延一个
   useEffect(() => {
@@ -211,12 +353,11 @@ export default function App() {
   }, [activeId, compareId, pickPeer])
 
   const surprise = useCallback(() => {
-    // 随机跳 1…N-1 位：永远不会落回当前这只。原先的 (idx×5+3) mod N 有不动点
-    // （第 16 只按了没反应），而且从默认物种出发只在 6 只之间打转。
     if (SPECIES.length < 2) return
+    // 随机偏移只取 1..n-1，既能遇见所有其它物种，也不会选回当前这只。
     const idx = SPECIES.findIndex((i) => i.id === activeId)
-    const hop = 1 + Math.floor(Math.random() * (SPECIES.length - 1))
-    select(SPECIES[(idx + hop) % SPECIES.length].id)
+    const offset = 1 + Math.floor(Math.random() * (SPECIES.length - 1))
+    select(SPECIES[(idx + offset) % SPECIES.length].id)
   }, [activeId, select, SPECIES])
 
   const lesson = useLazyGuide(loadGuide, insect.id, discovery !== null)
@@ -228,7 +369,7 @@ export default function App() {
         insects={SPECIES}
         activeId={activeId}
         onPick={select}
-        onLessons={() => setDiscovery('lesson')}
+        onLessons={() => openDiscovery('lesson', 'topbar')}
         onLibrary={() => setGalleryOpen(true)}
         onNotes={() => setNotesOpen(true)}
         onExplore={backToExplore}
@@ -239,7 +380,11 @@ export default function App() {
         onCopyNotes={copyNotes}
         onClearNotes={clear}
         theme={theme}
-        onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+        onToggleTheme={() => {
+          const next = theme === 'dark' ? 'light' : 'dark'
+          track(EVENTS.THEME_TOGGLE, { theme: next })
+          setTheme(next)
+        }}
       />
 
       <main className="workbench">
@@ -261,21 +406,40 @@ export default function App() {
           onCompareToggle={toggleCompare}
           onCompareCycle={cycleCompare}
           focusAnchor={focusAnchor}
+          onPartJump={jumpToPart}
+          partJumps={partJumps}
+          lifeStage={lifeStage}
+          onLifecycle={() => openDiscovery('lifecycle', 'stage')}
           theme={theme}
         />
-        <DetailPanel insect={insect} onCompare={toggleCompare} onDiscover={setDiscovery} />
+        <DetailPanel
+          insect={insect}
+          onCompare={toggleCompare}
+          onDiscover={(kind) => openDiscovery(kind, 'panel')}
+          onReportError={() => {
+            track(EVENTS.FEEDBACK_OPEN, { kind: 'correction', source: 'panel' })
+            setReportOpen(true)
+          }}
+        />
       </main>
 
       <BottomCards
         insect={insect}
         peers={SPECIES}
         onCompare={toggleCompare}
-        onDiscover={setDiscovery}
+        onDiscover={(kind) => openDiscovery(kind, 'card')}
         onExplore={() => setGalleryOpen(true)}
       />
 
       <SiteFooter />
 
+      {/*
+        右侧浮栏：看全部、随便看一只。
+
+        这里曾有第三个按钮「大家想看什么」（点播墙），2026-09-23 按上线时定的
+        标准撤掉：15 天 4681 次访问只投了 8 票、自由留言 0 条，与观察笔记同一量级。
+        ⚠ 这条栏在 ≤1240px 下整条 display:none（见 global.css）。
+      */}
       <div className="rail-float">
         <button onClick={() => setGalleryOpen(true)} title={t('library.allCount', { n: SPECIES.length })}>
           <IconGrid size={16} />
@@ -294,6 +458,14 @@ export default function App() {
         />
       )}
 
+      {reportOpen && (
+        <FeedbackDialog
+          insect={insect}
+          focusAnchor={focusAnchor}
+          onClose={() => setReportOpen(false)}
+        />
+      )}
+
       {notesOpen && (
         <NotesPanel
           insect={insect}
@@ -307,13 +479,21 @@ export default function App() {
 
       {discovery && lesson.ready && (
         <Discovery
-          // 换面板类型（讲解→小测）要从头来：沿用讲解的第 3 步去取第 3 道题只会取到空
-          key={discovery}
-          kind={discovery}
+          // key=整个身份（kind+source+物种）。原地换 kind（讲解读完接小测走
+          // onSwitchKind）与原地换入口（弹窗遮罩是 pointer-events:none，右栏与
+          // 底部卡片一直点得到）都不经过「关闭再打开」，props 更新不会重新挂载。
+          // 而 Discovery 内部有两处认定这三样在实例生命周期内不变：打开埋点那个
+          // 空依赖 effect（不重挂就一次也不上报，`source` 维度直接失真），
+          // 以及 step 这个状态（讲解 4 步、小测常只有 2 题，带着旧下标冲进去就越界）。
+          key={`${discovery.kind}-${discovery.source}-${insect.id}`}
+          kind={discovery.kind}
+          source={discovery.source}
           insect={insect}
           guide={lesson.guide}
           onClose={() => setDiscovery(null)}
           onFocusAnchor={setFocusAnchor}
+          onLifeStage={setLifeStage}
+          onSwitchKind={openDiscovery}
         />
       )}
     </div>
