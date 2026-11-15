@@ -34,6 +34,7 @@ import { chromium } from 'playwright'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const OUT_DIR = path.join(ROOT, 'public/og/species')
+const THUMB_DIR = path.join(ROOT, 'ios/InsectWorld/Resources/SpecimenThumbnails')
 const BASE = process.env.OG_BASE ?? 'http://localhost:5402/'
 const SIZE_LIMIT = 150 * 1024
 
@@ -63,6 +64,7 @@ try {
 }
 
 mkdirSync(OUT_DIR, { recursive: true })
+mkdirSync(THUMB_DIR, { recursive: true })
 
 const browser = await chromium.launch({
   args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
@@ -258,6 +260,11 @@ for (const insect of list) {
     await waitForStage()
     await hideEverythingElse()
     await frameModel(raw)
+    await page.screenshot({ path: raw })
+    execFileSync('convert', [
+      raw, '-resize', '480x252', '-strip', '-quality', '88',
+      path.join(THUMB_DIR, `specimen-${insect.id}.jpg`),
+    ])
     await overlayCard(insect, enById.get(insect.id))
     await page.screenshot({ path: raw })
     compressTo(raw, out)

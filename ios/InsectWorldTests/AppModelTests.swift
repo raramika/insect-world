@@ -116,7 +116,11 @@ final class AppModelTests: XCTestCase {
     }
 
     func testStarterCollectionSpansThePrimarySpecimenTypes() {
-        XCTAssertEqual(PremiumCatalogPolicy.starterSpecies.count, 12)
+        let catalog = MetalInsectCatalog.load(language: .zh, bundle: Bundle(for: AppModel.self))
+        let free = catalog.insects.filter { !PremiumCatalogPolicy.requiresCatalogUnlock(speciesID: $0.id) }
+        XCTAssertEqual(free.count, 30)
+        XCTAssertEqual(PremiumCatalogPolicy.starterRotation.count, 30)
+        XCTAssertEqual(Set(free.map(\.order)), Set(catalog.insects.map(\.order)))
         XCTAssertFalse(PremiumCatalogPolicy.requiresCatalogUnlock(speciesID: "rhinoceros-beetle"))
         XCTAssertFalse(PremiumCatalogPolicy.requiresCatalogUnlock(speciesID: "monarch-butterfly"))
         XCTAssertFalse(PremiumCatalogPolicy.requiresCatalogUnlock(speciesID: "dragonfly"))

@@ -22,7 +22,7 @@ struct PremiumPaywallView: View {
 
     private var subtitle: String {
         switch activePaywall {
-        case .catalog: copy("一次购买，永久解锁其余 51 种 Metal 三维标本、讲解与测验。", "One purchase unlocks the other 51 Metal specimens, lessons, and quizzes forever.")
+        case .catalog: copy("一次购买，永久解锁其余 33 种 Metal 三维标本、讲解与测验。", "One purchase unlocks the other 33 Metal specimens, lessons, and quizzes forever.")
         case .ai: copy("在线 AI 讲解可在你的 iPhone 与 iPad 间恢复；本地离线回答始终可用。", "Online AI explanations restore across your iPhone and iPad. Local offline answers always remain available.")
         }
     }

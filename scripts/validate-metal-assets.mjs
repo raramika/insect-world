@@ -23,9 +23,26 @@ class Reader {
   f32() { return this.bytes(4).readFloatLE(0); }
 }
 
-const directory = "ios/InsectWorld/Resources/MetalAssets";
-const files = (await readdir(directory)).filter((file) => file.endsWith(".iwm")).sort();
-if (files.length !== 63) throw new Error(`Expected 63 Metal assets, found ${files.length}`);
+const directory = process.argv[2] ?? "ios/InsectWorld/Resources/MetalAssets";
+const entries = await readdir(directory);
+const files = entries.filter((file) => file.endsWith(".iwm")).sort();
+const readCatalog = async (file) => JSON.parse(await readFile(join(directory, file), "utf8"));
+const ids = (catalog) => catalog.insects.map(({ id }) => id).sort();
+const canonical = ids(await readCatalog("catalog.zh.json"));
+if (!canonical.length || new Set(canonical).size !== canonical.length) {
+  throw new Error("Canonical catalog is empty or contains duplicate species IDs");
+}
+const assertSameIDs = (actual, label) => {
+  if (JSON.stringify(actual) !== JSON.stringify(canonical)) {
+    throw new Error(`${label}: species IDs differ from the canonical catalog`);
+  }
+};
+assertSameIDs(files.map((file) => file.slice(0, -4)).sort(), "Metal models");
+for (const file of entries.filter((file) => /^catalog\..+\.json$/.test(file))) {
+  const catalog = await readCatalog(file);
+  assertSameIDs(ids(catalog), file);
+  assertSameIDs(Object.keys(catalog.guides).sort(), `${file} guides`);
+}
 
 for (const file of files) {
   const data = await readFile(join(directory, file));

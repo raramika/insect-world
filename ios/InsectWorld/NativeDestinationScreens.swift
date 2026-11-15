@@ -263,9 +263,19 @@ private struct SpeciesTile: View {
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
                     .fill(Color(hex: species.accent).opacity(0.25))
                     .overlay {
-                        Image(systemName: "cube.transparent")
-                            .font(.system(size: 38, weight: .light))
-                            .foregroundStyle(Color(hex: species.accent))
+                        if let url = Bundle.main.url(forResource: "specimen-\(species.id)", withExtension: "jpg"),
+                           let thumbnail = UIImage(contentsOfFile: url.path) {
+                            Image(uiImage: thumbnail)
+                                .resizable()
+                                .scaledToFit()
+                                .clipShape(RoundedRectangle(cornerRadius: 12))
+                                .accessibilityHidden(true)
+                        } else {
+                            Image(systemName: "cube.transparent")
+                                .font(.system(size: 38, weight: .light))
+                                .foregroundStyle(Color(hex: species.accent))
+                                .accessibilityHidden(true)
+                        }
                     }
                 Text(copy("METAL 标本", "METAL SPECIMEN"))
                     .font(.caption2.weight(.bold))

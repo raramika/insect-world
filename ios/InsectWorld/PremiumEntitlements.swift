@@ -22,11 +22,7 @@ enum InsectWorldProductID {
 /// The free collection intentionally spans the major visual forms in the catalog.
 /// Every other bundled specimen stays visible, but opens the full-catalog purchase sheet.
 enum PremiumCatalogPolicy {
-    static let starterSpecies: Set<String> = [
-        "rhinoceros-beetle", "monarch-butterfly", "honeybee", "dragonfly",
-        "mantis", "ladybird", "cicada", "locust", "firefly", "stick-insect",
-        "water-strider", "bumblebee"
-    ]
+    static let starterSpecies = Set(starterRotation)
 
     /// An ordered rotation keeps the daily prompt deterministic while avoiding
     /// the unstable iteration order of a Set. Every featured specimen is free
@@ -34,7 +30,11 @@ enum PremiumCatalogPolicy {
     static let starterRotation = [
         "rhinoceros-beetle", "monarch-butterfly", "honeybee", "dragonfly",
         "mantis", "ladybird", "cicada", "locust", "firefly", "stick-insect",
-        "water-strider", "bumblebee"
+        "water-strider", "bumblebee",
+        "longhorn-beetle", "swallowtail", "silk-moth", "hoverfly", "lacewing",
+        "earwig", "mole-cricket", "diving-beetle", "jewel-beetle", "treehopper",
+        "dobsonfly", "damselfly", "orchid-mantis", "termite-soldier",
+        "caddisfly", "house-fly", "mosquito", "cockroach"
     ]
 
     static func requiresCatalogUnlock(speciesID: String) -> Bool {
