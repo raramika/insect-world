@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 校验 ios/AppStore/localizations.json 里的欧美日商店页文案是否满足 App Store Connect 的限制。
+ * 校验 ios/AppStore/localizations.json 里的各语言商店页文案是否满足 App Store Connect 的限制。
  *
  * App Store Connect 只在粘贴后才报超长。名称、副标题 30 字符，关键词 100 字符（日文全角也按 1 个计），
  * 这里在提交前一次查完，并提示浪费关键词额度的写法：
