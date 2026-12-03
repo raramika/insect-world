@@ -90,7 +90,7 @@ struct MetalGalleryScreen: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(copy("这是什么虫？", "What insect is this?"))
                                 .font(AppTheme.display(.headline)).foregroundStyle(AppTheme.ink)
-                            Text(copy("回答几个看得见的问题，从 63 种里找出它", "Answer a few questions about what you see to narrow down the 63 species"))
+                            Text(copy("根据翅形、体型和触角等特征缩小范围", "Narrow down candidates by wing shape, size, and antennae"))
                                 .font(.caption).foregroundStyle(.secondary)
                         }
                         Spacer(minLength: 0)
@@ -1169,7 +1169,7 @@ struct MetalAskScreen: View {
             return
         }
         guard model.purchases.canOpen(speciesID: localAnswer.species.id) else {
-            model.showPaywall(.catalog)
+            model.showPaywall(.catalog, lockedSpecimenName: localAnswer.species.name)
             return
         }
 

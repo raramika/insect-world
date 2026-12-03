@@ -73,7 +73,7 @@ struct AppView: View {
             }
         }
         .sheet(item: $model.paywall) { paywall in
-            PremiumPaywallView(paywall: paywall, purchases: model.purchases)
+            PremiumPaywallView(paywall: paywall, purchases: model.purchases, lockedSpecimenName: model.lockedSpecimenName)
                 .environment(\.layoutDirection, layoutDirection)
         }
         .environment(\.layoutDirection, layoutDirection)

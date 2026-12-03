@@ -27,23 +27,14 @@ enum PremiumCatalogPolicy {
     /// An ordered rotation keeps the daily prompt deterministic while avoiding
     /// the unstable iteration order of a Set. Every featured specimen is free
     /// to open, so a daily prompt never leads directly to a paywall.
-    static let starterRotation = [
-        "rhinoceros-beetle", "monarch-butterfly", "honeybee", "dragonfly",
-        "mantis", "ladybird", "cicada", "locust", "firefly", "stick-insect",
-        "water-strider", "bumblebee",
-        "longhorn-beetle", "swallowtail", "silk-moth", "hoverfly", "lacewing",
-        "earwig", "mole-cricket", "diving-beetle", "jewel-beetle", "treehopper",
-        "dobsonfly", "damselfly", "orchid-mantis", "termite-soldier",
-        "caddisfly", "house-fly", "mosquito", "cockroach"
-    ]
+    static let starterRotation = DailySpecimenRotation.ids
 
     static func requiresCatalogUnlock(speciesID: String) -> Bool {
         !starterSpecies.contains(speciesID)
     }
 
     static func dailyStarterSpeciesID(for date: Date = .now, calendar: Calendar = .current) -> String {
-        let ordinal = calendar.ordinality(of: .day, in: .year, for: date) ?? 1
-        return starterRotation[(ordinal - 1) % starterRotation.count]
+        DailySpecimenRotation.id(for: date, calendar: calendar)
     }
 }
 

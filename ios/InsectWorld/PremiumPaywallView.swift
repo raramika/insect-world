@@ -3,11 +3,13 @@ import SwiftUI
 
 struct PremiumPaywallView: View {
     let purchases: PurchaseStore
+    let lockedSpecimenName: String?
     @State private var activePaywall: PremiumPaywall
     @Environment(\.dismiss) private var dismiss
 
-    init(paywall: PremiumPaywall, purchases: PurchaseStore) {
+    init(paywall: PremiumPaywall, purchases: PurchaseStore, lockedSpecimenName: String? = nil) {
         self.purchases = purchases
+        self.lockedSpecimenName = lockedSpecimenName
         _activePaywall = State(initialValue: InsectWorldReleaseFeatures.aiSubscriptionsEnabled ? paywall : .catalog)
     }
 
@@ -22,7 +24,7 @@ struct PremiumPaywallView: View {
 
     private var subtitle: String {
         switch activePaywall {
-        case .catalog: copy("一次购买，永久解锁其余 33 种 Metal 三维标本、讲解与测验。", "One purchase unlocks the other 33 Metal specimens, lessons, and quizzes forever.")
+        case .catalog: copy("一次购买，永久解锁完整图鉴的所有 3D 标本、讲解与测验。", "One purchase unlocks all 3D specimens, lessons, and quizzes in the full catalog.")
         case .ai: copy("在线 AI 讲解可在你的 iPhone 与 iPad 间恢复；本地离线回答始终可用。", "Online AI explanations restore across your iPhone and iPad. Local offline answers always remain available.")
         }
     }
@@ -67,6 +69,12 @@ struct PremiumPaywallView: View {
 
                     VStack(alignment: .leading, spacing: 9) {
                         Text(title).font(AppTheme.display(.largeTitle, weight: .bold)).foregroundStyle(AppTheme.ink)
+                        if activePaywall == .catalog, let lockedSpecimenName {
+                            Text(lockedSpecimenName)
+                                .font(.headline)
+                                .foregroundStyle(AppTheme.bronze)
+                                .accessibilityIdentifier("purchase-locked-specimen")
+                        }
                         Text(subtitle).font(.body).foregroundStyle(.secondary)
                     }
 
@@ -159,7 +167,7 @@ struct PremiumPaywallView: View {
         VStack(alignment: .leading, spacing: 12) {
             switch activePaywall {
             case .catalog:
-                benefit(copy("完整 63 种 Metal 标本", "All 63 Metal specimens"), "cube.transparent")
+                benefit(copy("全部 3D 昆虫标本", "All 3D insect specimens"), "cube.transparent")
                 benefit(copy("逐步讲解、测验与对照观察", "Step-by-step lessons, quizzes, and comparison"), "checkmark.seal")
                 benefit(copy("一次购买，永久可用", "One purchase, permanent access"), "infinity")
             case .ai:
@@ -184,8 +192,8 @@ struct PremiumPaywallView: View {
         } label: {
             HStack(alignment: .center, spacing: 12) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(product.displayName).font(AppTheme.display(.headline)).foregroundStyle(AppTheme.ink)
-                    Text(product.description).font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.leading)
+                    Text(product.id == InsectWorldProductID.catalogLifetime ? copy("购买终身版", "Buy Lifetime Access") : product.displayName).font(AppTheme.display(.headline)).foregroundStyle(AppTheme.ink)
+                    Text(product.id == InsectWorldProductID.catalogLifetime ? copy("完整图鉴，一次购买", "Full catalog, one-time purchase") : product.description).font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.leading)
                     if let subscriptionTerm = subscriptionTerm(for: product.id) {
                         Text(subscriptionTerm)
                             .font(.caption.weight(.semibold))

@@ -56,6 +56,7 @@ final class AppModel {
     private var questionDraft: String?
     private var lessonReviewQuestionID: String?
     var paywall: PremiumPaywall?
+    private(set) var lockedSpecimenName: String?
     /// 编辑中的状态（见 EditingState.swift）：不放在页面的 @State 里，折叠/展开重建视图树时也不丢
     var sightingEdit: SightingEditSession?
     var fieldKey: FieldKey?
@@ -149,15 +150,16 @@ final class AppModel {
     @discardableResult
     func selectSpecies(id: String, name: String) -> Bool {
         guard purchases.canOpen(speciesID: id) else {
-            paywall = .catalog
+            showPaywall(.catalog, lockedSpecimenName: name)
             return false
         }
         updateSpecies(id: id, name: name)
         return true
     }
 
-    func showPaywall(_ target: PremiumPaywall) {
+    func showPaywall(_ target: PremiumPaywall, lockedSpecimenName: String? = nil) {
         guard target != .ai || InsectWorldReleaseFeatures.aiSubscriptionsEnabled else { return }
+        self.lockedSpecimenName = target == .catalog ? lockedSpecimenName : nil
         paywall = target
     }
 
