@@ -222,6 +222,14 @@ const Bumblebee = (): ReactNode => (
 )
 
 export const HYMENOPTERA: Record<string, () => ReactNode> = {
+  'european-hornet': () => <>
+    <path fillRule="evenodd" d="M9.7 4.7a2.3 2.3 0 1 1 4.6 0L15.6 8l-2.3 4.2v1.3c2.6.7 3.9 2.8 3.5 5-.4 2.2-2.6 4.1-4.8 4.7-2.2-.6-4.4-2.5-4.8-4.7-.4-2.2.9-4.3 3.5-5v-1.3L8.4 8Zm-1.7 12 4 .8 4-.8v.8l-4 .9-4-.9Z" />
+    <Pair>
+      <path d="M10 8Q4 8 1.9 14.5q-1.6 4.2.8 3.8 4.2-1.4 8.4-8.7Z" />
+      <Limb x={10.7} y={4.6} angle={138} length={4.4} width={0.58} />
+      <Limb x={9.7} y={10.6} angle={91} length={4.5} width={0.64} />
+    </Pair>
+  </>,
   honeybee: Honeybee,
   ant: Ant,
   hornet: Hornet,

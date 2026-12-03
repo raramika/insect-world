@@ -8,6 +8,14 @@ import type { Locale, Metamorphosis, OrderKey } from './types'
  */
 export const ORDER_LABEL: Record<Locale, Record<OrderKey, string>> = {
   zh: {
+    ephemeroptera: '蜉蝣目',
+    zygentoma: '衣鱼目',
+    thysanoptera: '缨翅目',
+    siphonaptera: '蚤目',
+    plecoptera: '襀翅目',
+    mecoptera: '长翅目',
+    psocodea: '啮虫目',
+    archaeognatha: '石蛃目',
     coleoptera: '鞘翅目',
     lepidoptera: '鳞翅目',
     hymenoptera: '膜翅目',
@@ -24,6 +32,14 @@ export const ORDER_LABEL: Record<Locale, Record<OrderKey, string>> = {
     phasmatodea: '䗛目',
   },
   en: {
+    ephemeroptera: 'Mayflies (Ephemeroptera)',
+    zygentoma: 'Silverfish (Zygentoma)',
+    thysanoptera: 'Thrips (Thysanoptera)',
+    siphonaptera: 'Fleas (Siphonaptera)',
+    plecoptera: 'Stoneflies (Plecoptera)',
+    mecoptera: 'Scorpionflies (Mecoptera)',
+    psocodea: 'Barklice, Booklice & Lice (Psocodea)',
+    archaeognatha: 'Jumping Bristletails (Archaeognatha)',
     coleoptera: 'Beetles (Coleoptera)',
     lepidoptera: 'Butterflies & Moths (Lepidoptera)',
     hymenoptera: 'Bees, Wasps & Ants (Hymenoptera)',

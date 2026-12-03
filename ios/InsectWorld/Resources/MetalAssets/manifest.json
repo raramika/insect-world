@@ -315,6 +315,156 @@
       "id": "cockroach",
       "parts": 9,
       "bytes": 451222
+    },
+    {
+      "id": "mayfly",
+      "parts": 4,
+      "bytes": 491817
+    },
+    {
+      "id": "silverfish",
+      "parts": 2,
+      "bytes": 434576
+    },
+    {
+      "id": "western-flower-thrips",
+      "parts": 3,
+      "bytes": 641704
+    },
+    {
+      "id": "human-flea",
+      "parts": 2,
+      "bytes": 417196
+    },
+    {
+      "id": "stonefly",
+      "parts": 3,
+      "bytes": 382142
+    },
+    {
+      "id": "snow-scorpionfly",
+      "parts": 3,
+      "bytes": 406050
+    },
+    {
+      "id": "greenhouse-whitefly",
+      "parts": 3,
+      "bytes": 328120
+    },
+    {
+      "id": "booklouse",
+      "parts": 3,
+      "bytes": 448889
+    },
+    {
+      "id": "bristletail",
+      "parts": 3,
+      "bytes": 409171
+    },
+    {
+      "id": "black-soldier-fly",
+      "parts": 4,
+      "bytes": 460578
+    },
+    {
+      "id": "bedbug",
+      "parts": 3,
+      "bytes": 389728
+    },
+    {
+      "id": "brown-marmorated-stink-bug",
+      "parts": 4,
+      "bytes": 505434
+    },
+    {
+      "id": "oval-water-scorpion",
+      "parts": 3,
+      "bytes": 257720
+    },
+    {
+      "id": "white-plume-moth",
+      "parts": 4,
+      "bytes": 337007
+    },
+    {
+      "id": "giraffe-weevil",
+      "parts": 3,
+      "bytes": 363975
+    },
+    {
+      "id": "marked-antlion",
+      "parts": 5,
+      "bytes": 773118
+    },
+    {
+      "id": "firebug",
+      "parts": 2,
+      "bytes": 421967
+    },
+    {
+      "id": "dark-edged-bee-fly",
+      "parts": 6,
+      "bytes": 368994
+    },
+    {
+      "id": "european-stag-beetle",
+      "parts": 3,
+      "bytes": 385362
+    },
+    {
+      "id": "european-peacock",
+      "parts": 7,
+      "bytes": 392059
+    },
+    {
+      "id": "banded-demoiselle",
+      "parts": 4,
+      "bytes": 745509
+    },
+    {
+      "id": "red-assassin-bug",
+      "parts": 3,
+      "bytes": 566037
+    },
+    {
+      "id": "asian-lady-beetle",
+      "parts": 3,
+      "bytes": 678753
+    },
+    {
+      "id": "red-and-black-froghopper",
+      "parts": 3,
+      "bytes": 338177
+    },
+    {
+      "id": "common-scorpionfly",
+      "parts": 5,
+      "bytes": 721650
+    },
+    {
+      "id": "european-hornet",
+      "parts": 4,
+      "bytes": 729828
+    },
+    {
+      "id": "european-mantis",
+      "parts": 5,
+      "bytes": 376315
+    },
+    {
+      "id": "rosalia-longicorn",
+      "parts": 2,
+      "bytes": 516737
+    },
+    {
+      "id": "common-backswimmer",
+      "parts": 4,
+      "bytes": 311059
+    },
+    {
+      "id": "deaths-head-hawkmoth",
+      "parts": 4,
+      "bytes": 674586
     }
   ]
 }

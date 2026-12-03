@@ -256,9 +256,9 @@ describe('零结果：给个说法，再给条出路', () => {
 
   it('是昆虫但图鉴没收的，说的是另一句话', () => {
     const { type } = mount()
-    type('跳蚤')
+    type('头虱')
     expect(screen.getByText(/还没有它/)).toBeTruthy()
-    expect(screen.queryByText(/不是昆虫/), '跳蚤是昆虫，不该说它不是').toBeNull()
+    expect(screen.queryByText(/不是昆虫/), '头虱是昆虫，不该说它不是').toBeNull()
   })
 
   it('认不出的词也不留死胡同 —— 出路按钮始终在', () => {

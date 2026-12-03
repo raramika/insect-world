@@ -37,6 +37,8 @@ const OUT_DIR = path.join(ROOT, 'public/og/species')
 const THUMB_DIR = path.join(ROOT, 'ios/InsectWorld/Resources/SpecimenThumbnails')
 const BASE = process.env.OG_BASE ?? 'http://localhost:5402/'
 const SIZE_LIMIT = 150 * 1024
+// macOS can capture catalog-only assets without ImageMagick.
+const thumbnailsOnly = process.env.SPECIMEN_THUMBNAILS_ONLY === '1'
 
 const { INSECTS: ZH } = await import('../src/data/insects.zh.ts')
 const { INSECTS: EN } = await import('../src/data/insects.en.ts')
@@ -51,9 +53,9 @@ if (picked.length && list.length !== picked.length) {
 
 // 两个前置条件先验清楚，跑到一半才死最浪费时间
 try {
-  execFileSync('convert', ['-version'], { stdio: 'ignore' })
+  execFileSync(thumbnailsOnly ? 'sips' : 'convert', ['--version'], { stdio: 'ignore' })
 } catch {
-  console.error('缺 ImageMagick（convert）——量化压缩要用它，先安装再来')
+  console.error(thumbnailsOnly ? '缺 macOS sips 图像工具' : '缺 ImageMagick（convert）')
   process.exit(1)
 }
 try {
@@ -67,6 +69,7 @@ mkdirSync(OUT_DIR, { recursive: true })
 mkdirSync(THUMB_DIR, { recursive: true })
 
 const browser = await chromium.launch({
+  ...(process.env.OG_CHROME_CHANNEL ? { channel: process.env.OG_CHROME_CHANNEL } : {}),
   args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
 })
 const context = await browser.newContext({
@@ -149,6 +152,7 @@ async function frameModel(raw) {
   await page.mouse.move(550, 291, { steps: 18 }) // ≈24°，换算见 shots.mjs
   await page.mouse.up()
   await page.waitForTimeout(1200) // 阻尼余摆收敛
+  if (thumbnailsOnly) return
 
   await page.screenshot({ path: raw })
   // fuzz 25% 恰好把纸底、柔光和地面阴影盘全剔掉，只剩躯体（实测拐点：
@@ -261,6 +265,15 @@ for (const insect of list) {
     await hideEverythingElse()
     await frameModel(raw)
     await page.screenshot({ path: raw })
+    if (thumbnailsOnly) {
+      execFileSync('sips', [
+        '-s', 'format', 'jpeg', '-s', 'formatOptions', '88',
+        '-Z', '480', raw, '--out', path.join(THUMB_DIR, `specimen-${insect.id}.jpg`),
+      ], { stdio: 'ignore' })
+      console.log(`✓ specimen-${insect.id}.jpg`)
+      done++
+      continue
+    }
     execFileSync('convert', [
       raw, '-resize', '480x252', '-strip', '-quality', '88',
       path.join(THUMB_DIR, `specimen-${insect.id}.jpg`),
@@ -283,7 +296,7 @@ for (const insect of list) {
 }
 
 await browser.close()
-console.log(`完成 ${done}/${list.length} 张 → public/og/species/`)
+console.log(`完成 ${done}/${list.length} 张 → ${thumbnailsOnly ? THUMB_DIR : OUT_DIR}`)
 if (failed.length) {
   console.error(`失败 ${failed.length} 张，重跑：node scripts/make-og-species.mjs ${failed.join(' ')}`)
   process.exit(1)

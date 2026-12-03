@@ -38,7 +38,14 @@ enum MetalInsectPresentation {
         "trichoptera": "شعريات الأجنحة", "phasmatodea": "العصويات"
     ]
 
+    private static let expansionOrderNames: [String: [MetalInsectCatalog.Language: String]] = [
+            "ephemeroptera": [.zh: "蜉蝣目", .zhHant: "蜉蝣目", .en: "Ephemeroptera", .ja: "カゲロウ目", .ko: "하루살이목", .es: "Efemerópteros", .ar: "ذباب مايو"],
+            "zygentoma": [.zh: "衣鱼目", .zhHant: "衣魚目", .en: "Zygentoma", .ja: "シミ目", .ko: "좀목", .es: "Zigentomos", .ar: "عديمات الأجنحة"],
+            "thysanoptera": [.zh: "缨翅目", .zhHant: "纓翅目", .en: "Thysanoptera", .ja: "アザミウマ目", .ko: "총채벌레목", .es: "Tisanópteros", .ar: "هدبيات الأجنحة"]
+    ]
+
     static func orderName(for key: String, language: MetalInsectCatalog.Language = .preferred) -> String {
+        if let name = expansionOrderNames[key]?[language] { return name }
         if language == .ja { return japaneseOrderNames[key] ?? key.capitalized }
         if language == .ko { return koreanOrderNames[key] ?? key.capitalized }
         if language == .ar { return arabicOrderNames[key] ?? key.capitalized }

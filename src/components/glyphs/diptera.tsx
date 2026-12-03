@@ -178,6 +178,13 @@ const Mosquito = (): ReactNode => (
 )
 
 export const DIPTERA: Record<string, () => ReactNode> = {
+  'dark-edged-bee-fly': () => <>
+    <path d="m11.7 1 .7.1.5 4c2 .4 2.6 2.5 1.2 3.7 2.3 1.9 2.7 5 1.7 7.2-.7 2-2.1 3-3.8 3s-3.1-1-3.8-3c-1-2.2-.6-5.3 1.7-7.2-1.4-1.2-.8-3.3 1.2-3.7Z" />
+    <Pair>
+      <path d="M10.2 9.2Q7.9 6.7 4.8 6.8Q2 7 1.5 11q-.2 4 2.1 4.4 3.1.3 6.6-4.8Z" />
+      <Limb x={9.5} y={12.5} angle={58} length={5.2} width={0.61} />
+    </Pair>
+  </>,
   hoverfly: Hoverfly,
   'robber-fly': RobberFly,
   'crane-fly': CraneFly,

@@ -124,6 +124,19 @@ describe('全物种普查：翅的骨架覆盖', () => {
    * 「这只虫为什么不会扑翅」在这里能一眼查到，而不是等用户报「它怎么不动」。
    */
   const EXEMPT: Record<string, string> = {
+    'brown-marmorated-stink-bug': '标本展示收翅姿态，前翅固定在背部',
+    'oval-water-scorpion': '标本以收翅姿态展示呼吸管和捕捉足',
+    firebug: '短翅型成虫，以静态姿势呈现背部图案',
+    'red-assassin-bug': '标本展示收翅姿态和头下的喙',
+    'red-and-black-froghopper': '展示收翅成虫和前翅斑纹',
+    'european-mantis': '模型以收翅姿态展示前足基节斑纹',
+    'common-backswimmer': '模型保持收翅姿态，以展示舟形背部',
+    bedbug: '成虫仅保留退化翅片，不能飞行',
+    silverfish: '衣鱼成虫无翅',
+    'human-flea': '人蚤成虫无翅',
+    'snow-scorpionfly': '雄虫的退化翅用于交配，不能飞行',
+    booklouse: '本标本为无翅书虱',
+    bristletail: '岩跳虫成虫无翅',
     // —— 真的没有（外露的）翅 ——
     ant: '日本弓背蚁：图鉴取的是工蚁，无翅型',
     'termite-soldier': '黑翅土白蚁兵蚁：兵蚁品级无翅',

@@ -8,7 +8,7 @@
  * 这里测的是**接线**：点了之后换的是不是同一部位的下一只、镜头有没有跟着走。
  * 「下一只是谁」的逻辑归 data/__tests__/parts.test.ts 管，不在这里重复。
  */
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { renderZh } from '../../i18n/testing'
 import { LocaleProvider } from '../../i18n/LocaleProvider'
@@ -160,6 +160,9 @@ describe('讲解开着时点部位跳转 —— 与「做个小测」相撞的�
 
     fireEvent.click(screen.getByText('课程'))
     expect(await screen.findByText('跟着看'), '讲解没打开').toBeTruthy()
+    await waitFor(() => {
+      expect(trackMock.mock.calls.some(([event]) => event === EVENTS.DISCOVERY_OPEN)).toBe(true)
+    })
     trackMock.mockClear() // 清掉打开讲解本身那一次 discovery_open，只看接下来这一步
 
     const first = INSECTS[0]

@@ -1002,6 +1002,43 @@ const ShiningChafer = (): ReactNode => (
 )
 
 export const COLEOPTERA: Record<string, () => ReactNode> = {
+  'rosalia-longicorn': () => <>
+    <path fillRule="evenodd" d="M10 5.6q.2-1.5 2-1.5t2 1.5l1.3 2.8-.6 2q1.2 1.6 1 5.1l-.4 4.7q-.3 2.4-3.3 2.4t-3.3-2.4l-.4-4.7q-.2-3.5 1-5.1l-.6-2Zm1.2 7.6h-1.8v1.1h1.8Zm3.4 0h-1.8v1.1h1.8Z" />
+    <Pair>
+      <path d="M10.3 6C7.2 2.2 4.1.8 1.2 2.3l.6 1q4.3-1.6 7.8 3.7Z" />
+      <Limb x={9.3} y={8.9} angle={124} length={5.1} width={0.66} />
+      <Limb x={8.6} y={11.2} angle={90} length={5.6} width={0.68} />
+      <Limb x={8.7} y={13.6} angle={52} length={6} width={0.69} />
+    </Pair>
+  </>,
+  'asian-lady-beetle': () => <>
+    <path fillRule="evenodd" d="M12 3.4q2.9 0 3.3 3.5c3.8 1.4 5.3 4.1 5.3 7.6 0 4.7-3.4 7.7-8.6 7.7s-8.6-3-8.6-7.7c0-3.5 1.5-6.2 5.3-7.6q.4-3.5 3.3-3.5Zm0 6.5-1.2-1.4-1.2 1.3-.6-.6 1.8-2.1L12 8.6l1.2-1.5 1.8 2.1-.6.6-1.2-1.3Zm-3.2 3.8a.9.9 0 1 0-1.8 0 .9.9 0 0 0 1.8 0Zm8.2 0a.9.9 0 1 0-1.8 0 .9.9 0 0 0 1.8 0Zm-6.8 3.5a1 1 0 1 0-2 0 1 1 0 0 0 2 0Zm5.6 0a1 1 0 1 0-2 0 1 1 0 0 0 2 0Z" />
+    <Pair>
+      <Limb x={10.5} y={4.7} angle={135} length={2.7} width={0.55} club />
+      <Limb x={6.2} y={9.6} angle={115} length={3.5} width={0.68} />
+      <Limb x={5} y={13} angle={90} length={3.7} width={0.69} />
+      <Limb x={5.3} y={16.9} angle={60} length={3.2} width={0.69} />
+    </Pair>
+  </>,
+  'european-stag-beetle': () => <>
+    <path d="M8.3 8h7.4l1.2 2.5-.6 2.1c2.2 1.8 2.3 5 .6 7.6-1.9 2.7-7.9 2.7-9.8 0-1.7-2.6-1.6-5.8.6-7.6l-.6-2.1Z" />
+    <Pair>
+      <path d="M9.5 9.1C6 7.5 5.5 3.7 8.7 1.4L10.2.6l-.4 1.5L8 4.2l2.1-.5-.5 1.2-2.1.5 1.1 1.4 1.6-.6.4 1.1-1.2.8 1.4 1.1Z" />
+      <Limb x={8.5} y={10.7} angle={117} length={4.6} width={0.73} />
+      <Limb x={7.7} y={13.7} angle={90} length={5.1} width={0.75} />
+      <Limb x={7.6} y={16.6} angle={55} length={4.9} width={0.7} />
+    </Pair>
+  </>,
+  'giraffe-weevil': () => <>
+    <path d="M10.9 5.9h2.2l1 6.1q3.8 1 3.8 4.4c0 3.3-2.6 5.6-5.9 5.6s-5.9-2.3-5.9-5.6q0-3.4 3.8-4.4Z" />
+    <ellipse cx={12} cy={4.8} rx={2.05} ry={1.65} />
+    <Pair>
+      <Limb x={11} y={4.3} angle={140} length={3.2} width={0.5} />
+      <Limb x={9.6} y={12.5} angle={133} length={5.5} width={0.68} />
+      <Limb x={8.6} y={14.6} angle={96} length={5.3} width={0.66} />
+      <Limb x={8.8} y={17} angle={57} length={4.5} width={0.57} />
+    </Pair>
+  </>,
   'rhinoceros-beetle': RhinoBeetle,
   ladybird: Ladybird,
   firefly: Firefly,

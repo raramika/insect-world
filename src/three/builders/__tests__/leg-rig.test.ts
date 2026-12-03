@@ -288,6 +288,9 @@ describe('全物种普查：腿的骨架覆盖', () => {
 
   /** 只有部分腿走 kit 的物种：特化的那几条是自写的，将来要配物种专属动作 */
   const PARTIAL: Record<string, [number, string]> = {
+    'common-backswimmer': [4, '带毛缘的桨状后足单独建模'],
+    'european-mantis': [4, '捕捉足和基节斑纹单独建模'],
+    'oval-water-scorpion': [4, '椭圆水蝎的扣合式捕捉足单独建模'],
     'whirligig-beetle': [2, '豉甲：中后足是桨状划水足，自写'],
     'assassin-bug': [4, '猎蝽：捕捉式前足自写'],
     cricket: [4, '迷卡斗蟋：弹跳后足自写'],

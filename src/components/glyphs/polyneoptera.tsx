@@ -338,6 +338,15 @@ const Cockroach = (): ReactNode => (
 )
 
 export const POLYNEOPTERA: Record<string, () => ReactNode> = {
+  'european-mantis': () => <>
+    <path d="M9.6 4.6 12 3.8l2.4.8-1.2 2.5-.4 5.5q2.5 1.6 1.3 6.7L12 23l-2.1-3.7q-1.2-5.1 1.3-6.7l-.4-5.5Z" />
+    <Pair>
+      <path d="M11 8 7 6.8 4.8 2.9 3.5 4.4 4.8 9l5.8 1.2.3-1.1-4.8-1-1-2.6 1.2 2.3Z" />
+      <Limb x={11} y={4.7} angle={141} length={3.5} width={0.46} />
+      <Limb x={10.5} y={12.3} angle={99} length={6} width={0.55} />
+      <Limb x={10.4} y={14} angle={59} length={6.5} width={0.56} />
+    </Pair>
+  </>,
   mantis: Mantis,
   locust: Locust,
   'stick-insect': StickInsect,

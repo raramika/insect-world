@@ -50,6 +50,7 @@ describe('每个物种的触角都接上了微动钩子', () => {
    * 必须至少有一个带 base 的 antenna 组。
    */
   const EXEMPT = new Set([
+    'oval-water-scorpion', // 触角藏于头下，俯视模型不外露
     'tortoise-beetle', // 甘薯腊龟甲：头缩在前胸下，本就无外露触角（连 antenna anchor 都没有）
   ])
 

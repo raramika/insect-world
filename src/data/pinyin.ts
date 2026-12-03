@@ -17,6 +17,36 @@
 
 /** 物种 id → 名称拼音（声调符号形式） */
 export const NAME_PINYIN: Record<string, string> = {
+  'brown-marmorated-stink-bug': 'chá chì chūn',
+  'oval-water-scorpion': 'tuǒ yuán shuǐ xiē',
+  'white-plume-moth': 'bái yǔ é',
+  'giraffe-weevil': 'cháng jǐng xiàng bí chóng',
+  'marked-antlion': 'bān chì yǐ líng',
+  firebug: 'hóng chūn',
+  'dark-edged-bee-fly': 'cháng huì fēng méng',
+  'european-stag-beetle': 'ōu zhōu qiāo jiǎ',
+  'european-peacock': 'kǒng què jiá dié',
+  'banded-demoiselle': 'dài bān sè cōng',
+  'red-assassin-bug': 'hóng liè chūn',
+  'asian-lady-beetle': 'yì sè piáo chóng',
+  'red-and-black-froghopper': 'hóng hēi mò chán',
+  'common-scorpionfly': 'pǔ tōng xiē líng',
+  'european-hornet': 'ōu zhōu hú fēng',
+  'european-mantis': 'ōu zhōu táng láng',
+  'rosalia-longicorn': 'gāo shān méi guī tiān niú',
+  'common-backswimmer': 'pǔ tōng yǎng yǒng chūn',
+  'deaths-head-hawkmoth': 'kū lóu tiān é',
+  bedbug: 'pǔ tōng chòu chóng',
+  mayfly: 'pǔ tōng fú yóu',
+  silverfish: 'yī yú',
+  'human-flea': 'rén zǎo',
+  stonefly: 'shí yíng',
+  'snow-scorpionfly': 'xuě xiē líng',
+  'greenhouse-whitefly': 'wēn shì bái fěn shī',
+  booklouse: 'shū shī',
+  bristletail: 'yán tiào chóng',
+  'black-soldier-fly': 'hēi shuǐ méng',
+  'western-flower-thrips': 'xī huā jì mǎ',
   'rhinoceros-beetle': 'shuāng chā xī jīn guī', // 双叉犀金龟
   'monarch-butterfly': 'dì wáng dié', // 帝王蝶
   'honeybee': 'xī fāng mì fēng', // 西方蜜蜂

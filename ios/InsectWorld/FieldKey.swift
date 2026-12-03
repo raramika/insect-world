@@ -34,7 +34,7 @@ struct FieldKey: Equatable {
 
     /// 每个问题的答案展示顺序
     static let answerOrder: [Question: [String]] = [
-        .wings: ["hard", "scaly", "membranous", "onePair", "leathery", "none"],
+        .wings: ["hard", "scaly", "membranous", "onePair", "leathery", "fringed", "none"],
         .size: ["tiny", "small", "medium", "large"],
         .antenna: ["filiform", "clubbed", "lamellate", "elbowed", "serrate", "feathery", "bristle"],
         .mouth: ["chewing", "siphon", "piercing", "sponging"],
@@ -42,6 +42,7 @@ struct FieldKey: Equatable {
             "warning", "metallic", "horns", "bigMandibles", "raptorial", "jumping", "waspWaist", "furry",
             "aquatic", "longAntennae", "longSnout", "longLegs", "bigEyes", "mimicry", "tailForceps",
             "domed", "spots", "shortCovers", "slender", "lacyWings", "digging", "glows", "tails",
+            "uprightWings", "silverBody", "fringedWings", "bandedAntennae", "breathingSiphon", "pronotumM",
             "eyespots", "softBody", "sprays", "allBlack",
         ],
     ]
@@ -150,6 +151,7 @@ enum FieldKeyText {
         case (.wings, "hard"): return copy("前翅变成硬壳，盖住后背", "Hard wing covers over the back")
         case (.wings, "scaly"): return copy("翅上有鳞粉或细毛，常带花纹", "Wings with scales or fine hairs, often patterned")
         case (.wings, "membranous"): return copy("两对透明、有翅脉的膜翅", "Two pairs of clear, veined wings")
+        case (.wings, "fringed"): return copy("狭长、边缘有长毛的翅", "Narrow wings fringed with long hairs")
         case (.wings, "leathery"): return copy("前翅像皮革或硬纸", "Leathery or parchment-like front wings")
         case (.size, "tiny"): return copy("不到 1 厘米", "Under 1 cm")
         case (.size, "small"): return copy("1～3 厘米", "1–3 cm")
@@ -191,6 +193,12 @@ enum FieldKeyText {
         case (.special, "sprays"): return copy("受惊时从尾部喷出一股热气", "Sprays a hot puff from the rear when disturbed")
         case (.special, "tailForceps"): return copy("尾端有一对钳子或两根尾须", "Pincers or two filaments at the rear")
         case (.special, "tails"): return copy("后翅拖着两条“尾巴”", "Tail-like streamers on the hind wings")
+        case (.special, "uprightWings"): return copy("前翅竖立，腹端有长尾丝", "Upright forewings and long abdominal filaments")
+        case (.special, "silverBody"): return copy("银灰扁身，有三根尾丝", "Flat silvery body with three tail filaments")
+        case (.special, "pronotumM"): return copy("浅色前胸上有深色 M 形纹", "A dark M on the pale pronotum")
+        case (.special, "bandedAntennae"): return copy("触角末端有浅色环带", "Pale bands near the antenna tips")
+        case (.special, "breathingSiphon"): return copy("腹端伸出细长呼吸管", "A slender breathing tube at the rear")
+        case (.special, "fringedWings"): return copy("狭长翅的边缘有缨毛", "Narrow wings with a fringe of hairs")
         case (.special, "warning"): return copy("红、橙或黄配黑的醒目配色", "Bold red, orange or yellow with black")
         case (.special, "waspWaist"): return copy("胸和肚子之间有一段细腰", "A narrow waist between thorax and abdomen")
         default: return value

@@ -148,6 +148,20 @@ const Mantidfly = (): ReactNode => (
 )
 
 export const NEUROPTERIDA: Record<string, () => ReactNode> = {
+  'common-scorpionfly': () => <>
+    <path d="M12 1.9 10.5 5.4Q9 6 10.4 8l-.1 6.5q.2 3.2 2.8 4.1 2.1.8 2.1 2.1-.2 1.1-1.3.5l-1 1.1q2.9 1.7 3.8-.7.8-2.9-3.1-4.4-1.2-.7-1.2-3l1.2-6.3q1.3-1.9-.2-2.5Z" />
+    <Pair>
+      <path d="M10.8 8.5Q6.5 7 1.5 10.2q-1.2 1.1.6 1.9 3.9.6 8.8-2ZM10.6 10.8q-4.5.7-7.7 4.4-.8 1.3 1.4 1.2 3.6-.3 6.3-4Z" />
+      <Limb x={11} y={5.4} angle={132} length={4.5} width={0.53} />
+    </Pair>
+  </>,
+  'marked-antlion': () => <>
+    <path d="M10.4 5.5a1.6 1.7 0 1 1 3.2 0l.3 3.4L12.8 21q-.8 1-1.6 0L10.1 9Z" />
+    <Pair>
+      <path d="M10.7 8.3Q4.6 6.2 2 8.3q-.9 1.1 2.1 2.4l6.2 1.1Q4.8 11.6 2 15q-1.5 1.8 2.6 1.2 3.5-.7 6.5-3.6Z" />
+      <Limb x={11} y={4.6} angle={137} length={3.8} width={0.54} club />
+    </Pair>
+  </>,
   lacewing: Lacewing,
   dobsonfly: Dobsonfly,
   mantidfly: Mantidfly,

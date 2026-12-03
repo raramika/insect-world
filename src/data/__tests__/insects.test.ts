@@ -20,6 +20,36 @@ function longestCommonSubstring(a: string, b: string): string {
 
 /** 3D 模型上实际存在的锚点集合，逐物种给定；hotspot.anchor 不得越界 */
 const ALLOWED_ANCHORS: Record<string, string[]> = {
+  mayfly: ['forewing', 'hindwing', 'tail', 'eye', 'abdomen'],
+  silverfish: ['tail', 'antenna', 'abdomen', 'thorax', 'leg'],
+  'western-flower-thrips': ['fringe', 'abdomen', 'antenna', 'forewing', 'eye'],
+  'human-flea': ['head', 'eye', 'thorax', 'abdomen', 'hindleg'],
+  stonefly: ['antenna', 'eye', 'thorax', 'forewing', 'tail'],
+  'snow-scorpionfly': ['rostrum', 'eye', 'antenna', 'wing', 'abdomen'],
+  'greenhouse-whitefly': ['forewing', 'eye', 'antenna', 'thorax', 'abdomen'],
+  booklouse: ['head', 'eye', 'antenna', 'abdomen', 'hindleg'],
+  bristletail: ['thorax', 'eye', 'antenna', 'abdomen', 'tail'],
+  'brown-marmorated-stink-bug': ['antenna', 'eye', 'thorax', 'scutellum', 'forewing', 'abdomen'],
+  'oval-water-scorpion': ['head', 'eye', 'thorax', 'foreleg', 'forewing', 'siphon'],
+  'white-plume-moth': ['forewing', 'hindwing', 'fringe', 'antenna', 'thorax', 'abdomen'],
+  'giraffe-weevil': ['prothorax', 'head', 'rostrum', 'antenna', 'elytra', 'thorax'],
+  'marked-antlion': ['antenna', 'eye', 'thorax', 'abdomen', 'forewing', 'hindwing'],
+  firebug: ['head', 'antenna', 'thorax', 'scutellum', 'forewing', 'abdomen'],
+  'dark-edged-bee-fly': ['proboscis', 'forewing', 'haltere', 'eye', 'thorax', 'abdomen'],
+  'european-stag-beetle': ['mandible', 'head', 'pronotum', 'antenna', 'elytra', 'abdomen'],
+  'european-peacock': ['forewing', 'hindwing', 'eyespot', 'antenna', 'thorax', 'abdomen'],
+  'banded-demoiselle': ['forewing', 'hindwing', 'wingBand', 'eye', 'thorax', 'abdomen'],
+  'red-assassin-bug': ['rostrum', 'antenna', 'head', 'pronotum', 'forewing', 'abdomen'],
+  'asian-lady-beetle': ['pronotum', 'head', 'antenna', 'elytra', 'spots', 'abdomen'],
+  'red-and-black-froghopper': ['head', 'eye', 'pronotum', 'forewing', 'wingBand', 'abdomen'],
+  'common-scorpionfly': ['rostrum', 'antenna', 'thorax', 'tail', 'forewing', 'hindwing'],
+  'european-hornet': ['head', 'antenna', 'thorax', 'waist', 'abdomen', 'forewing'],
+  'european-mantis': ['head', 'antenna', 'prothorax', 'foreleg', 'coxaMark', 'forewing'],
+  'rosalia-longicorn': ['head', 'pronotum', 'antenna', 'elytra', 'spots', 'abdomen'],
+  'common-backswimmer': ['head', 'eye', 'pronotum', 'forewing', 'hindleg', 'abdomen'],
+  'deaths-head-hawkmoth': ['thorax', 'skullMark', 'antenna', 'abdomen', 'forewing', 'hindwing'],
+  bedbug: ['head', 'eye', 'thorax', 'wing', 'abdomen'],
+  'black-soldier-fly': ['eye', 'antenna', 'forewing', 'haltere', 'abdomen'],
   'rhinoceros-beetle': ['horn', 'thoraxHorn', 'elytra', 'eye', 'antenna', 'foreleg'],
   'monarch-butterfly': ['forewing', 'hindwing', 'proboscis', 'antenna', 'eye', 'abdomen'],
   honeybee: ['stinger', 'pollenBasket', 'wing', 'eye', 'antenna', 'thorax'],
@@ -149,13 +179,16 @@ const EXPECTED_IDS = [
   'house-fly',
   'mosquito',
   'cockroach',
+  'mayfly', 'silverfish', 'western-flower-thrips',
+  'human-flea', 'stonefly', 'snow-scorpionfly', 'greenhouse-whitefly',
+  'booklouse', 'bristletail', 'black-soldier-fly', 'bedbug', 'brown-marmorated-stink-bug', 'oval-water-scorpion', 'white-plume-moth', 'giraffe-weevil', 'marked-antlion', 'firebug', 'dark-edged-bee-fly', 'european-stag-beetle', 'european-peacock', 'banded-demoiselle', 'red-assassin-bug', 'asian-lady-beetle', 'red-and-black-froghopper', 'common-scorpionfly', 'european-hornet', 'european-mantis', 'rosalia-longicorn', 'common-backswimmer', 'deaths-head-hawkmoth',
 ]
 
 const HEX_COLOR = /^#[0-9a-fA-F]{6}$/
 
 describe('INSECTS 数据完整性', () => {
-  it('恰好包含 63 条记录', () => {
-    expect(INSECTS).toHaveLength(63)
+  it('恰好包含 93 条记录', () => {
+    expect(INSECTS).toHaveLength(93)
   })
 
   it('id 全部唯一且与规定列表一致（含顺序）', () => {
@@ -252,8 +285,9 @@ describe('INSECTS 数据完整性', () => {
         expect(insect.lifecycle.length).toBeLessThanOrEqual(4)
       })
 
-      it('relatives 恰好 3 条', () => {
-        expect(insect.relatives).toHaveLength(3)
+      it('有同目标本时提供近缘推荐', () => {
+        const hasPeers = INSECTS.some(peer => peer.id !== insect.id && peer.order === insect.order)
+        expect(hasPeers ? insect.relatives.length === 3 : [0, 3].includes(insect.relatives.length)).toBe(true)
       })
 
       it('epithet、name、latin、order、ecology、range、status 均非空', () => {
@@ -278,17 +312,17 @@ describe('INSECTS 数据完整性', () => {
     expect(new Set(accents).size).toBe(accents.length)
   })
 
-  it('order 覆盖了全部 14 个目，且每个都有双语显示名', () => {
+  it('order 覆盖了全部 22 个目，且每个都有双语显示名', () => {
     const orders = new Set(INSECTS.map(i => i.order))
-    expect(orders.size).toBe(14)
+    expect(orders.size).toBe(22)
     for (const o of orders) {
       expect(ORDER_LABEL.zh[o], `${o} 缺中文显示名`).toBeTruthy()
       expect(ORDER_LABEL.en[o], `${o} 缺英文显示名`).toBeTruthy()
     }
   })
 
-  it('鞘翅目物种数为 28', () => {
+  it('鞘翅目物种数为 32', () => {
     const beetles = INSECTS.filter(i => i.order === 'coleoptera')
-    expect(beetles).toHaveLength(28)
+    expect(beetles).toHaveLength(32)
   })
 })

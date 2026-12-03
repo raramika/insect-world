@@ -51,10 +51,10 @@ final class LocalizedStoreScreenshotsUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["screen-gallery"].waitForExistence(timeout: 15))
         if key == "fr" {
             XCTAssertTrue(app.staticTexts["Observation du jour"].exists || app.staticTexts["Observé aujourd’hui"].exists)
-            XCTAssertTrue(app.staticTexts["Observé sur le terrain : 0 / 63 espèces"].exists)
+            XCTAssertTrue(app.staticTexts["Observé sur le terrain : 0 / 93 espèces"].exists)
         } else if key == "de" {
             XCTAssertTrue(app.staticTexts["Heutige Beobachtung"].exists || app.staticTexts["Heute beobachtet"].exists)
-            XCTAssertTrue(app.staticTexts["Im Freien gesehen: 0 / 63 Arten"].exists)
+            XCTAssertTrue(app.staticTexts["Im Freien gesehen: 0 / 93 Arten"].exists)
         }
         sleep(1)
         capture(app, "02-catalog", key)
@@ -62,11 +62,14 @@ final class LocalizedStoreScreenshotsUITests: XCTestCase {
         let fieldKey = app.buttons["open-field-key"]
         XCTAssertTrue(fieldKey.waitForExistence(timeout: 15))
         fieldKey.tap()
-        let firstOption = app.buttons["key-option-hard"]
-        if firstOption.waitForExistence(timeout: 15) { firstOption.tap() }
+        if ProcessInfo.processInfo.environment["SCREENSHOT_FOCUS"] != "store-first-three" {
+            let firstOption = app.buttons["key-option-hard"]
+            if firstOption.waitForExistence(timeout: 15) { firstOption.tap() }
+        }
         sleep(1)
         capture(app, "03-what-insect-is-this", key)
         app.buttons["key-done"].tap()
+        if ProcessInfo.processInfo.environment["SCREENSHOT_FOCUS"] == "store-first-three" { return }
 
         open("lesson", in: app)
         XCTAssertTrue(app.descendants(matching: .any)["screen-lesson"].waitForExistence(timeout: 15))

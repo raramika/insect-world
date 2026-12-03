@@ -20,7 +20,7 @@ describe('遮住背景的浮层', () => {
   it('图库把 Tab 留在有名称的对话框里，关闭后返回入口', () => {
     const start = opener()
     const { unmount } = renderZh(<Gallery insects={INSECTS} activeId={INSECTS[0].id} onSelect={vi.fn()} onClose={vi.fn()} />)
-    const dialog = screen.getByRole('dialog', { name: /全部 63 种/ })
+    const dialog = screen.getByRole('dialog', { name: new RegExp(`全部 ${INSECTS.length} 种`) })
     expect(dialog.getAttribute('aria-modal')).toBe('true')
     const links = dialog.querySelectorAll('a[href]')
     const last = links[links.length - 1] as HTMLElement
@@ -45,7 +45,7 @@ describe('遮住背景的浮层', () => {
     opener()
     const first = vi.fn()
     const view = renderZh(<Gallery insects={INSECTS} activeId={INSECTS[0].id} onSelect={vi.fn()} onClose={first} />)
-    const dialog = screen.getByRole('dialog', { name: /全部 63 种/ })
+    const dialog = screen.getByRole('dialog', { name: new RegExp(`全部 ${INSECTS.length} 种`) })
     const target = dialog.querySelector('a[href]') as HTMLElement
     target.focus()
     view.rerender(<Gallery insects={INSECTS} activeId={INSECTS[0].id} onSelect={vi.fn()} onClose={vi.fn()} />)

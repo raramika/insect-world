@@ -64,7 +64,7 @@ const VOCAB: readonly Entry[] = [
   { token: 'millipede', kind: 'not-insect', zh: ['马陆', '千足虫'], en: ['millipede'] },
   // 2026-10-17 内容核校后，蚯蚓/earthworm 已命中虎甲与蝼蛄食性正文，不再作为零结果词条。
   { token: 'woodlouse', kind: 'not-insect', zh: ['鼠妇', '潮虫', '西瓜虫', '团子虫'], en: ['woodlouse', 'pill bug', 'roly poly'] },
-  { token: 'scorpion', kind: 'not-insect', zh: ['蝎子', '全蝎'], en: ['scorpion'] },
+  { token: 'scorpion', kind: 'not-insect', zh: ['蝎子', '全蝎'], en: [] },
   { token: 'leech', kind: 'not-insect', zh: ['水蛭', '蚂蟥'], en: ['leech'] },
   { token: 'mite', kind: 'not-insect', zh: ['螨虫', '尘螨', '蜱虫', '壁虱'], en: [] },
   { token: 'snail', kind: 'not-insect', zh: ['鼻涕虫'], en: [] },
@@ -72,14 +72,9 @@ const VOCAB: readonly Entry[] = [
   { token: 'arthropod', kind: 'not-insect', zh: ['节肢动物', '甲壳类'], en: ['arthropod', 'crustacean'] },
 
   // ---- 是昆虫，但图鉴没收。搜得多的就是下一轮建模的选题线索。
-  { token: 'flea', kind: 'absent-insect', zh: ['跳蚤'], en: ['flea'] },
-  { token: 'louse', kind: 'absent-insect', zh: ['虱子', '头虱'], en: ['louse', 'lice'] },
-  { token: 'bedbug', kind: 'absent-insect', zh: ['臭虫', '床虱'], en: ['bed bug', 'bedbug'] },
-  { token: 'stinkbug', kind: 'absent-insect', zh: ['椿象', '臭大姐', '臭屁虫'], en: ['stink bug', 'shield bug'] },
-  { token: 'thrips', kind: 'absent-insect', zh: ['蓟马'], en: ['thrips'] },
+  { token: 'louse', kind: 'absent-insect', zh: ['虱子', '头虱'], en: ['head louse', 'head lice'] },
   { token: 'sandfly', kind: 'absent-insect', zh: ['白蛉'], en: ['sand fly', 'sandfly'] },
   { token: 'horsefly', kind: 'absent-insect', zh: ['牛虻', '瞎虻'], en: ['horse fly', 'horsefly', 'gadfly'] },
-  { token: 'stonefly', kind: 'absent-insect', zh: ['襀翅目'], en: [] },
   { token: 'cutworm', kind: 'absent-insect', zh: ['地老虎', '菜青虫'], en: ['cutworm', 'cabbage worm'] },
   { token: 'alderfly', kind: 'absent-insect', zh: ['泥蛉'], en: ['alderfly'] },
   { token: 'other-cricket', kind: 'absent-insect', zh: ['纺织娘', '油葫芦', '蟪蛄'], en: [] },

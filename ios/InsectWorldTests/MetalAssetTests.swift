@@ -4,9 +4,57 @@ import XCTest
 final class MetalAssetTests: XCTestCase {
     private let appBundle = Bundle(for: AppModel.self)
 
+    func testExpansionThumbnailsAndLifetimeAccessPolicy() throws {
+        let bundle = Bundle(for: AppModel.self)
+        let languages: [MetalInsectCatalog.Language] = [.zh, .en, .ja, .ko, .es, .ar, .zhHant]
+        XCTAssertEqual(PremiumCatalogPolicy.starterSpecies.count, 30)
+        let expansion = [
+            "mayfly": ["forewing", "hindwing", "tail"],
+            "silverfish": ["tail", "abdomen", "thorax"],
+            "western-flower-thrips": ["fringe", "forewing", "eye"],
+            "human-flea": ["head", "abdomen", "hindleg"],
+            "stonefly": ["forewing", "tail", "antenna"],
+            "snow-scorpionfly": ["rostrum", "wing", "antenna"],
+            "greenhouse-whitefly": ["forewing", "eye", "antenna"],
+            "booklouse": ["head", "antenna", "abdomen"],
+            "bristletail": ["thorax", "tail", "eye"],
+            "black-soldier-fly": ["forewing", "haltere", "abdomen"],
+            "bedbug": ["thorax", "wing", "abdomen"],
+            "brown-marmorated-stink-bug": ["antenna", "scutellum", "abdomen"],
+            "oval-water-scorpion": ["foreleg", "forewing", "siphon"],
+            "white-plume-moth": ["forewing", "hindwing", "fringe"],
+            "giraffe-weevil": ["prothorax", "head", "elytra"],
+            "marked-antlion": ["antenna", "forewing", "hindwing"],
+            "firebug": ["thorax", "scutellum", "forewing"],
+            "dark-edged-bee-fly": ["proboscis", "forewing", "haltere"],
+            "european-stag-beetle": ["mandible", "antenna", "elytra"],
+            "european-peacock": ["forewing", "hindwing", "eyespot"],
+            "banded-demoiselle": ["forewing", "hindwing", "wingBand"],
+            "red-assassin-bug": ["rostrum", "forewing", "abdomen"],
+            "asian-lady-beetle": ["pronotum", "elytra", "spots"],
+            "red-and-black-froghopper": ["pronotum", "forewing", "wingBand"],
+            "common-scorpionfly": ["rostrum", "tail", "forewing"],
+            "european-hornet": ["thorax", "waist", "abdomen"],
+            "european-mantis": ["prothorax", "foreleg", "coxaMark"],
+            "rosalia-longicorn": ["antenna", "elytra", "spots"],
+            "common-backswimmer": ["forewing", "hindleg", "abdomen"],
+            "deaths-head-hawkmoth": ["skullMark", "forewing", "hindwing"]
+        ]
+        for (id, anchors) in expansion {
+            XCTAssertTrue(PremiumCatalogPolicy.requiresCatalogUnlock(speciesID: id))
+            XCTAssertNotNil(bundle.url(forResource: "specimen-\(id)", withExtension: "jpg"))
+            for language in languages {
+                let guide = try XCTUnwrap(MetalInsectCatalog.load(language: language, bundle: bundle).guides[id])
+                XCTAssertEqual(guide.lesson.count, 3)
+                XCTAssertEqual(guide.lesson.compactMap(\.anchor), anchors, "\(language.rawValue): \(id)")
+                XCTAssertEqual(guide.quiz.count, 2)
+            }
+        }
+    }
+
     func testCatalogHasGuideForEveryMetalSpecies() {
         let catalog = MetalInsectCatalog.load(bundle: appBundle)
-        XCTAssertEqual(catalog.insects.count, 63)
+        XCTAssertEqual(catalog.insects.count, 93)
         XCTAssertEqual(catalog.guides.count, catalog.insects.count)
         XCTAssertTrue(catalog.insects.allSatisfy { catalog.guides[$0.id] != nil })
     }
@@ -45,15 +93,19 @@ final class MetalAssetTests: XCTestCase {
         let english = MetalInsectCatalog.load(language: .en, bundle: appBundle)
 
         XCTAssertEqual(chinese.insects.map(\.id), english.insects.map(\.id))
-        XCTAssertTrue(chinese.insects.allSatisfy { !$0.relatives.isEmpty })
-        XCTAssertTrue(english.insects.allSatisfy { !$0.relatives.isEmpty })
+        for catalog in [chinese, english] {
+            let orders = Dictionary(grouping: catalog.insects, by: \.order)
+            XCTAssertTrue(catalog.insects.allSatisfy {
+                !$0.relatives.isEmpty || orders[$0.order]?.count == 1
+            })
+        }
         XCTAssertTrue(english.insects.contains { species in
             species.relatives.contains { relative in english.insects.contains(where: { $0.name == relative }) }
         })
     }
 
     func testEverySupportedLanguageHasACompleteCatalogAndGuideSet() {
-        let languages: [MetalInsectCatalog.Language] = [.zh, .zhHant, .en, .ja, .ko, .es, .ar]
+        let languages: [MetalInsectCatalog.Language] = [.zh, .zhHant, .en, .fr, .de, .ja, .ko, .es, .ar]
         let referenceIDs = MetalInsectCatalog.load(language: .en, bundle: appBundle).insects.map(\.id)
 
         for language in languages {
@@ -74,7 +126,7 @@ final class MetalAssetTests: XCTestCase {
         let references = chinese.insects.compactMap(\.photoURL)
 
         XCTAssertEqual(chineseURLs, englishURLs)
-        XCTAssertEqual(references.count, 61)
+        XCTAssertEqual(references.count, 91)
         XCTAssertTrue(references.allSatisfy {
             $0.scheme == "https" && $0.host == "www.inaturalist.org" && $0.path.hasPrefix("/taxa/")
         })

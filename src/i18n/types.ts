@@ -23,6 +23,14 @@ export type OrderKey =
   | 'blattodea'
   | 'trichoptera'
   | 'phasmatodea'
+  | 'ephemeroptera'
+  | 'zygentoma'
+  | 'thysanoptera'
+  | 'siphonaptera'
+  | 'plecoptera'
+  | 'mecoptera'
+  | 'psocodea'
+  | 'archaeognatha'
 
 /** 变态类型。同样是原先的中文字面量当枚举值，一并中立化。 */
 export type Metamorphosis = 'complete' | 'incomplete'

@@ -89,14 +89,19 @@ export const PART_OF_ANCHOR: Record<string, PartGroup | null> = {
 
   // 胸
   pronotum: 'thorax',
+  skullMark: 'thorax',
   thorax: 'thorax',
   prothorax: 'thorax',
+  scutellum: 'thorax',
+  siphon: null,
 
   // 翅（含特化的鞘翅与平衡棒）
   wing: 'wing',
   elytra: 'wing',
   forewing: 'wing',
   hindwing: 'wing',
+  wingBand: 'wing',
+  fringe: 'wing',
   haltere: 'wing',
   fusedElytra: 'wing',
   hairyWing: 'wing',
@@ -106,6 +111,7 @@ export const PART_OF_ANCHOR: Record<string, PartGroup | null> = {
 
   // 足（含末端的爪垫）
   leg: 'leg',
+  coxaMark: 'leg',
   foreleg: 'leg',
   midleg: 'leg',
   hindleg: 'leg',
@@ -135,6 +141,7 @@ export const PART_OF_ANCHOR: Record<string, PartGroup | null> = {
   fuzz: null,
   camouflage: null,
   eyespot: null,
+  spots: 'wing',
   tail: null,
   cercus: null,
   ovipositor: null,

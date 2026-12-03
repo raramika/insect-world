@@ -11,8 +11,9 @@ grep -q 'DEVELOPMENT_TEAM = ' <<<"$settings" || { echo "Release development team
 grep -q 'PRODUCT_BUNDLE_IDENTIFIER = com.xinghebit.insectworld' <<<"$settings" || { echo "Unexpected bundle identifier" >&2; exit 1; }
 
 asset_dir="$ROOT_DIR/ios/InsectWorld/Resources/MetalAssets"
-[[ "$(find "$asset_dir" -maxdepth 1 -name '*.iwm' | wc -l | tr -d ' ')" == "63" ]] || { echo "Expected 63 source Metal assets" >&2; exit 1; }
+[[ "$(find "$asset_dir" -maxdepth 1 -name '*.iwm' | wc -l | tr -d ' ')" == "93" ]] || { echo "Expected 93 source Metal assets" >&2; exit 1; }
 [[ "$(find "$asset_dir" -maxdepth 1 -name 'catalog.*.json' | wc -l | tr -d ' ')" == "7" ]] || { echo "Expected 7 source catalog files" >&2; exit 1; }
+node "$ROOT_DIR/scripts/check-catalog-localization.mjs" "$asset_dir"
 
 # The Build 3 review train intentionally offers only the non-consumable catalog
 # unlock. Prevent old subscription marketing/review material from accidentally
@@ -41,8 +42,9 @@ fi
 if [[ -n "$ARCHIVE_PATH" ]]; then
   app="$ARCHIVE_PATH/Products/Applications/InsectWorld.app"
   [[ -d "$app" ]] || { echo "Archive app not found: $app" >&2; exit 1; }
-  [[ "$(find "$app" -maxdepth 1 -name '*.iwm' | wc -l | tr -d ' ')" == "63" ]] || { echo "Archive is missing Metal assets" >&2; exit 1; }
+  [[ "$(find "$app" -maxdepth 1 -name '*.iwm' | wc -l | tr -d ' ')" == "93" ]] || { echo "Archive is missing Metal assets" >&2; exit 1; }
   [[ "$(find "$app" -maxdepth 1 -name 'catalog.*.json' | wc -l | tr -d ' ')" == "7" ]] || { echo "Archive is missing localized catalogs" >&2; exit 1; }
+  node "$ROOT_DIR/scripts/check-catalog-localization.mjs" "$app"
   codesign_info="$(codesign -dvv "$app" 2>&1 || true)"
   grep -q 'Authority=' <<<"$codesign_info" || { echo "Archive is unsigned; Distribution signing is still required" >&2; exit 1; }
   grep -R -a -E 'deepseek\.key|sk-[A-Za-z0-9]{20,}|api[_-]?key' "$app" >/dev/null && {

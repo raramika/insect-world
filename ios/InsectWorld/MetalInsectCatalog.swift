@@ -25,6 +25,8 @@ struct MetalInsectCatalog: Decodable {
         case zh
         case zhHant = "zh-Hant"
         case en
+        case fr
+        case de
         case ja
         case ko
         case es
@@ -35,6 +37,8 @@ struct MetalInsectCatalog: Decodable {
             case .zh: .zhHans
             case .zhHant: .zhHant
             case .en: .en
+            case .fr: .fr
+            case .de: .de
             case .ja: .ja
             case .ko: .ko
             case .es: .es
@@ -51,7 +55,8 @@ struct MetalInsectCatalog: Decodable {
             case .zhHans, .system: .zh
             case .zhHant: .zhHant
             case .en: .en
-            case .fr, .de: .en
+            case .fr: .fr
+            case .de: .de
             case .ja: .ja
             case .ko: .ko
             case .es: .es
@@ -142,12 +147,30 @@ struct MetalInsectCatalog: Decodable {
         let key = "\(bundle.bundleURL.path)::\(language.rawValue)"
         if let cached = cache.value(for: key) { return cached }
 
-        let catalog = catalog(named: language, bundle: bundle)
+        let catalog = localizedOverlay(language: language, bundle: bundle)
+            ?? catalog(named: language, bundle: bundle)
             ?? (language != .en ? catalog(named: .en, bundle: bundle) : nil)
             ?? catalog(named: .zh, bundle: bundle)
             ?? MetalInsectCatalog(language: .zh, insects: [], guides: [:])
         cache.insert(catalog, for: key)
         return catalog
+    }
+
+    private static func localizedOverlay(language: Language, bundle: Bundle) -> MetalInsectCatalog? {
+        guard language == .fr || language == .de,
+              let english = catalog(named: .en, bundle: bundle),
+              let url = bundle.url(forResource: "catalog-overlay.\(language.rawValue)", withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let translation = try? JSONDecoder().decode(MetalInsectCatalog.self, from: data),
+              translation.language == language else { return nil }
+
+        let translated = Dictionary(translation.insects.map { ($0.id, $0) },
+                                    uniquingKeysWith: { first, _ in first })
+        return MetalInsectCatalog(
+            language: language,
+            insects: english.insects.map { translated[$0.id] ?? $0 },
+            guides: english.guides.merging(translation.guides) { _, localized in localized }
+        )
     }
 
     private static func catalog(named language: Language, bundle: Bundle) -> MetalInsectCatalog? {

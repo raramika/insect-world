@@ -229,6 +229,27 @@ const Caddisfly = (): ReactNode => (
 )
 
 export const LEPIDOPTERA: Record<string, () => ReactNode> = {
+  'deaths-head-hawkmoth': () => <>
+    <path fillRule="evenodd" d="M10 5.9a2 2 0 0 1 4 0l1 4.6-1.1 7L12 22l-1.9-4.5L9 10.5Zm1.3 3a.45.45 0 1 0-.9 0 .45.45 0 0 0 .9 0Zm2.3 0a.45.45 0 1 0-.9 0 .45.45 0 0 0 .9 0Z" />
+    <Pair>
+      <path d="M11 9Q6.9 5.5.6 5.2C2.2 9 5.4 12.3 10.2 13.7ZM10.9 12.1c-4.1-.2-7.4 1.2-8.1 3.8-.1 2 2.4 3.8 5 3 1.8-.7 2.8-2.6 3.2-5.2Z" />
+      <Limb x={11} y={5.2} angle={138} length={3.5} width={0.52} />
+    </Pair>
+  </>,
+  'european-peacock': () => <>
+    <path d="M11.2 6h1.6l.5 5L12 21l-1.3-10Z" />
+    <Pair>
+      <path fillRule="evenodd" d="M12 10C9 3 4 2 2 3c-2 2-1 7 3 8-3 1-4 4-2 7 2 3 6 2 9-3Zm-5-3a1.3 1.3 0 1 0-2.6 0 1.3 1.3 0 0 0 2.6 0Zm.9 8a1.2 1.2 0 1 0-2.4 0 1.2 1.2 0 0 0 2.4 0Z" />
+      <Limb x={11.5} y={6.5} angle={140} length={3} width={0.5} club />
+    </Pair>
+  </>,
+  'white-plume-moth': () => <>
+    <path d="M11 6h2l.5 4L12 22l-1.5-12Z" />
+    <Pair>
+      <path d="M11.5 8 2 6 1 7l7 2-7 .7 1 1.1 6-.4-5 2 1 1 5-2-3 4 1.2.6 4.5-5.1Z" />
+      <Limb x={11.5} y={6.5} angle={140} length={3} width={0.45} />
+    </Pair>
+  </>,
   'monarch-butterfly': MonarchButterfly,
   swallowtail: Swallowtail,
   'silk-moth': SilkMoth,

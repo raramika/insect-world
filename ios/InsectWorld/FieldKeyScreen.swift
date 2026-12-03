@@ -106,7 +106,7 @@ struct FieldKeyScreen: View {
                     Text(key.isFinished ? copy("最可能是", "Most likely") : copy("还可能是", "Still possible"))
                 } footer: {
                     if key.isFinished && !candidates.isEmpty {
-                        Text(copy("点一下在 3D 观察台里对照细节。检索只覆盖本图鉴收录的 63 种。", "Tap one to compare details in 3D. The key only covers the 63 species in this catalog."))
+                        Text(copy("点一下在 3D 观察台里对照细节。检索范围为本图鉴中的候选条目。", "Tap one to compare details in 3D. The key covers candidate entries in this catalog."))
                     }
                 }
             }

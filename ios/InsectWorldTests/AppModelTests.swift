@@ -1,8 +1,51 @@
 import XCTest
+import StoreKit
+import StoreKitTest
 @testable import InsectWorld
 
 @MainActor
 final class AppModelTests: XCTestCase {
+    func testLifetimeTransactionUnlocksExpansionAfterRestore() async throws {
+        let config = try XCTUnwrap(Bundle(for: AppModel.self).url(forResource: "InsectWorld", withExtension: "storekit"))
+        let session = try SKTestSession(contentsOf: config)
+        session.disableDialogs = true
+        session.clearTransactions()
+        defer { session.clearTransactions() }
+        let ids = ["mayfly", "silverfish", "western-flower-thrips"]
+        let initial = PurchaseStore()
+        await initial.refreshEntitlements()
+        XCTAssertTrue(ids.allSatisfy { !initial.canOpen(speciesID: $0) })
+        try await buyOrSkip(session, InsectWorldProductID.catalogLifetime)
+        // StoreKitTest can report the transaction before it reaches currentEntitlements.
+        for _ in 0..<40 {
+            await initial.refreshEntitlements()
+            if initial.isCatalogUnlocked { break }
+            try await Task.sleep(for: .milliseconds(250))
+        }
+        guard ids.allSatisfy({ initial.canOpen(speciesID: $0) }) else {
+            return XCTFail("StoreKit did not deliver the lifetime entitlement within 10 seconds")
+        }
+
+        let reopened = PurchaseStore()
+        await reopened.restore()
+        XCTAssertNil(reopened.purchaseError)
+        XCTAssertTrue(reopened.isCatalogUnlocked)
+        XCTAssertTrue(ids.allSatisfy { reopened.canOpen(speciesID: $0) })
+        XCTAssertEqual(PremiumCatalogPolicy.starterSpecies.count, 30)
+    }
+
+    /// Recent simulators make SKTestSession.buyProduct throw StoreKitError.notEntitled
+    /// before any app code runs (Apple Developer Forums thread 836842). Skip rather than
+    /// fail on that framework error; any other error still fails the test.
+    private func buyOrSkip(_ session: SKTestSession, _ productID: String) async throws {
+        do {
+            _ = try await session.buyProduct(identifier: productID)
+        } catch let error as StoreKitError {
+            guard case .notEntitled = error else { throw error }
+            throw XCTSkip("StoreKitTest cannot simulate purchases on this simulator (StoreKitError.notEntitled)")
+        }
+    }
+
     func testUnsupportedSystemLanguagesFallBackToEnglish() {
         XCTAssertEqual(AppLanguage.resolve(preferredLanguages: []), .en)
         XCTAssertEqual(AppLanguage.resolve(preferredLanguages: ["sv-SE", "ru-RU"]), .en)
@@ -12,13 +55,14 @@ final class AppModelTests: XCTestCase {
         XCTAssertEqual(AppLanguage.resolve(preferredLanguages: ["zh_Hant_MO"]), .zhHant)
     }
 
-    func testFrenchAndGermanUseEnglishForUntranslatedTextAndCatalogContent() {
+    func testFrenchAndGermanSelectTheirCatalogsAndUseEnglishForMissingInterfaceText() {
         let original = AppStrings.language
         defer { AppStrings.setLanguage(original) }
-        for language in [AppLanguage.fr, .de] {
+        let cases: [(AppLanguage, MetalInsectCatalog.Language)] = [(.fr, .fr), (.de, .de)]
+        for (language, catalogLanguage) in cases {
             AppStrings.setLanguage(language)
             XCTAssertEqual(AppStrings.text("未收录的测试文案", "English fallback"), "English fallback")
-            XCTAssertEqual(MetalInsectCatalog.Language.preferred, .en)
+            XCTAssertEqual(MetalInsectCatalog.Language.preferred, catalogLanguage)
             XCTAssertFalse(language.isRightToLeft)
         }
     }
@@ -120,7 +164,7 @@ final class AppModelTests: XCTestCase {
         let free = catalog.insects.filter { !PremiumCatalogPolicy.requiresCatalogUnlock(speciesID: $0.id) }
         XCTAssertEqual(free.count, 30)
         XCTAssertEqual(PremiumCatalogPolicy.starterRotation.count, 30)
-        XCTAssertEqual(Set(free.map(\.order)), Set(catalog.insects.map(\.order)))
+        XCTAssertEqual(Set(free.map(\.order)).count, 14)
         XCTAssertFalse(PremiumCatalogPolicy.requiresCatalogUnlock(speciesID: "rhinoceros-beetle"))
         XCTAssertFalse(PremiumCatalogPolicy.requiresCatalogUnlock(speciesID: "monarch-butterfly"))
         XCTAssertFalse(PremiumCatalogPolicy.requiresCatalogUnlock(speciesID: "dragonfly"))
@@ -285,7 +329,7 @@ final class AppModelTests: XCTestCase {
         let answer = InsectQuestionAnswerer(catalog: catalog).answer(to: "Where does the monarch butterfly migrate?")
 
         XCTAssertEqual(catalog.language, .en)
-        XCTAssertEqual(catalog.insects.count, 63)
+        XCTAssertEqual(catalog.insects.count, 93)
         XCTAssertEqual(catalog.insects.first(where: { $0.id == "monarch-butterfly" })?.name, "Monarch Butterfly")
         XCTAssertEqual(answer?.species.id, "monarch-butterfly")
         XCTAssertTrue(answer?.text.contains("Mexico") == true)

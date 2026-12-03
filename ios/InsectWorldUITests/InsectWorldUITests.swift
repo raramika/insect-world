@@ -1,7 +1,73 @@
 import XCTest
+import StoreKit
+import StoreKitTest
 
 @MainActor
 final class InsectWorldUITests: XCTestCase {
+    func testUnlockedExpansionSpecimensOpenMetalCanvas() async throws {
+        continueAfterFailure = false
+        let config = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "InsectWorld", withExtension: "storekit"))
+        let session = try SKTestSession(contentsOf: config)
+        session.disableDialogs = true
+        session.clearTransactions()
+        defer { session.clearTransactions() }
+        do {
+            _ = try await session.buyProduct(identifier: "com.xinghebit.insectworld.catalog.lifetime")
+        } catch let error as StoreKitError {
+            // Recent simulators throw notEntitled from StoreKitTest itself (Apple Developer
+            // Forums thread 836842); skip on that framework error, fail on anything else.
+            guard case .notEntitled = error else { throw error }
+            throw XCTSkip("StoreKitTest cannot simulate purchases on this simulator (StoreKitError.notEntitled)")
+        }
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        for (query, id, name) in [
+            ("Ephemera danica", "mayfly", "Green drake mayfly"),
+            ("Lepisma saccharinum", "silverfish", "Silverfish"),
+            ("Frankliniella occidentalis", "western-flower-thrips", "Western flower thrips"),
+            ("Pulex irritans", "human-flea", "Human flea"),
+            ("Plecoptera", "stonefly", "Stonefly"),
+            ("Boreus hyemalis", "snow-scorpionfly", "Snow scorpionfly"),
+            ("Trialeurodes vaporariorum", "greenhouse-whitefly", "Greenhouse whitefly"),
+            ("Liposcelis", "booklouse", "Booklouse"),
+            ("Archaeognatha", "bristletail", "Jumping bristletail"),
+            ("Hermetia illucens", "black-soldier-fly", "Black soldier fly"),
+            ("Cimex lectularius", "bedbug", "Common bed bug"),
+            ("Halyomorpha halys", "brown-marmorated-stink-bug", "Brown marmorated stink bug"),
+            ("Nepa apiculata", "oval-water-scorpion", "Oval water scorpion"),
+            ("Pterophorus pentadactyla", "white-plume-moth", "White plume moth"),
+            ("Trachelophorus giraffa", "giraffe-weevil", "Giraffe weevil"),
+            ("Glenurus gratus", "marked-antlion", "Marked antlion"),
+            ("Pyrrhocoris apterus", "firebug", "Firebug"),
+            ("Bombylius major", "dark-edged-bee-fly", "Dark-edged bee-fly"),
+            ("Lucanus cervus", "european-stag-beetle", "European stag beetle"),
+            ("Aglais io", "european-peacock", "European peacock"),
+            ("Calopteryx splendens", "banded-demoiselle", "Banded demoiselle"),
+            ("Rhynocoris iracundus", "red-assassin-bug", "Red assassin bug"),
+            ("Harmonia axyridis", "asian-lady-beetle", "Asian lady beetle"),
+            ("Cercopis vulnerata", "red-and-black-froghopper", "Red-and-black froghopper"),
+            ("Panorpa communis", "common-scorpionfly", "Common scorpionfly"),
+            ("Vespa crabro", "european-hornet", "European hornet"),
+            ("Mantis religiosa", "european-mantis", "European mantis"),
+            ("Rosalia alpina", "rosalia-longicorn", "Rosalia longicorn"),
+            ("Notonecta glauca", "common-backswimmer", "Common backswimmer"),
+            ("Acherontia atropos", "deaths-head-hawkmoth", "Death’s-head hawkmoth")
+        ] {
+            app.launch()
+            navigate(to: "gallery", in: app)
+            let search = catalogSearchField(in: app)
+            search.tap()
+            search.typeText(query)
+            XCTAssertEqual(search.value as? String, query, "Search entry for \(id)")
+            let specimen = app.buttons["species-\(id)"]
+            XCTAssertTrue(specimen.waitForExistence(timeout: 5))
+            specimen.tap()
+            XCTAssertTrue(app.navigationBars[name].waitForExistence(timeout: 5))
+            XCTAssertTrue(app.otherElements["metal-canvas"].waitForExistence(timeout: 5))
+            capture(app, named: "Expansion-\(id)")
+        }
+    }
+
     func testCaptureChineseAppStoreScreenshots() {
         continueAfterFailure = false
         let app = XCUIApplication()
@@ -74,6 +140,30 @@ final class InsectWorldUITests: XCTestCase {
         search.tap()
         search.typeText("sm")
         XCTAssertTrue(app.buttons["species-water-strider"].waitForExistence(timeout: 3))
+    }
+
+    func testExpansionSpecimensAreSearchableAndOpenLifetimePaywall() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        navigate(to: "gallery", in: app)
+        let search = catalogSearchField(in: app)
+        for (query, id) in [("Ephemera danica", "mayfly"), ("Lepisma saccharinum", "silverfish"), ("Frankliniella occidentalis", "western-flower-thrips")] {
+            search.tap()
+            search.typeText(query)
+            let result = app.buttons["species-\(id)"]
+            XCTAssertTrue(result.waitForExistence(timeout: 5))
+            if id == "western-flower-thrips" {
+                result.tap()
+                let specimen = app.staticTexts["purchase-locked-specimen"]
+                XCTAssertTrue(specimen.waitForExistence(timeout: 5))
+                XCTAssertEqual(specimen.label, "Western flower thrips")
+                XCTAssertTrue(app.buttons["purchase-com.xinghebit.insectworld.catalog.lifetime"].waitForExistence(timeout: 8))
+            } else {
+                search.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: query.count))
+            }
+        }
     }
 
     func testGalleryCanFilterByTaxonomicOrder() {

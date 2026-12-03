@@ -137,7 +137,73 @@ const AssassinBug = (): ReactNode => (
   </>
 )
 
+const Bedbug = (): ReactNode => (
+  <>
+    <path d="M10 6a2 2 0 0 1 4 0v1q2.6 0 3 2l-1.4 1.3Q19 12 19 16c0 3.1-3 6.2-7 6.2S5 19.1 5 16q0-4 3.4-5.7L7 9q.4-2 3-2Z" />
+    <Pair>
+      <Limb x={11} y={5} angle={132} length={4} width={0.55} />
+      <Limb x={9} y={8} angle={126} length={4.3} width={0.8} />
+      <Limb x={8.7} y={9.4} angle={92} length={5} width={0.8} />
+      <Limb x={8.5} y={10.7} angle={47} length={5} width={0.85} />
+    </Pair>
+  </>
+)
+
 export const HEMIPTERA: Record<string, () => ReactNode> = {
+  'brown-marmorated-stink-bug': () => <>
+    <path d="M10 5h4l1 2 4 1 2 3-1 5-4 4-4 2-4-2-4-4-1-5 2-3 4-1Z" />
+    <path fill="none" stroke="var(--glyph-cutout, white)" strokeWidth={0.45} d="m7 9 5 7 5-7" />
+    <Pair>
+      <Limb x={10.3} y={5.5} angle={132} length={4.9} width={0.55} />
+      <Limb x={7} y={10} angle={120} length={3.7} width={0.65} />
+      <Limb x={6} y={12} angle={90} length={4} width={0.65} />
+      <Limb x={6} y={14} angle={57} length={4} width={0.65} />
+    </Pair>
+  </>,
+  'oval-water-scorpion': () => <>
+    <path d="M10 6q2-3 4 0l2 2q3 4 1 8l-3.6 2.6-.7 4.8h-1.4l-.7-4.8L7 16q-2-4 1-8Z" />
+    <Pair>
+      <path d="M10 7 5 4 2 5 2 2 4 1 4 3 6 2 11 6Z" />
+      <Limb x={8} y={9.5} angle={115} length={4} width={0.65} />
+      <Limb x={8} y={12.3} angle={67} length={5} width={0.65} />
+    </Pair>
+  </>,
+  firebug: () => <>
+    <path fillRule="evenodd" d="M9.8 5.7q0-1.8 2.2-1.8t2.2 1.8L17 8l-.3 2q2 2.4 1.7 5.6C18 19.9 15 22 12 22s-6-2.1-6.4-6.4q-.3-3.2 1.7-5.6L7 8Zm1 8.1a1.15 1.15 0 1 0-2.3 0 1.15 1.15 0 0 0 2.3 0Zm4.7 0a1.15 1.15 0 1 0-2.3 0 1.15 1.15 0 0 0 2.3 0Z" />
+    <Pair>
+      <Limb x={10.6} y={5.1} angle={135} length={4.6} width={0.63} />
+      <Limb x={8.4} y={8.5} angle={119} length={4.7} width={0.69} />
+      <Limb x={7.8} y={10.8} angle={92} length={4.7} width={0.72} />
+      <Limb x={7.2} y={12.7} angle={57} length={4.5} width={0.7} />
+    </Pair>
+  </>,
+  'red-assassin-bug': () => <>
+    <path d="M10.8 4.4h2.4l.8 2.2-.7 2 2.1.7.8 3.1 1 2.8-1.3 4.5-3.9 2.5-3.9-2.5-1.3-4.5 1-2.8.8-3.1 2.1-.7-.7-2Z" />
+    <Pair>
+      <Limb x={10.8} y={5.1} angle={140} length={5.5} width={0.49} />
+      <Limb x={9} y={10} angle={126} length={5.1} width={0.82} />
+      <Limb x={8.1} y={12} angle={92} length={5.4} width={0.72} />
+      <Limb x={7.7} y={14.2} angle={54} length={5.6} width={0.67} />
+    </Pair>
+  </>,
+  'red-and-black-froghopper': () => <>
+    <path fillRule="evenodd" d="M8.4 5.8C8.8 3.9 10 3.1 12 3.1s3.2.8 3.6 2.7l2.3 2.5-.5 4.2-1.6 5.7-3.8 4-3.8-4-1.6-5.7-.5-4.2Zm1.2 4.1-1 2.1 2.8.8.2-2.1Zm4.8 0-2 .8.2 2.1 2.8-.8Zm-5.3 6 2.9 1.7 2.9-1.7-.5 2.1-2.4 1.5L9.6 18Z" />
+    <Pair>
+      <Limb x={8.3} y={6.4} angle={135} length={2.3} width={0.48} />
+      <Limb x={7.6} y={9} angle={119} length={4} width={0.63} />
+      <Limb x={7.5} y={11} angle={91} length={4.2} width={0.67} />
+      <Limb x={7.2} y={13.9} angle={56} length={5.9} width={0.91} />
+    </Pair>
+  </>,
+  'common-backswimmer': () => <>
+    <path d="M8.8 5.5q0-2 3.2-2t3.2 2L16 8l-.4 5q-.7 5.3-3.6 9-2.9-3.7-3.6-9L8 8Z" />
+    <Pair>
+      <Limb x={9} y={8} angle={123} length={4.3} width={0.6} />
+      <Limb x={8.9} y={10} angle={90} length={4.4} width={0.64} />
+      <path d="M9.4 11.4 5.6 10.3 1.5 13.4.4 16.1l1.1-.2 1.4-2.2 3-2.1 3.5.9Z" />
+    </Pair>
+  </>,
+  bedbug: Bedbug,
   cicada: Cicada,
   'water-strider': WaterStrider,
   treehopper: Treehopper,

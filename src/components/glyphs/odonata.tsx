@@ -72,6 +72,12 @@ const Damselfly = (): ReactNode => (
 )
 
 export const ODONATA: Record<string, () => ReactNode> = {
+  'banded-demoiselle': () => <>
+    <path d="M9 5.5q0-2 3-2t3 2l-1.8 3L12.8 21l-.8 2-.8-2-.4-12.5Z" />
+    <Pair>
+      <path d="M11 7.7C8 5.4 4.1 5.7 1.2 7.6c-1 .7-.8 1.7.8 2.2 2.5.9 6.7-.1 9-1.1ZM11 9.1c-4-.2-7.3 1.3-9 3.2-1.1 1.2-.5 2.3 1 2.2 3.8-.2 6.5-2.7 8-4.5Z" />
+    </Pair>
+  </>,
   dragonfly: Dragonfly,
   damselfly: Damselfly,
 }
