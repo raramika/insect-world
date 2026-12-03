@@ -1,6 +1,6 @@
 # 昆虫世界 · App Store Connect 文案
 
-> 适用于 iOS/iPadOS 1.3.3 (14)。包含免费内容、“完整图鉴·终身版”非消耗型内购，以及 AI Pro 月/年自动续订订阅（DeepSeek 在线讲解）。
+> 适用于 iOS/iPadOS 1.4.0 (15)。包含免费内容、“完整图鉴·终身版”非消耗型内购，以及 AI Pro 月/年自动续订订阅（DeepSeek 在线讲解）。
 > 提交前核对已获批的终身版及月度、年度 AI Pro 商品。保留现有商品标识符和条款链接。
 > 全部 10 种商店页语言（en-US、en-GB、ja、de-DE、fr-FR、es-ES、zh-Hans、zh-Hant、ko、ar-SA）的逐字段文案与内购本地化以 `localizations.json` 为准；下面的简体中文和英文段落是旧版底稿，仅供参考。
 

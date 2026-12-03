@@ -1,5 +1,5 @@
 {
-  "version": "1.3.3",
+  "version": "1.4.0",
   "note": "App Store Connect 商店页文案。运行 node scripts/check-appstore-metadata.mjs 校验长度与关键词。",
   "locales": {
     "en-US": {
