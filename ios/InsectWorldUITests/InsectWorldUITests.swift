@@ -71,7 +71,10 @@ final class InsectWorldUITests: XCTestCase {
     func testCaptureChineseAppStoreScreenshots() {
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments = ["-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
+        app.launchArguments = ["-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN",
+                              // Trial used up: the Ask screen shows the offline answer and the
+                              // AI Pro prompt instead of the consent sheet or a live AI request.
+                              "-aiTrialRemaining.v1", "0"]
         app.launch()
         XCTAssertTrue(app.otherElements["metal-canvas"].waitForExistence(timeout: 8))
 
@@ -203,7 +206,7 @@ final class InsectWorldUITests: XCTestCase {
     func testOfflineAnswerOffersAIProWhenNotSubscribed() {
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments = ["-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
+        app.launchArguments = ["-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN", "-aiTrialRemaining.v1", "0"]
         app.launch()
         XCTAssertTrue(app.otherElements["metal-canvas"].waitForExistence(timeout: 8))
 
@@ -212,7 +215,7 @@ final class InsectWorldUITests: XCTestCase {
         XCTAssertTrue(suggestion.waitForExistence(timeout: 3))
         suggestion.tap()
         XCTAssertTrue(app.descendants(matching: .any)["ask-offline-fallback"].waitForExistence(timeout: 5))
-        // 未订阅：照常给离线回答，并在下方提供 AI Pro 入口（自 1.1 起开放）
+        // 未订阅且免费试用已用完：照常给离线回答，并在下方提供 AI Pro 入口
         XCTAssertTrue(app.buttons["ask-show-ai-paywall"].waitForExistence(timeout: 3))
     }
 
