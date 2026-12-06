@@ -49,6 +49,7 @@ extension AppModel {
         guard !session.draft.isEmpty || hasPhotos else { return }
         sightings.save(session.draft, hasPhotos: hasPhotos)
         sightingEdit = nil
+        recordSavedSighting(isNew: session.isNew)
     }
 
     /// 放弃草稿：新建时导入的照片随草稿一起作废；编辑已有记录时只撤掉这次新加的。

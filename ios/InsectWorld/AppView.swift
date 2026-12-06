@@ -1,9 +1,11 @@
+import StoreKit
 import SwiftUI
 
 struct AppView: View {
     @Bindable var model: AppModel
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.requestReview) private var requestReview
     @State private var presentedSheet: AppSheet?
 
     @State private var isKeyboardVisible = false
@@ -78,6 +80,13 @@ struct AppView: View {
         }
         .environment(\.layoutDirection, layoutDirection)
         .task { await model.purchases.start() }
+        .onChange(of: model.reviewRequestCount) {
+            Task { @MainActor in
+                // Let the sighting sheet finish closing before iOS shows its prompt.
+                try? await Task.sleep(for: .seconds(1))
+                requestReview()
+            }
+        }
         .onChange(of: horizontalSizeClass, initial: true) { _, newValue in
             rootLayout.observe(newValue, isActive: scenePhase == .active)
         }

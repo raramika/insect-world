@@ -79,9 +79,18 @@ final class AppModel {
     let onlineAIConsent: OnlineAIConsentStore
     let aiTrial: AITrialStore
     let sightings: InsectSightingStore
+    let reviewPrompt: ReviewPromptService
+    /// Goes up each time a saved sighting earns a rating prompt; AppView asks iOS for it.
+    private(set) var reviewRequestCount = 0
 
-    init(defaults: UserDefaults = .standard, purchases: PurchaseStore = PurchaseStore(), aiTrial: AITrialStore? = nil) {
+    init(
+        defaults: UserDefaults = .standard,
+        purchases: PurchaseStore = PurchaseStore(),
+        aiTrial: AITrialStore? = nil,
+        reviewPrompt: ReviewPromptService? = nil
+    ) {
         self.defaults = defaults
+        self.reviewPrompt = reviewPrompt ?? ReviewPromptService(defaults: defaults)
         self.purchases = purchases
         fieldNotes = MetalFieldNotesStore(defaults: defaults)
         questionHistory = InsectQuestionHistoryStore(defaults: defaults)
@@ -139,6 +148,12 @@ final class AppModel {
         speciesID = id
         speciesName = name
         defaults.set(id, forKey: savedSpeciesKey)
+    }
+
+    /// Saving a new field sighting is the positive moment that may lead to a rating prompt.
+    func recordSavedSighting(isNew: Bool) {
+        guard isNew, reviewPrompt.recordPositiveMoment() else { return }
+        reviewRequestCount += 1
     }
 
     func completeDailyObservation(id: String, name: String) {
