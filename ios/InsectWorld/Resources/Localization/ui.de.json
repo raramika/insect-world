@@ -395,5 +395,10 @@
   "免费试用：还可获得 \\(trialRemaining) 次在线讲解": "Kostenlose Testphase: noch \\(trialRemaining) Online-Erklärungen",
   "免费在线讲解已用完": "Deine kostenlosen Online-Erklärungen sind aufgebraucht",
   "为了生成在线讲解，本次问题、你选择的 App 语言，以及对应的内置图鉴资料会先发送到发布者服务器，再发送给 DeepSeek V4 Flash。": "Um eine Online-Erklärung zu erstellen, werden diese Frage, die von dir gewählte App-Sprache und der passende Eintrag aus dem integrierten Katalog zuerst an den Server des Anbieters und dann an DeepSeek V4 Flash gesendet.",
-  "免费试用期间还会发送一个随机生成的匿名试用编号，仅用于统计试用次数，不会发送给 DeepSeek。": "Während der kostenlosen Testphase wird außerdem eine zufällig erzeugte, anonyme Test-ID gesendet – nur um die Testnutzungen zu zählen. Sie wird nicht an DeepSeek gesendet."
+  "免费试用期间还会发送一个随机生成的匿名试用编号，仅用于统计试用次数，不会发送给 DeepSeek。": "Während der kostenlosen Testphase wird außerdem eine zufällig erzeugte, anonyme Test-ID gesendet – nur um die Testnutzungen zu zählen. Sie wird nicht an DeepSeek gesendet.",
+  "更多应用": "Weitere Apps",
+  "举起手机，认出头顶的星星": "Sterne und Planeten erkennen",
+  "动手探索 3D 科学原理": "Naturwissenschaft interaktiv in 3D",
+  "逛博物馆的 AI 讲解员": "Dein KI-Guide fürs Museum",
+  "领养萌宠，每天陪伴互动": "Adoptiere ein virtuelles Haustier"
 }

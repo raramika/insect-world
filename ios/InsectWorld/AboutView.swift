@@ -95,6 +95,27 @@ struct AboutView: View {
                         LicenseView()
                     }
                 }
+
+                Section(SisterAppCatalog.sectionTitle()) {
+                    ForEach(SisterAppCatalog.featured) { app in
+                        Button {
+                            StoreProductPresenter.shared.present(app)
+                        } label: {
+                            Label {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(app.displayName())
+                                        .foregroundStyle(Color.primary)
+                                    Text(app.tagline())
+                                        .font(.footnote)
+                                        .foregroundStyle(Color.secondary)
+                                }
+                            } icon: {
+                                Image(systemName: app.symbol)
+                            }
+                        }
+                        .accessibilityIdentifier("more-apps-\(app.id)")
+                    }
+                }
             }
             .navigationTitle(copy("关于", "About"))
             .navigationBarTitleDisplayMode(.inline)
